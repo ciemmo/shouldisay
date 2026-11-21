@@ -83,15 +83,17 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
 
   try {
     // Run ML-based analysis AND rule-based analysis in parallel
-    const [sentimentResult, emotionResult, heuristicResult] = await Promise.all([
+    // Now includes fine-tuned DistilBERT for tone category detection
+    const [sentimentResult, emotionResult, toneResult, heuristicResult] = await Promise.all([
       runSentimentAnalysis(text),
       runEmotionAnalysis(text),
+      runToneAnalysis(text), // Fine-tuned DistilBERT for 40+ tone categories
       // Run heuristics in parallel - provides specific linguistic patterns
       Promise.resolve(analyzeWithHeuristics(text, redFlags)),
     ]);
 
-    // Combine ML results (broad sentiment/emotion)
-    const mlCategories = combineCategories(sentimentResult, emotionResult);
+    // Combine ML results (broad sentiment/emotion + fine-tuned tone categories)
+    const mlCategories = combineCategories(sentimentResult, emotionResult, toneResult);
 
     // Combine with rule-based categories (specific linguistic patterns)
     // Heuristic categories include: aggressive, rude, dismissive, passive_aggressive,
@@ -117,9 +119,10 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
     // Calculate severity using BOTH ML sentiment AND heuristic categories
     const severity = calculateSeverity(dedupedCategories, sentimentResult);
 
-    // Apply audience severity adjustment
+    // Apply audience severity adjustment using decimal precision
+    // severity.severityScore is the raw 0-1 decimal score before integer mapping
     const adjustedSeverityScore = Math.max(0, Math.min(1,
-      (severity.level - 1) / 4 + audienceModifiers.severityAdjustment
+      severity.severityScore + audienceModifiers.severityAdjustment
     ));
     const adjustedSeverityLevel = Math.max(1, Math.min(5, Math.round(adjustedSeverityScore * 4) + 1)) as SeverityResult["level"];
     const severityLabels = { 1: "Minimal", 2: "Low", 3: "Moderate", 4: "High", 5: "Severe" };
@@ -133,8 +136,8 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
       finalSeverity = { level: 5, label: "Severe" };
     }
 
-    // Confidence based on both ML and rule-based signals
-    const confidence = calculateConfidence(sentimentResult, emotionResult, heuristicResult);
+    // Confidence based on both ML and rule-based signals (including fine-tuned tone model)
+    const confidence = calculateConfidence(sentimentResult, emotionResult, heuristicResult, toneResult);
 
     // Generate feedback using ALL detected categories (ML + rules)
     const feedback = generateFeedback(text, dedupedCategories, finalSeverity, verdict, redFlags, audienceProfile);
@@ -167,10 +170,24 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
       score: Math.min(1, cat.score * (audienceModifiers.categoryMultipliers[cat.category] || 1.0)),
     }));
 
+    // Recalculate severity with audience adjustments for fallback
+    const fallbackSeverityScore = Math.max(0, Math.min(1,
+      (heuristicResult.severity.severityScore || 0) + audienceModifiers.severityAdjustment
+    ));
+    const fallbackSeverityLevel = Math.max(1, Math.min(5, Math.round(fallbackSeverityScore * 4) + 1)) as SeverityResult["level"];
+    const severityLabels = { 1: "Minimal", 2: "Low", 3: "Moderate", 4: "High", 5: "Severe" };
+    const adjustedFallbackSeverity: SeverityResult = { level: fallbackSeverityLevel, label: severityLabels[fallbackSeverityLevel] };
+
+    // Determine verdict with audience threshold adjustment
+    let fallbackVerdict = determineVerdict(fallbackSeverityLevel, { label: "NEUTRAL", score: 0.5 }, audienceModifiers.verdictThresholdAdjustment);
+    if (redFlags.length > 0) {
+      fallbackVerdict = "NOT_OK";
+    }
+
     analysisResult = {
-      verdict: heuristicResult.verdict,
+      verdict: fallbackVerdict,
       confidence: heuristicResult.confidence,
-      severity: heuristicResult.severity,
+      severity: adjustedFallbackSeverity,
       categories: adjustedCategories,
       feedback: {
         explanation: heuristicResult.explanation,
@@ -273,14 +290,43 @@ async function runSentimentAnalysis(text: string): Promise<{ label: string; scor
 }
 
 /**
- * Run emotion classification using Twitter RoBERTa sentiment model (3-class)
- * Returns: negative, neutral, positive - used as emotion proxy
+ * Run emotion classification using GoEmotions model (28 fine-grained emotions, multi-label)
+ * Returns array of emotions with scores above threshold
  */
 async function runEmotionAnalysis(text: string): Promise<Array<{ label: string; score: number }>> {
   const pipe = await getPipeline("emotion");
-  const result = await pipe(text, { topk: 3 }) as TextClassificationOutput | TextClassificationOutput[];
+  // GoEmotions is multi-label: get all predictions, filter by threshold
+  const result = await pipe(text) as TextClassificationOutput | TextClassificationOutput[];
 
-  return normalizeClassificationOutput(result);
+  const normalized = normalizeClassificationOutput(result);
+  // Filter by threshold (0.1) and sort by score descending
+  return normalized
+    .filter(e => e.score >= 0.1)
+    .sort((a, b) => b.score - a.score);
+}
+
+/**
+ * Run tone classification using fine-tuned DistilBERT (40+ tone categories, multi-label)
+ * Returns array of tone categories with scores above threshold
+ * Categories include: manipulation tactics, sarcasm types, typing quirks, workplace patterns, etc.
+ */
+async function runToneAnalysis(text: string): Promise<Array<{ label: string; score: number }>> {
+  try {
+    const pipe = await getPipeline("tone");
+    // Fine-tuned model is multi-label: get all predictions, filter by threshold
+    const result = await pipe(text) as TextClassificationOutput | TextClassificationOutput[];
+
+    const normalized = normalizeClassificationOutput(result);
+    // Filter by threshold (0.15 - slightly higher for more precision) and sort by score descending
+    return normalized
+      .filter(e => e.score >= 0.15)
+      .sort((a, b) => b.score - a.score);
+  } catch (error) {
+    // Fine-tuned model not available yet (e.g., not exported to ONNX)
+    // Silently return empty array - pipeline will fall back to heuristics + GoEmotions
+    console.warn("[ML] Fine-tuned tone model not available, skipping:", error);
+    return [];
+  }
 }
 
 function isBatchedOutput(
@@ -296,34 +342,153 @@ function normalizeClassificationOutput(
 }
 
 /**
- * Combine sentiment and emotion results into unified categories
- * Maps emotions to our tone categories
+ * Combine sentiment, emotion, and fine-tuned tone results into unified categories
+ * Maps GoEmotions 28 fine-grained emotions + fine-tuned 40+ categories to our tone categories
  */
 function combineCategories(
   sentiment: { label: string; score: number },
-  emotions: Array<{ label: string; score: number }>
+  emotions: Array<{ label: string; score: number }>,
+  toneResults: Array<{ label: string; score: number }> = []
 ): CategoryScore[] {
   const categories: CategoryScore[] = [];
 
-  // Map Twitter RoBERTa 3-class sentiment to our categories
-  // Labels: "negative", "neutral", "positive"
-  const emotionToCategory: Record<string, { category: string; label: string }> = {
-    negative: { category: "negative_tone", label: "Negative Tone" },
-    neutral: { category: "neutral_tone", label: "Neutral Tone" },
-    positive: { category: "positive_tone", label: "Positive Tone" },
+  // Map GoEmotions 28 labels to our tone categories
+  // GoEmotions labels: admiration, amusement, anger, annoyance, approval, caring, confusion,
+  // curiosity, desire, disappointment, disapproval, disgust, embarrassment, excitement,
+  // fear, gratitude, grief, joy, love, nervousness, optimism, pride, realization, relief,
+  // remorse, sadness, surprise, neutral
+  const emotionToCategory: Record<string, { category: string; label: string; weight: number }> = {
+    // Negative emotions -> negative tone categories
+    anger: { category: "negative_tone", label: "Anger", weight: 1.0 },
+    annoyance: { category: "negative_tone", label: "Annoyance", weight: 0.9 },
+    disapproval: { category: "negative_tone", label: "Disapproval", weight: 0.95 },
+    disgust: { category: "negative_tone", label: "Disgust", weight: 1.0 },
+    disappointment: { category: "negative_tone", label: "Disappointment", weight: 0.85 },
+    grief: { category: "negative_tone", label: "Grief", weight: 0.7 },
+    remorse: { category: "negative_tone", label: "Remorse", weight: 0.7 },
+    sadness: { category: "negative_tone", label: "Sadness", weight: 0.7 },
+    fear: { category: "negative_tone", label: "Fear", weight: 0.6 },
+    nervousness: { category: "negative_tone", label: "Nervousness", weight: 0.5 },
+    embarrassment: { category: "negative_tone", label: "Embarrassment", weight: 0.5 },
+    confusion: { category: "negative_tone", label: "Confusion", weight: 0.4 },
+
+    // Positive emotions -> positive tone categories
+    joy: { category: "positive_tone", label: "Joy", weight: 1.0 },
+    love: { category: "positive_tone", label: "Love", weight: 0.95 },
+    excitement: { category: "positive_tone", label: "Excitement", weight: 0.9 },
+    admiration: { category: "positive_tone", label: "Admiration", weight: 0.85 },
+    approval: { category: "positive_tone", label: "Approval", weight: 0.8 },
+    gratitude: { category: "positive_tone", label: "Gratitude", weight: 0.8 },
+    pride: { category: "positive_tone", label: "Pride", weight: 0.75 },
+    optimism: { category: "positive_tone", label: "Optimism", weight: 0.7 },
+    relief: { category: "positive_tone", label: "Relief", weight: 0.65 },
+    amusement: { category: "positive_tone", label: "Amusement", weight: 0.6 },
+    caring: { category: "positive_tone", label: "Caring", weight: 0.7 },
+
+    // Neutral/Complex emotions
+    curiosity: { category: "neutral_tone", label: "Curiosity", weight: 0.5 },
+    desire: { category: "neutral_tone", label: "Desire", weight: 0.5 },
+    realization: { category: "neutral_tone", label: "Realization", weight: 0.5 },
+    surprise: { category: "neutral_tone", label: "Surprise", weight: 0.5 },
+    neutral: { category: "neutral_tone", label: "Neutral", weight: 0.3 },
   };
 
-  // Add emotion-based categories (threshold: 0.15)
+  // Add emotion-based categories with weight-adjusted scores (GoEmotions)
   for (const emotion of emotions) {
-    if (emotion.score >= 0.15) {
-      const mapping = emotionToCategory[emotion.label.toLowerCase()];
-      if (mapping) {
-        categories.push({
-          category: mapping.category,
-          score: emotion.score,
-          label: mapping.label,
-        });
-      }
+    const mapping = emotionToCategory[emotion.label.toLowerCase()];
+    if (mapping && emotion.score >= 0.1) {
+      categories.push({
+        category: mapping.category,
+        score: emotion.score * mapping.weight,
+        label: mapping.label,
+      });
+    }
+  }
+
+  // Add fine-tuned tone categories directly (they already map to our category taxonomy)
+  // Fine-tuned model outputs categories like: aggressive, rude, dismissive, gaslighting, etc.
+  // These map 1:1 to our heuristic categories
+  const toneCategoryMap: Record<string, { category: string; label: string }> = {
+    // Negative/Critical
+    negative_critical: { category: "negative_critical", label: "Negative/Critical" },
+
+    // Aggression
+    aggressive: { category: "aggressive", label: "Aggressive" },
+    rude: { category: "rude", label: "Rude" },
+    dismissive: { category: "dismissive", label: "Dismissive" },
+    passive_aggressive: { category: "passive_aggressive", label: "Passive-Aggressive" },
+    blaming: { category: "blaming", label: "Blaming" },
+    threatening: { category: "threatening", label: "Threatening" },
+    sarcastic: { category: "sarcastic", label: "Sarcastic" },
+
+    // Manipulation tactics
+    gaslighting: { category: "gaslighting", label: "Gaslighting" },
+    guilt_tripping: { category: "guilt_tripping", label: "Guilt Tripping" },
+    stonewalling: { category: "stonewalling", label: "Stonewalling" },
+    deflection: { category: "deflection", label: "Deflection" },
+    condescending: { category: "condescending", label: "Condescending" },
+    backhanded_compliment: { category: "backhanded_compliment", label: "Backhanded Compliment" },
+    victim_playing: { category: "victim_playing", label: "Victim Playing" },
+    minimizing: { category: "minimizing", label: "Minimizing" },
+    love_bombing: { category: "love_bombing", label: "Love Bombing" },
+    sealioning: { category: "sealioning", label: "Sealioning" },
+    concern_trolling: { category: "concern_trolling", label: "Concern Trolling" },
+    negging: { category: "negging", label: "Negging" },
+    emotional_blackmail: { category: "emotional_blackmail", label: "Emotional Blackmail" },
+    tone_policing: { category: "tone_policing", label: "Tone Policing" },
+    projection: { category: "projection", label: "Projection" },
+    moving_goalposts: { category: "moving_goalposts", label: "Moving Goalposts" },
+    triangulation: { category: "triangulation", label: "Triangulation" },
+
+    // Contextual sarcasm
+    mocking_politeness: { category: "mocking_politeness", label: "Mocking Politeness" },
+    feigned_ignorance: { category: "feigned_ignorance", label: "Feigned Ignorance" },
+    false_alignment: { category: "false_alignment", label: "False Alignment" },
+    weaponized_helpfulness: { category: "weaponized_helpfulness", label: "Weaponized Helpfulness" },
+    performative_empathy: { category: "performative_empathy", label: "Performative Empathy" },
+    condescending_praise: { category: "condescending_praise", label: "Condescending Praise" },
+    fake_reasonableness: { category: "fake_reasonableness", label: "Fake Reasonableness" },
+    veiled_threat: { category: "veiled_threat", label: "Veiled Threat" },
+    dismissive_just: { category: "dismissive_just", label: "Dismissive Minimization" },
+
+    // Typing quirks
+    dismissive_abbreviation: { category: "dismissive_abbreviation", label: "Dismissive Abbreviation" },
+    uncertain_typing: { category: "uncertain_typing", label: "Uncertain/Hesitant" },
+    emphatic_repetition: { category: "emphatic_repetition", label: "Emphatic Repetition" },
+    shouting_caps: { category: "shouting_caps", label: "Shouting (All Caps)" },
+    excessive_punctuation: { category: "excessive_punctuation", label: "Excessive Punctuation" },
+    keyboard_smash: { category: "keyboard_smash", label: "Keyboard Smash" },
+    lazy_typing: { category: "lazy_typing", label: "Lazy/Casual Typing" },
+    over_apologetic: { category: "over_apologetic", label: "Over-Apologetic" },
+    hedging: { category: "hedging", label: "Hedging/Softening" },
+    demanding_brevity: { category: "demanding_brevity", label: "Demanding Brevity" },
+    performative_thinking: { category: "performative_thinking", label: "Performative Thinking" },
+
+    // Workplace flirtation / inappropriate familiarity
+    inappropriate_familiarity: { category: "inappropriate_familiarity", label: "Inappropriate Familiarity" },
+    flirtatious_language: { category: "flirtatious_language", label: "Flirtatious Language" },
+    praise_stacking: { category: "praise_stacking", label: "Excessive Praise Stacking" },
+
+    // Positive/Constructive
+    constructive_critique: { category: "constructive_critique", label: "Constructive Critique" },
+    polite: { category: "polite", label: "Polite" },
+    collaborative: { category: "collaborative", label: "Collaborative" },
+    empathetic: { category: "empathetic", label: "Empathetic" },
+    constructive: { category: "constructive", label: "Constructive" },
+    validating: { category: "validating", label: "Validating" },
+
+    // Pressure
+    urgent: { category: "urgent", label: "Urgent Pressure" },
+  };
+
+  for (const tone of toneResults) {
+    const mapping = toneCategoryMap[tone.label.toLowerCase()];
+    if (mapping && tone.score >= 0.15) {
+      categories.push({
+        category: mapping.category,
+        score: tone.score,
+        label: mapping.label,
+      });
     }
   }
 
@@ -348,11 +513,12 @@ function combineCategories(
 
 /**
  * Calculate severity level (1-5) based on categories and sentiment
+ * Returns both integer level (for UI) and decimal score (for precise calculation)
  */
 function calculateSeverity(
   categories: CategoryScore[],
   sentiment: { label: string; score: number }
-): SeverityResult {
+): SeverityResult & { severityScore: number } {
   // Base severity from negative sentiment
   let severityScore = 0;
 
@@ -360,27 +526,71 @@ function calculateSeverity(
     severityScore = sentiment.score * 0.6;
   }
 
-  // Add category contributions
-  // ML-based negative categories
-  const mlNegativeCategories = ["aggressive", "rude", "dismissive", "anxious"];
-  // Heuristic-based negative categories (specific linguistic patterns)
-  const heuristicNegativeCategories = [
-    "aggressive", "rude", "dismissive", "passive_aggressive",
-    "blaming", "threatening", "sarcastic", "negative_critical"
+  // All negative categories that should contribute to severity
+  // This includes both heuristic categories AND fine-tuned model categories
+  // (they share the same category taxonomy)
+  const negativeCategories = [
+    // Manipulation tactics
+    "gaslighting", "guilt_tripping", "stonewalling", "deflection", "condescending",
+    "backhanded_compliment", "victim_playing", "minimizing", "love_bombing",
+    "sealioning", "concern_trolling", "negging", "emotional_blackmail",
+    "tone_policing", "projection", "moving_goalposts", "triangulation",
+    // Contextual sarcasm
+    "mocking_politeness", "feigned_ignorance", "false_alignment",
+    "weaponized_helpfulness", "performative_empathy", "condescending_praise",
+    "fake_reasonableness", "veiled_threat", "dismissive_just",
+    // Typing quirks
+    "dismissive_abbreviation", "uncertain_typing", "emphatic_repetition",
+    "shouting_caps", "excessive_punctuation", "keyboard_smash",
+    "lazy_typing", "over_apologetic", "hedging", "demanding_brevity",
+    "performative_thinking",
+    // Criticism/aggression
+    "aggressive", "rude", "dismissive", "passive_aggressive", "blaming",
+    "threatening", "sarcastic", "negative_critical",
+    // Workplace flirtation / inappropriate familiarity
+    "inappropriate_familiarity", "flirtatious_language", "praise_stacking",
+    // Constructive critique (can be perceived negatively in some contexts)
+    "constructive_critique",
   ];
+
+  // ML-based negative categories (from GoEmotions model)
+  // GoEmotions maps to: negative_tone, positive_tone, neutral_tone
+  // Use the specific emotion labels for more granular severity
+  const mlNegativeToneCategories = ["negative_tone"]; // All negative emotions map here
+  const mlPositiveToneCategories = ["positive_tone"];
+
   for (const cat of categories) {
-    if (mlNegativeCategories.includes(cat.category)) {
-      severityScore += cat.score * 0.4;
+    if (mlNegativeToneCategories.includes(cat.category)) {
+      // Weight by the specific emotion label for more nuanced severity
+      const highSeverityEmotions = ["anger", "disgust", "disapproval", "annoyance"];
+      const mediumSeverityEmotions = ["grief", "remorse", "sadness", "disappointment"];
+      const lowerSeverityEmotions = ["fear", "nervousness", "embarrassment", "confusion"];
+
+      if (highSeverityEmotions.some(e => cat.label.toLowerCase().includes(e))) {
+        severityScore += cat.score * 0.5;
+      } else if (mediumSeverityEmotions.some(e => cat.label.toLowerCase().includes(e))) {
+        severityScore += cat.score * 0.35;
+      } else if (lowerSeverityEmotions.some(e => cat.label.toLowerCase().includes(e))) {
+        severityScore += cat.score * 0.25;
+      } else {
+        severityScore += cat.score * 0.3;
+      }
     }
-    if (heuristicNegativeCategories.includes(cat.category)) {
-      severityScore += cat.score * 0.5; // Heuristic patterns are strong signals
+    if (mlPositiveToneCategories.includes(cat.category)) {
+      // Positive emotions reduce severity
+      severityScore -= cat.score * 0.2;
+    }
+    // Both heuristic and fine-tuned model categories use the same taxonomy
+    // so they both contribute to severity with strong weight
+    if (negativeCategories.includes(cat.category)) {
+      severityScore += cat.score * 0.5; // Strong signal from detected patterns
     }
   }
 
   // Normalize to 0-1
   severityScore = Math.min(1, severityScore);
 
-  // Map to 1-5 scale
+  // Map to 1-5 scale (with decimal precision for internal use)
   let level: SeverityResult["level"] = 1;
   if (severityScore >= 0.8) level = 5;
   else if (severityScore >= 0.6) level = 4;
@@ -395,7 +605,7 @@ function calculateSeverity(
     5: "Severe",
   };
 
-  return { level, label: labels[level] };
+  return { level, label: labels[level], severityScore };
 }
 
 /**
@@ -420,7 +630,8 @@ function determineVerdict(
 function calculateConfidence(
   sentiment: { label: string; score: number },
   emotions: Array<{ label: string; score: number }>,
-  heuristicResult?: { categories: Array<{ category: string; score: number }>; confidence: number }
+  heuristicResult?: { categories: Array<{ category: string; score: number }>; confidence: number },
+  toneResults?: Array<{ label: string; score: number }>
 ): number {
   // Weighted average of top predictions
   const topEmotionScore = emotions[0]?.score || 0;
@@ -433,7 +644,14 @@ function calculateConfidence(
     heuristicBoost = topHeuristicScore * 0.2;
   }
 
-  return Math.min(0.95, mlConfidence + heuristicBoost);
+  // Boost confidence if fine-tuned tone model found specific patterns
+  let toneBoost = 0;
+  if (toneResults && toneResults.length > 0) {
+    const topToneScore = toneResults[0]?.score || 0;
+    toneBoost = topToneScore * 0.15; // Fine-tuned model is more precise
+  }
+
+  return Math.min(0.95, mlConfidence + heuristicBoost + toneBoost);
 }
 
 /**

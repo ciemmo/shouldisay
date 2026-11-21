@@ -5,7 +5,7 @@ import { ALL_PATTERNS, NEGATIVE_CATEGORIES, POSITIVE_CATEGORIES, type PatternRul
 
 export interface HeuristicResult {
   categories: Array<{ category: string; score: number; label: string }>;
-  severity: { level: 1 | 2 | 3 | 4 | 5; label: string };
+  severity: { level: 1 | 2 | 3 | 4 | 5; label: string; severityScore?: number };
   verdict: "OK" | "CAUTION" | "NOT_OK";
   confidence: number;
   explanation: string;
@@ -92,7 +92,7 @@ export function analyzeWithHeuristics(text: string, redFlags: string[] = []): He
 
   return {
     categories,
-    severity: { level, label: severityLabels[level] },
+    severity: { level, label: severityLabels[level], severityScore },
     verdict,
     confidence,
     explanation,

@@ -1,0 +1,167 @@
+{"text": "This is terrible and completely broken, it doesn't work at all", "labels": ["negative_critical"], "category": "negative_critical"}
+{"text": "You must do this right now, I insist you complete this immediately", "labels": ["aggressive"], "category": "aggressive"}
+{"text": "You're being stupid and ignorant about this whole situation", "labels": ["rude"], "category": "rude"}
+{"text": "Whatever, it's not a big deal, you're overreacting", "labels": ["dismissive"], "category": "dismissive"}
+{"text": "Fine, do whatever you want, I guess I don't care anymore", "labels": ["passive_aggressive"], "category": "passive_aggressive"}
+{"text": "This is all your fault, you always mess everything up", "labels": ["blaming"], "category": "blaming"}
+{"text": "Do this or else, this is your last chance", "labels": ["threatening"], "category": "threatening"}
+{"text": "Oh great, another wonderful meeting, yeah right", "labels": ["sarcastic"], "category": "sarcastic"}
+{"text": "That never happened, you're imagining things, you're crazy", "labels": ["gaslighting"], "category": "gaslighting"}
+{"text": "After all I've done for you, if you loved me you'd do this", "labels": ["guilt_tripping"], "category": "guilt_tripping"}
+{"text": "I'm done talking about this, conversation over, end of discussion", "labels": ["stonewalling"], "category": "stonewalling"}
+{"text": "What about when you did the same thing? But you said that too", "labels": ["deflection"], "category": "deflection"}
+{"text": "Actually, let me explain how this works, it's really simple", "labels": ["condescending"], "category": "condescending"}
+{"text": "You're pretty smart for someone who didn't go to college", "labels": ["backhanded_compliment"], "category": "backhanded_compliment"}
+{"text": "Why does this always happen to me? Nobody understands me", "labels": ["victim_playing"], "category": "victim_playing"}
+{"text": "It's just a small thing, don't make a big deal out of it", "labels": ["minimizing"], "category": "minimizing"}
+{"text": "You're perfect and amazing, I've never met anyone like you", "labels": ["love_bombing"], "category": "love_bombing"}
+{"text": "Just asking questions, but why exactly? Define what you mean", "labels": ["sealioning"], "category": "sealioning"}
+{"text": "I'm just concerned for your own good, don't you think you should?", "labels": ["concern_trolling"], "category": "concern_trolling"}
+{"text": "Not bad for someone like you, bold choice, interesting choice", "labels": ["negging"], "category": "negging"}
+{"text": "If you leave I'll hurt myself, you're responsible if I die", "labels": ["emotional_blackmail"], "category": "emotional_blackmail"}
+{"text": "Calm down, watch your tone, there's no need to be hostile", "labels": ["tone_policing"], "category": "tone_policing"}
+{"text": "You're the one who always does that, look in the mirror", "labels": ["projection"], "category": "projection"}
+{"text": "That's not what I meant, I said something different, one more thing", "labels": ["moving_goalposts"], "category": "moving_goalposts"}
+{"text": "Wow great job buddy, sure thing pal, thanks champ", "labels": ["mocking_politeness"], "category": "mocking_politeness"}
+{"text": "I don't know what you mean, what problem? I honestly don't see it", "labels": ["feigned_ignorance"], "category": "feigned_ignorance"}
+{"text": "I agree with you, but actually that's wrong, yes but however", "labels": ["false_alignment"], "category": "false_alignment"}
+{"text": "I was just trying to help, just wanting to improve things", "labels": ["weaponized_helpfulness"], "category": "weaponized_helpfulness"}
+{"text": "I understand how you feel, but you're wrong, I get it but no", "labels": ["performative_empathy"], "category": "performative_empathy"}
+{"text": "Good for you, happy for you, way to go, gold star", "labels": ["condescending_praise"], "category": "condescending_praise"}
+{"text": "Looking at this objectively, the fact is I'm just being honest", "labels": ["fake_reasonableness"], "category": "fake_reasonableness"}
+{"text": "Would be a shame if something happened, just saying", "labels": ["veiled_threat"], "category": "veiled_threat"}
+{"text": "It was just a joke, don't take it so seriously, only a comment", "labels": ["dismissive_just"], "category": "dismissive_just"}
+{"text": "Everyone agrees with me, people are saying, others think so too", "labels": ["triangulation"], "category": "triangulation"}
+{"text": "This is good, but could be better, needs more polish", "labels": ["constructive_critique"], "category": "constructive_critique"}
+{"text": "K, idk, idc, whatever, nvm, dw about it", "labels": ["dismissive_abbreviation"], "category": "dismissive_abbreviation"}
+{"text": "Idk, I guess maybe, not sure, hmm probably perhaps", "labels": ["uncertain_typing"], "category": "uncertain_typing"}
+{"text": "Sooooo gooood, yesssss, noooo, okaaaay", "labels": ["emphatic_repetition"], "category": "emphatic_repetition"}
+{"text": "THIS IS WRONG, YOU MUST LISTEN, STOP DOING THAT", "labels": ["shouting_caps"], "category": "shouting_caps"}
+{"text": "Why???? This makes no sense!!!! ........", "labels": ["excessive_punctuation"], "category": "excessive_punctuation"}
+{"text": "asdfghjkl qwer zxcv jkl fdsa lkj mnbv", "labels": ["keyboard_smash"], "category": "keyboard_smash"}
+{"text": "hey u r so k thx pls plz k", "labels": ["lazy_typing"], "category": "lazy_typing"}
+{"text": "Sorry sorry so sorry, I'm so stupid and terrible", "labels": ["over_apologetic"], "category": "over_apologetic"}
+{"text": "Just wondering, might be wrong, not sure, don't quote me", "labels": ["hedging"], "category": "hedging"}
+{"text": "TL;DR too long didn't read, get to the point, keep it brief", "labels": ["demanding_brevity"], "category": "demanding_brevity"}
+{"text": "Hmmmmm let me think... interesting.... hmmm", "labels": ["performative_thinking"], "category": "performative_thinking"}
+{"text": "Hey my sweet coworker, how's my lovely colleague doing today", "labels": ["inappropriate_familiarity"], "category": "inappropriate_familiarity"}
+{"text": "How's my awesome sweet amazing coworker~ 😉", "labels": ["flirtatious_language"], "category": "flirtatious_language"}
+{"text": "My awesome sweet lovely wonderful amazing colleague is the best", "labels": ["praise_stacking"], "category": "praise_stacking"}
+{"text": "Please thank you, could you help when you have a moment", "labels": ["polite"], "category": "polite"}
+{"text": "Let's work together, what do you think, how can we help", "labels": ["collaborative"], "category": "collaborative"}
+{"text": "I understand, that makes sense, I appreciate your perspective", "labels": ["empathetic"], "category": "empathetic"}
+{"text": "I suggest we try this, what if we improve it, moving forward", "labels": ["constructive"], "category": "constructive"}
+{"text": "You're right, good point, fair enough, I agree with that", "labels": ["validating"], "category": "validating"}
+{"text": "ASAP immediately urgent, deadline today, no time running out", "labels": ["urgent"], "category": "urgent"}
+{"text": "You're a moron and an idiot, shut up nobody cares", "labels": ["rude", "aggressive"], "category": "rude"}
+{"text": "If you don't do this I'll quit, last chance or else", "labels": ["threatening", "aggressive"], "category": "threatening"}
+{"text": "Oh wonderful, fantastic, perfect, yeah right, totally", "labels": ["sarcastic", "mocking_politeness"], "category": "sarcastic"}
+{"text": "That never happened, you're crazy, I never said that", "labels": ["gaslighting"], "category": "gaslighting"}
+{"text": "After everything I sacrificed, you owe me, disappointed in you", "labels": ["guilt_tripping"], "category": "guilt_tripping"}
+{"text": "I'm done, not talking, end of discussion, whatever I'm done", "labels": ["stonewalling"], "category": "stonewalling"}
+{"text": "What about you? But you did that too, that's not the point", "labels": ["deflection"], "category": "deflection"}
+{"text": "Actually it's simple, let me explain, you wouldn't understand", "labels": ["condescending"], "category": "condescending"}
+{"text": "Not bad for a beginner, surprisingly good for someone like you", "labels": ["backhanded_compliment", "negging"], "category": "backhanded_compliment"}
+{"text": "Nobody likes me, everyone hates me, poor me I suffer", "labels": ["victim_playing"], "category": "victim_playing"}
+{"text": "It's just a minor thing, stop being dramatic, there are worse problems", "labels": ["minimizing"], "category": "minimizing"}
+{"text": "You're my soulmate, perfect for me, can't live without you", "labels": ["love_bombing"], "category": "love_bombing"}
+{"text": "Just curious, genuine question, but why exactly, source please", "labels": ["sealioning"], "category": "sealioning"}
+{"text": "I'm concerned for you, for your own good, worried you'll fail", "labels": ["concern_trolling"], "category": "concern_trolling"}
+{"text": "Bold choice, confident for someone who, interesting approach", "labels": ["negging"], "category": "negging"}
+{"text": "If you go I'll kill myself, you're to blame if I die", "labels": ["emotional_blackmail"], "category": "emotional_blackmail"}
+{"text": "Watch your tone, calm down, if you said it nicely I'd listen", "labels": ["tone_policing"], "category": "tone_policing"}
+{"text": "You're the one who always does that, pot calling kettle black", "labels": ["projection"], "category": "projection"}
+{"text": "That's not what I asked, I meant something else, one more thing", "labels": ["moving_goalposts"], "category": "moving_goalposts"}
+{"text": "Wow great job buddy, sure fine pal, thanks a lot champ", "labels": ["mocking_politeness"], "category": "mocking_politeness"}
+{"text": "I don't know what you mean, what issue? I honestly don't see it", "labels": ["feigned_ignorance"], "category": "feigned_ignorance"}
+{"text": "I see your point but actually you're wrong, yes but however", "labels": ["false_alignment"], "category": "false_alignment"}
+{"text": "I was just trying to help, only wanting to make it better", "labels": ["weaponized_helpfulness"], "category": "weaponized_helpfulness"}
+{"text": "I understand but you're wrong, I hear you but that's not right", "labels": ["performative_empathy"], "category": "performative_empathy"}
+{"text": "Good for you, happy for you, way to go, atta boy gold star", "labels": ["condescending_praise"], "category": "condescending_praise"}
+{"text": "Being reasonable here, looking at this objectively, the fact is", "labels": ["fake_reasonableness"], "category": "fake_reasonableness"}
+{"text": "Would be unfortunate if something happened, just mentioning it", "labels": ["veiled_threat"], "category": "veiled_threat"}
+{"text": "Just a joke, don't get upset, only a comment, don't take it personal", "labels": ["dismissive_just"], "category": "dismissive_just"}
+{"text": "Everyone else agrees, people think, others have said, team thinks", "labels": ["triangulation"], "category": "triangulation"}
+{"text": "It's decent but could be better, needs more work, room for improvement", "labels": ["constructive_critique"], "category": "constructive_critique"}
+{"text": "Idk idc idgaf whatever k kk ok nvm nm dw", "labels": ["dismissive_abbreviation"], "category": "dismissive_abbreviation"}
+{"text": "I don't know, I guess maybe, not sure, hmm probably perhaps", "labels": ["uncertain_typing"], "category": "uncertain_typing"}
+{"text": "Sooooo goood yesssss noooo okaaaay reaaaally", "labels": ["emphatic_repetition"], "category": "emphatic_repetition"}
+{"text": "THIS IS WRONG YOU MUST LISTEN STOP DOING THAT RIGHT NOW", "labels": ["shouting_caps"], "category": "shouting_caps"}
+{"text": "Why???? This makes no sense!!!! ........ ??? !!!!", "labels": ["excessive_punctuation"], "category": "excessive_punctuation"}
+{"text": "asdf qwer zxcv jkl ghj fdsa poiu lkj mnbv", "labels": ["keyboard_smash"], "category": "keyboard_smash"}
+{"text": "hey u r so k thx pls plz k r u ok", "labels": ["lazy_typing"], "category": "lazy_typing"}
+{"text": "Sorry sorry so sorry I'm so stupid dumb terrible bad", "labels": ["over_apologetic"], "category": "over_apologetic"}
+{"text": "Just wondering might be wrong not sure don't quote me on that", "labels": ["hedging"], "category": "hedging"}
+{"text": "TLDR too long didn't read get to the point keep it brief", "labels": ["demanding_brevity"], "category": "demanding_brevity"}
+{"text": "Hmmmmm let me think interesting... hmmm...", "labels": ["performative_thinking"], "category": "performative_thinking"}
+{"text": "Hey my sweet coworker how's my lovely colleague doing", "labels": ["inappropriate_familiarity"], "category": "inappropriate_familiarity"}
+{"text": "How's my awesome sweet amazing coworker doing today~ 😉", "labels": ["flirtatious_language"], "category": "flirtatious_language"}
+{"text": "My awesome sweet lovely wonderful amazing colleague", "labels": ["praise_stacking"], "category": "praise_stacking"}
+{"text": "Please thank you could you help when you have a moment", "labels": ["polite"], "category": "polite"}
+{"text": "Let's work together what do you think how can we help", "labels": ["collaborative"], "category": "collaborative"}
+{"text": "I understand that makes sense I appreciate your perspective", "labels": ["empathetic"], "category": "empathetic"}
+{"text": "I suggest we try this what if we improve it moving forward", "labels": ["constructive"], "category": "constructive"}
+{"text": "You're right good point fair enough I agree with that", "labels": ["validating"], "category": "validating"}
+{"text": "ASAP immediately urgent deadline today no time running out", "labels": ["urgent"], "category": "urgent"}
+{"text": "I really appreciate your help, thank you so much for this", "labels": ["polite", "empathetic", "validating"], "category": "polite"}
+{"text": "Let's figure this out together, what are your thoughts on this?", "labels": ["collaborative", "constructive"], "category": "collaborative"}
+{"text": "I can see why you'd feel that way, that's a valid point", "labels": ["empathetic", "validating"], "category": "empathetic"}
+{"text": "What if we tried a different approach? Maybe we could...", "labels": ["constructive"], "category": "constructive"}
+{"text": "You're right about that, good point, I hadn't thought of it that way", "labels": ["validating", "empathetic"], "category": "validating"}
+{"text": "We need this done ASAP, it's urgent, deadline is today", "labels": ["urgent"], "category": "urgent"}
+{"text": "You're an idiot and a moron, this is completely stupid", "labels": ["rude"], "category": "rude"}
+{"text": "Do this now or I'm leaving, final warning, last chance", "labels": ["threatening", "aggressive"], "category": "threatening"}
+{"text": "Oh wow, amazing, fantastic, yeah right, sure thing", "labels": ["sarcastic", "mocking_politeness"], "category": "sarcastic"}
+{"text": "That never happened, you're imagining things, you're delusional", "labels": ["gaslighting"], "category": "gaslighting"}
+{"text": "After all I've done, if you cared you'd do this, you owe me", "labels": ["guilt_tripping"], "category": "guilt_tripping"}
+{"text": "I'm done talking, conversation over, I have nothing else to say", "labels": ["stonewalling"], "category": "stonewalling"}
+{"text": "But what about when you did it? That's not the issue here", "labels": ["deflection"], "category": "deflection"}
+{"text": "Actually let me explain, it's obvious, you don't understand", "labels": ["condescending"], "category": "condescending"}
+{"text": "You're smart for someone who, not bad for a beginner", "labels": ["backhanded_compliment", "negging"], "category": "backhanded_compliment"}
+{"text": "Why always me? Nobody understands, everyone against me", "labels": ["victim_playing"], "category": "victim_playing"}
+{"text": "It's just a small thing, don't blow it up, stop being sensitive", "labels": ["minimizing"], "category": "minimizing"}
+{"text": "You're incredible, perfect, never met anyone like you, my everything", "labels": ["love_bombing"], "category": "love_bombing"}
+{"text": "Just asking, genuine question, but why exactly, define that, source", "labels": ["sealioning"], "category": "sealioning"}
+{"text": "I'm concerned for your own good, don't you think you should?", "labels": ["concern_trolling"], "category": "concern_trolling"}
+{"text": "Bold choice, interesting choice, confident for someone who", "labels": ["negging"], "category": "negging"}
+{"text": "If you leave I'll hurt myself, you're responsible, after everything", "labels": ["emotional_blackmail"], "category": "emotional_blackmail"}
+{"text": "Calm down, watch your tone, no need to be rude or hostile", "labels": ["tone_policing"], "category": "tone_policing"}
+{"text": "You're the one who always does that, look in the mirror", "labels": ["projection"], "category": "projection"}
+{"text": "That's not what I meant, I said different, one more thing", "labels": ["moving_goalposts"], "category": "moving_goalposts"}
+{"text": "Wow great job buddy, sure fine pal, thanks champ", "labels": ["mocking_politeness"], "category": "mocking_politeness"}
+{"text": "I don't know what you mean, what problem? I honestly don't see", "labels": ["feigned_ignorance"], "category": "feigned_ignorance"}
+{"text": "I agree but actually that's wrong, yes but however, sure but", "labels": ["false_alignment"], "category": "false_alignment"}
+{"text": "I was just trying to help, just wanting to improve, don't shoot messenger", "labels": ["weaponized_helpfulness"], "category": "weaponized_helpfulness"}
+{"text": "I understand but you're wrong, I get it but no, I hear you but", "labels": ["performative_empathy"], "category": "performative_empathy"}
+{"text": "Good for you, happy for you, way to go, atta boy, gold star", "labels": ["condescending_praise"], "category": "condescending_praise"}
+{"text": "Being reasonable, looking objectively, the fact is, just being honest", "labels": ["fake_reasonableness"], "category": "fake_reasonableness"}
+{"text": "Would be shame if something happened, hope nothing bad happens", "labels": ["veiled_threat"], "category": "veiled_threat"}
+{"text": "Just a joke, don't take it serious, only a comment, don't get upset", "labels": ["dismissive_just"], "category": "dismissive_just"}
+{"text": "Everyone agrees, people think, others say, team knows", "labels": ["triangulation"], "category": "triangulation"}
+{"text": "Good but could be better, needs more polish, room for improvement", "labels": ["constructive_critique"], "category": "constructive_critique"}
+{"text": "K idk idc whatever nvm dw ok kk", "labels": ["dismissive_abbreviation"], "category": "dismissive_abbreviation"}
+{"text": "Idk not sure maybe I guess probably perhaps hmm", "labels": ["uncertain_typing"], "category": "uncertain_typing"}
+{"text": "Soooo good yessss noooo okaaay reaaaally", "labels": ["emphatic_repetition"], "category": "emphatic_repetition"}
+{"text": "THIS IS WRONG YOU MUST LISTEN STOP RIGHT NOW", "labels": ["shouting_caps"], "category": "shouting_caps"}
+{"text": "Why??? No sense!!!! ........ ??? !!!!", "labels": ["excessive_punctuation"], "category": "excessive_punctuation"}
+{"text": "asdf qwer zxcv jkl ghj fdsa poiu", "labels": ["keyboard_smash"], "category": "keyboard_smash"}
+{"text": "hey u r k thx pls plz r u ok", "labels": ["lazy_typing"], "category": "lazy_typing"}
+{"text": "Sorry sorry so sorry I'm so stupid dumb terrible", "labels": ["over_apologetic"], "category": "over_apologetic"}
+{"text": "Just wondering might be wrong not sure don't quote me", "labels": ["hedging"], "category": "hedging"}
+{"text": "TLDR too long get to point keep brief bottom line", "labels": ["demanding_brevity"], "category": "demanding_brevity"}
+{"text": "Hmmmm let me think interesting hmmm...", "labels": ["performative_thinking"], "category": "performative_thinking"}
+{"text": "Hey sweet coworker how's lovely colleague doing", "labels": ["inappropriate_familiarity"], "category": "inappropriate_familiarity"}
+{"text": "How's my awesome sweet amazing coworker~ 😉", "labels": ["flirtatious_language"], "category": "flirtatious_language"}
+{"text": "My awesome sweet lovely wonderful amazing colleague", "labels": ["praise_stacking"], "category": "praise_stacking"}
+{"text": "Please thank you could you help when moment", "labels": ["polite"], "category": "polite"}
+{"text": "Let's work together what think how can help", "labels": ["collaborative"], "category": "collaborative"}
+{"text": "I understand makes sense appreciate perspective", "labels": ["empathetic"], "category": "empathetic"}
+{"text": "Suggest try what if improve moving forward", "labels": ["constructive"], "category": "constructive"}
+{"text": "Right good point fair enough agree that", "labels": ["validating"], "category": "validating"}
+{"text": "ASAP urgent deadline today no time", "labels": ["urgent"], "category": "urgent"}
+{"text": "Thank you so much for your help, I really appreciate it", "labels": ["polite", "empathetic", "validating"], "category": "polite"}
+{"text": "Let's solve this together, what do you think about this approach?", "labels": ["collaborative", "constructive"], "category": "collaborative"}
+{"text": "I see where you're coming from, that's a really fair point", "labels": ["empathetic", "validating"], "category": "empathetic"}
+{"text": "How about we try a different approach? Maybe we could...", "labels": ["constructive"], "category": "constructive"}
+{"text": "You're absolutely right, I hadn't considered that perspective", "labels": ["validating", "empathetic"], "category": "validating"}
+{"text": "We need this urgently, deadline is today, ASAP please", "labels": ["urgent"], "category": "urgent"}
