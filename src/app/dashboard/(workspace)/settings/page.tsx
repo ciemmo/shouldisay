@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/Label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
 import { Separator } from "@/components/ui/Separator";
 import { cn } from "@/lib/utils";
-import { User, Lock, Shield, Moon, Sun, Monitor, Save } from "lucide-react";
+import { User, Lock, Shield, Moon, Sun, Monitor, Save, AlertTriangle, X } from "lucide-react";
 import { z } from "zod";
 
 const defaultPreferences = {
@@ -55,10 +55,15 @@ export default function SettingsPage() {
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // Profile state
-  const [name, setName] = useState<string | null>(null);
+  const [name, setName] = useState(session?.user?.name ?? "");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  // Delete account state
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Preferences state
   const storedPreferences = useSyncExternalStore(
@@ -147,6 +152,41 @@ export default function SettingsPage() {
   const showMessage = (type: "success" | "error", text: string) => {
     setMessage({ type, text });
     setTimeout(() => setMessage(null), 5000);
+  };
+
+  const handleDeleteAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!deletePassword) {
+      showMessage("error", "Please enter your password to confirm");
+      return;
+    }
+
+    setIsDeleting(true);
+    setMessage(null);
+
+    try {
+      const response = await fetch("/api/user/delete", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: deletePassword }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || "Failed to delete account");
+      }
+
+      // Sign out after successful deletion
+      setShowDeleteModal(false);
+      setDeletePassword("");
+      showMessage("success", "Account deleted successfully");
+      // Redirect to home page after a brief moment
+      setTimeout(() => window.location.href = "/", 1500);
+    } catch (error) {
+      showMessage("error", error instanceof Error ? error.message : "Failed to delete account");
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const themeOptions = [
@@ -279,7 +319,7 @@ export default function SettingsPage() {
                 disabled={isLoading}
               />
             </div>
-            <Button type="submit" disabled={isLoading || !currentPassword || !newPassword} className="gap-2">
+            <Button type="submit" disabled={isLoading || !currentPassword || !newPassword || !confirmPassword} className="gap-2">
               <Save className="h-4 w-4" />
               {isLoading ? "Changing..." : "Change Password"}
             </Button>
@@ -388,15 +428,72 @@ export default function SettingsPage() {
             <div>
               <p className="font-medium">Delete Account</p>
               <p className="text-sm text-muted-foreground">
-                Permanently delete your account and all associated data.
+                Permanently delete your account and all associated data. This action cannot be undone.
               </p>
             </div>
-            <Button variant="destructive" onClick={() => alert("Account deletion not yet implemented")}>
+            <Button variant="destructive" onClick={() => setShowDeleteModal(true)}>
+              <AlertTriangle className="h-4 w-4 mr-2" />
               Delete Account
             </Button>
           </div>
         </CardContent>
       </Card>
+
+      {/* Delete Account Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 animate-fade-in">
+          <div className="w-full max-w-md bg-card rounded-xl border border-destructive/50 shadow-xl p-6 animate-fade-in-up">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="h-12 w-12 bg-destructive/10 rounded-full flex items-center justify-center">
+                <AlertTriangle className="h-6 w-6 text-destructive" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold">Delete Account</h2>
+                <p className="text-sm text-muted-foreground">This action is permanent and cannot be undone</p>
+              </div>
+            </div>
+
+            <div className="space-y-3 text-sm text-muted-foreground mb-6">
+              <p>All your data will be permanently deleted:</p>
+              <ul className="list-disc list-inside space-y-1 ml-4">
+                <li>Account profile and credentials</li>
+                <li>All analysis history and feedback</li>
+                <li>Subscription and usage data</li>
+                <li>Custom audience profiles</li>
+              </ul>
+            </div>
+
+            <form onSubmit={handleDeleteAccount} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="deletePassword">Enter your password to confirm</Label>
+                <Input
+                  id="deletePassword"
+                  type="password"
+                  value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)}
+                  placeholder="••••••••"
+                  autoFocus
+                  disabled={isDeleting}
+                />
+              </div>
+              <div className="flex gap-3 justify-end pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => { setShowDeleteModal(false); setDeletePassword(""); }}
+                  disabled={isDeleting}
+                >
+                  <X className="h-4 w-4 mr-1" />
+                  Cancel
+                </Button>
+                <Button type="submit" variant="destructive" disabled={isDeleting || !deletePassword}>
+                  {isDeleting ? "Deleting..." : "Delete Account Permanently"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

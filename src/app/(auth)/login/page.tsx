@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 
 function LoginForm() {
   const router = useRouter();
@@ -65,9 +66,17 @@ function LoginForm() {
           />
         </div>
         <div>
-          <label htmlFor="password" className="block text-sm font-medium mb-1">
-            Password
-          </label>
+          <div className="flex items-center justify-between mb-1">
+            <label htmlFor="password" className="block text-sm font-medium">
+              Password
+            </label>
+            <Link
+              href="/login/forgot-password"
+              className="text-sm text-primary hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
           <input
             id="password"
             name="password"
@@ -89,9 +98,9 @@ function LoginForm() {
       </form>
       <p className="mt-4 text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{" "}
-        <a href="/register" className="text-primary hover:underline">
+        <Link href="/register" className="text-primary hover:underline">
           Sign up
-        </a>
+        </Link>
       </p>
       <div className="mt-4">
         <button
