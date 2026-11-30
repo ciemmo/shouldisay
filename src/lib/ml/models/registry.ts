@@ -9,9 +9,16 @@ import {
 } from "@xenova/transformers";
 
 // Configure Transformers.js for Node.js environment
-env.allowLocalModels = false; // Download from Hugging Face Hub
+env.allowLocalModels = true;
 env.useBrowserCache = false; // Disable browser cache (we're in Node)
-// Note: Do NOT set localModelPath - setting it to undefined causes issues in Node.js
+env.useFS = true; // Enable FileSystem API
+// Set local model path to our project's models directory
+// Note: This is joined with the model ID passed to pipeline()
+import path from 'path';
+import { fileURLToPath } from 'url';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+env.localModelPath = path.join(__dirname, '../../../models/');
 
 // Model configurations
 export interface ModelConfig {
@@ -32,18 +39,29 @@ export const MODEL_CONFIGS = {
   // Replaces Twitter RoBERTa 3-class sentiment proxy
   // Model: SamLowe/roberta-base-go_emotions-onnx (INT8 quantized, 125 MB, MIT license)
   // ONNX model in onnx/ subdirectory: model_quantized.onnx
+  // Local copy at models/roberta-go-emotions/
   emotion: {
     task: "text-classification",
-    model: "SamLowe/roberta-base-go_emotions-onnx",
+    model: "roberta-go-emotions",
     quantized: true,
   },
   // Fine-tuned DistilBERT for tone category detection (multi-label)
   // Trained on custom dataset with 40+ tone categories including:
   // manipulation tactics, sarcasm types, typing quirks, workplace patterns
   // Uses LoRA fine-tuning, exported to ONNX for Transformers.js
+  // Local model path: loaded from env.localModelPath + "fine-tuned-distilbert-tone/onnx"
   tone: {
     task: "text-classification",
-    model: "file://./models/fine-tuned-distilbert-tone/onnx", // Local ONNX model path
+    model: "fine-tuned-distilbert-tone/onnx", // Relative to env.localModelPath
+    quantized: true,
+  },
+  // Dedicated sarcasm/irony detection model
+  // NOTE: helinivan/english-sarcasm-detector doesn't have ONNX files on HF Hub
+  // Using jkhan447/sarcasm-detection-RoBerta-base (RoBERTa-base fine-tuned on sarcasm)
+  // We'll try to use a local ONNX version or fall back to heuristics
+  sarcasm: {
+    task: "text-classification",
+    model: "jkhan447/sarcasm-detection-RoBerta-base",
     quantized: true,
   },
   embedding: {
@@ -51,37 +69,67 @@ export const MODEL_CONFIGS = {
     model: "Xenova/all-MiniLM-L6-v2",
     quantized: true,
   },
+  // Cross-encoder for category scoring
+  // Cross-encoders attend to both text and category definition simultaneously
+  // providing more accurate semantic similarity than bi-encoder + cosine
+  // Model: Xenova/ms-marco-MiniLM-L-6-v2 (cross-encoder for semantic similarity)
+  // Task: text-classification with pair inputs [text, category_definition]
+  crossEncoder: {
+    task: "text-classification",
+    model: "Xenova/ms-marco-MiniLM-L-6-v2",
+    quantized: true,
+  },
 } satisfies Record<string, ModelConfig>;
 
-// In-memory cache for loaded pipelines
-const pipelineCache = new Map<keyof typeof MODEL_CONFIGS, TextClassificationPipeline | FeatureExtractionPipeline>();
+// In-memory cache for loaded pipelines (null = failed to load)
+const pipelineCache = new Map<keyof typeof MODEL_CONFIGS, TextClassificationPipeline | FeatureExtractionPipeline | null>();
 
 /**
  * Get or create a pipeline for the given model config
  * Models are cached in memory after first load
+ * Returns null if model fails to load (graceful fallback)
  */
 export async function getPipeline(
   key: keyof typeof MODEL_CONFIGS
-): Promise<TextClassificationPipeline | FeatureExtractionPipeline> {
+): Promise<TextClassificationPipeline | FeatureExtractionPipeline | null> {
   if (pipelineCache.has(key)) {
-    return pipelineCache.get(key)!;
+    const cached = pipelineCache.get(key);
+    if (cached === null) {
+      throw new Error(`Model ${key} previously failed to load`);
+    }
+    return cached!;
   }
 
   const config = MODEL_CONFIGS[key];
 
-  // Create pipeline with progress callback for large model downloads
-  const pipe = await pipeline(config.task, config.model, {
-    quantized: config.quantized,
-    progress_callback: (progress: { status: string; file: string; progress: number }) => {
-      if (progress.status === "downloading") {
-        console.log(`[ML] Downloading ${key}: ${progress.file} - ${Math.round(progress.progress * 100)}%`);
-      }
-    },
-  });
+  // Timeout for model loading (30 seconds for emotion model, 15 seconds for others)
+  const timeoutMs = key === "emotion" ? 30000 : 15000;
 
-  pipelineCache.set(key, pipe);
-  console.log(`[ML] Model ${key} loaded and cached`);
-  return pipe;
+  try {
+    // Create pipeline with progress callback for large model downloads
+    // Wrap in Promise.race with timeout to prevent hanging on large models
+    const pipe = await Promise.race([
+      pipeline(config.task, config.model, {
+        quantized: config.quantized,
+        progress_callback: (progress: { status: string; file: string; progress: number }) => {
+          if (progress.status === "downloading") {
+            console.log(`[ML] Downloading ${key}: ${progress.file} - ${Math.round(progress.progress * 100)}%`);
+          }
+        },
+      }),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error(`Model ${key} load timeout after ${timeoutMs}ms`)), timeoutMs)
+      ),
+    ]);
+
+    pipelineCache.set(key, pipe);
+    console.log(`[ML] Model ${key} loaded and cached`);
+    return pipe;
+  } catch (error) {
+    console.warn(`[ML] Model ${key} failed to load, will use fallback: ${error}`);
+    pipelineCache.set(key, null);
+    return null;
+  }
 }
 
 /**

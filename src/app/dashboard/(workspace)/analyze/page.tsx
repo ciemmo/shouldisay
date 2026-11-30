@@ -4,7 +4,7 @@
 "use client";
 
 import { Suspense } from "react";
-import { useState, useEffect, FormEvent } from "react";
+import { useState, useEffect, useRef, FormEvent } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
@@ -89,12 +89,19 @@ function AnalyzeContent() {
   const [showCategories, setShowCategories] = useState(true);
   const [loadedAnalysisId, setLoadedAnalysisId] = useState<string | null>(null);
   const [selectedAudience, setSelectedAudience] = useState<string>(DEFAULT_FREE_AUDIENCE);
+  const [hasCustomizedAudience, setHasCustomizedAudience] = useState(false);
   const [showCustomAudienceModal, setShowCustomAudienceModal] = useState(false);
   const [customAudiences, setCustomAudiences] = useState<AudienceProfile[]>([]);
   const isLoadingHistory = Boolean(analysisId && loadedAnalysisId !== analysisId);
 
   const isPro = session?.user?.subscriptionStatus !== "FREE" && session?.user?.subscriptionStatus !== "CANCELED" && session?.user?.subscriptionStatus !== "PAST_DUE";
   const maxChars = isPro ? 10000 : 500;
+
+  // Default audience based on tier
+  const defaultAudience = isPro ? DEFAULT_PRO_AUDIENCE : DEFAULT_FREE_AUDIENCE;
+
+  // Effective audience: use custom if user customized, otherwise default
+  const effectiveAudience = hasCustomizedAudience ? selectedAudience : defaultAudience;
 
   // Load custom audiences for Pro users
   useEffect(() => {
@@ -106,9 +113,13 @@ function AnalyzeContent() {
     }
   }, [isPro]);
 
-  // Reset audience to default when tier changes
+  // Reset customization flag when tier changes (so new users get the right default)
+  const prevIsProRef = useRef(isPro);
   useEffect(() => {
-    setSelectedAudience(isPro ? DEFAULT_PRO_AUDIENCE : DEFAULT_FREE_AUDIENCE);
+    if (prevIsProRef.current !== isPro) {
+      setHasCustomizedAudience(false);
+      prevIsProRef.current = isPro;
+    }
   }, [isPro]);
 
   // Load existing analysis if ID provided
@@ -153,7 +164,7 @@ function AnalyzeContent() {
         body: JSON.stringify({
           text,
           conversationHistory: isPro ? conversationHistory : undefined,
-          audience: selectedAudience,
+          audience: effectiveAudience,
           options: { detailLevel: "detailed", includeSuggestions: true }
         }),
       });
@@ -267,7 +278,7 @@ function AnalyzeContent() {
               <div className="relative">
                 <select
                   id="audience-select"
-                  value={selectedAudience}
+                  value={effectiveAudience}
                   onChange={(e) => {
                     const value = e.target.value;
                     if (value === "__create_custom__") {
@@ -275,10 +286,11 @@ function AnalyzeContent() {
                       // Reset to previous selection
                       setTimeout(() => {
                         const selectEl = document.getElementById("audience-select") as HTMLSelectElement;
-                        if (selectEl) selectEl.value = selectedAudience;
+                        if (selectEl) selectEl.value = effectiveAudience;
                       }, 0);
                     } else {
                       setSelectedAudience(value);
+                      setHasCustomizedAudience(true);
                       setShowCustomAudienceModal(false);
                     }
                   }}
@@ -322,8 +334,8 @@ function AnalyzeContent() {
               {/* Selected Audience Description */}
               <div className="text-sm text-muted-foreground min-h-[20px]">
                 {(() => {
-                  const audience = PRESET_AUDIENCES.find(a => a.id === selectedAudience) ||
-                    customAudiences.find(a => a.id === selectedAudience);
+                  const audience = PRESET_AUDIENCES.find(a => a.id === effectiveAudience) ||
+                    customAudiences.find(a => a.id === effectiveAudience);
                   return audience ? audience.description : "Select an audience to tailor the analysis";
                 })()}
               </div>
@@ -332,7 +344,7 @@ function AnalyzeContent() {
                 <div className="flex items-center gap-2 text-sm text-muted-foreground p-3 bg-muted rounded-md">
                   <Lock className="h-4 w-4 text-brand" />
                   <span>
-                    <strong>Pro feature:</strong> Create custom audiences like "Paul, 22, makes edgy jokes" with
+                    <strong>Pro feature:</strong> Create custom audiences like &ldquo;Paul, 22, makes edgy jokes&rdquo; with
                     tailored sensitivity settings. <a href="/dashboard/billing" className="underline hover:text-brand ml-1">Upgrade to Pro</a>
                   </span>
                 </div>
@@ -633,6 +645,7 @@ function AnalyzeContent() {
               onSave={(audience) => {
                 setCustomAudiences(prev => [...prev, audience]);
                 setSelectedAudience(audience.id);
+                setHasCustomizedAudience(true);
                 setShowCustomAudienceModal(false);
               }}
               onCancel={() => setShowCustomAudienceModal(false)}

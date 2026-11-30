@@ -5,6 +5,13 @@ import { getPipeline } from "./models/registry";
 import type { TextClassificationOutput } from "@xenova/transformers";
 import { analyzeWithHeuristics, checkRedFlags } from "./rules/heuristics";
 import { analyzeContext as analyzeContextML } from "./classifiers/context";
+import { runSarcasmAnalysis } from "./classifiers/sarcasm";
+import { runCrossEncoderScoring } from "./classifiers/crossEncoder";
+import { calibrateAllModelOutputs, DEFAULT_CALIBRATION } from "./calibration";
+import { extractMetaFeatures, applyMetaClassifier, probabilityToSeverity } from "./metaClassifier";
+import { getPersonalizedAudienceModifiers } from "./feedback";
+import { generateExplanation, calculateConfidenceInterval, checkUncertainVerdict } from "./explainability";
+import { getCachedAnalysis, setCachedAnalysis, getQuantizationInfo } from "./cache";
 import { extractMessageContext, generateDynamicExplanation, generateDynamicSuggestions } from "./rules/dynamicFeedback";
 import { AudienceProfile, calculateAudienceModifiers, DEFAULT_AUDIENCE, getPresetAudience } from "./audience";
 
@@ -12,6 +19,7 @@ export interface AnalysisInput {
   text: string;
   conversationHistory?: string[];
   audience?: AudienceProfile | string; // AudienceProfile object or preset ID
+  userId?: string; // For personalized feedback-based adjustments
 }
 
 /**
@@ -42,11 +50,13 @@ export interface FeedbackResult {
 }
 
 export interface AnalysisResult {
-  verdict: "OK" | "CAUTION" | "NOT_OK";
+  verdict: "OK" | "CAUTION" | "NOT_OK" | "UNCERTAIN";
   confidence: number;
+  confidenceInterval?: { lower: number; upper: number }; // 95% CI
   severity: SeverityResult;
   categories: CategoryScore[];
   feedback: FeedbackResult;
+  explanation?: ExplainabilityResult; // Feature attributions
   contextAnalysis?: {
     flow: "positive" | "neutral" | "negative" | "escalating";
     patterns: string[];
@@ -58,7 +68,22 @@ export interface AnalysisResult {
     charCount: number;
     audienceId?: string;
     audienceName?: string;
+    cacheHit?: boolean;
+    quantized?: boolean;
   };
+}
+
+export interface ExplainabilityResult {
+  // Top contributing features for the verdict
+  topFeatures: Array<{ feature: string; contribution: number; description: string }>;
+  // Counterfactual: what would change the verdict
+  counterfactuals: Array<{ change: string; newVerdict: "OK" | "CAUTION" | "NOT_OK" }>;
+  // Per-category evidence
+  categoryEvidence: Record<string, {
+    sources: string[]; // "sentiment", "emotion", "tone", "sarcasm", "crossEncoder", "heuristics"
+    scores: number[];
+    matchedPatterns?: string[];
+  }>;
 }
 
 /**
@@ -67,38 +92,91 @@ export interface AnalysisResult {
  */
 export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult> {
   const startTime = Date.now();
-  const { text, audience } = input;
+  const { text, audience, userId } = input;
 
   // Resolve audience profile
   const audienceProfile = resolveAudience(audience);
 
-  // Calculate audience modifiers
+  // Calculate base audience modifiers
   const audienceModifiers = calculateAudienceModifiers(audienceProfile.traits);
+
+  // If userId provided, get personalized modifiers from implicit feedback
+  if (userId) {
+    try {
+      const personalizedModifiers = await getPersonalizedAudienceModifiers(userId);
+
+      // Merge personalized modifiers with base modifiers
+      // Category multipliers: personalized overrides base
+      audienceModifiers.categoryMultipliers = {
+        ...audienceModifiers.categoryMultipliers,
+        ...personalizedModifiers.categoryMultipliers,
+      };
+      // Severity/verdict adjustments: additive
+      audienceModifiers.severityAdjustment += personalizedModifiers.severityAdjustment;
+      audienceModifiers.verdictThresholdAdjustment += personalizedModifiers.verdictThresholdAdjustment;
+    } catch (error) {
+      console.warn("[ML] Failed to get personalized modifiers:", error);
+    }
+  }
 
   // Check for red flags first (always run, even before ML)
   const redFlags = checkRedFlags(text);
 
   let analysisResult: AnalysisResult;
   let modelVersion = "transformers.js-v1";
+  let cacheHit = false;
+
+  // Check cache first
+  const cacheOptions = { audience: audienceProfile.id, userId };
+  const cachedResult = getCachedAnalysis(text, cacheOptions);
+  if (cachedResult) {
+    cacheHit = true;
+    console.log("[ML] Cache hit for analysis");
+    return {
+      ...cachedResult,
+      metadata: {
+        ...cachedResult.metadata,
+        cacheHit: true,
+        processingTime: Date.now() - startTime,
+      },
+    };
+  }
 
   try {
     // Run ML-based analysis AND rule-based analysis in parallel
-    // Now includes fine-tuned DistilBERT for tone category detection
-    const [sentimentResult, emotionResult, toneResult, heuristicResult] = await Promise.all([
+    // Now includes fine-tuned DistilBERT for tone category detection + sarcasm detection + cross-encoder scoring
+    const [sentimentResult, emotionResult, toneResult, sarcasmResult, crossEncoderResult, heuristicResult] = await Promise.all([
       runSentimentAnalysis(text),
       runEmotionAnalysis(text),
       runToneAnalysis(text), // Fine-tuned DistilBERT for 40+ tone categories
+      runSarcasmAnalysis(text), // Dedicated sarcasm/irony detection
+      runCrossEncoderScoring(text), // Cross-encoder for semantic category scoring
       // Run heuristics in parallel - provides specific linguistic patterns
       Promise.resolve(analyzeWithHeuristics(text, redFlags)),
     ]);
 
-    // Combine ML results (broad sentiment/emotion + fine-tuned tone categories)
-    const mlCategories = combineCategories(sentimentResult, emotionResult, toneResult);
+    // Calibrate model outputs using temperature scaling
+    // Ensures confidence scores are well-calibrated probabilities
+    const calibrated = calibrateAllModelOutputs(
+      sentimentResult,
+      emotionResult,
+      toneResult,
+      sarcasmResult,
+      crossEncoderResult,
+      DEFAULT_CALIBRATION
+    );
 
-    // Combine with rule-based categories (specific linguistic patterns)
-    // Heuristic categories include: aggressive, rude, dismissive, passive_aggressive,
-    // blaming, threatening, sarcastic, negative_critical, polite, collaborative, etc.
-    const allCategories = [...mlCategories, ...heuristicResult.categories];
+    // Combine ML results (broad sentiment/emotion + fine-tuned tone categories + sarcasm)
+    const mlCategories = combineCategories(
+      calibrated.sentiment,
+      calibrated.emotions,
+      calibrated.toneResults,
+      calibrated.sarcasmResult
+    );
+
+    // Add cross-encoder scores (semantic similarity to category definitions)
+    // Cross-encoder provides more accurate scoring than bi-encoder + cosine
+    const allCategories = [...mlCategories, ...calibrated.crossEncoderResults, ...heuristicResult.categories];
 
     // Deduplicate categories by category key (keep highest score)
     let dedupedCategories = Object.values(
@@ -116,15 +194,27 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
       score: Math.min(1, cat.score * (audienceModifiers.categoryMultipliers[cat.category] || 1.0)),
     }));
 
-    // Calculate severity using BOTH ML sentiment AND heuristic categories
-    const severity = calculateSeverity(dedupedCategories, sentimentResult);
+    // Calculate severity using learned meta-classifier
+    // Extract features from all model signals
+    const metaFeatures = extractMetaFeatures(
+      calibrated.sentiment,
+      calibrated.emotions,
+      calibrated.toneResults,
+      calibrated.sarcasmResult,
+      calibrated.crossEncoderResults,
+      heuristicResult.categories,
+      redFlags.length,
+      text
+    );
 
-    // Apply audience severity adjustment using decimal precision
-    // severity.severityScore is the raw 0-1 decimal score before integer mapping
-    const adjustedSeverityScore = Math.max(0, Math.min(1,
-      severity.severityScore + audienceModifiers.severityAdjustment
-    ));
-    const adjustedSeverityLevel = Math.max(1, Math.min(5, Math.round(adjustedSeverityScore * 4) + 1)) as SeverityResult["level"];
+    // Apply meta-classifier (logistic regression) to get calibrated severity probability
+    const severityProbability = applyMetaClassifier(metaFeatures);
+
+    // Convert probability to severity level (1-5)
+    const metaSeverity = probabilityToSeverity(severityProbability);
+
+    // Apply audience severity adjustment
+    const adjustedSeverityLevel = Math.max(1, Math.min(5, metaSeverity.level + Math.round(audienceModifiers.severityAdjustment * 4))) as SeverityResult["level"];
     const severityLabels = { 1: "Minimal", 2: "Low", 3: "Moderate", 4: "High", 5: "Severe" };
     const adjustedSeverity: SeverityResult = { level: adjustedSeverityLevel, label: severityLabels[adjustedSeverityLevel] };
 
@@ -136,26 +226,59 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
       finalSeverity = { level: 5, label: "Severe" };
     }
 
-    // Confidence based on both ML and rule-based signals (including fine-tuned tone model)
-    const confidence = calculateConfidence(sentimentResult, emotionResult, heuristicResult, toneResult);
+    // Confidence based on both ML and rule-based signals (including fine-tuned tone model + sarcasm)
+    // Also incorporate meta-classifier certainty (distance from 0.5)
+    const baseConfidence = calculateConfidence(sentimentResult, emotionResult, heuristicResult, toneResult, sarcasmResult);
+    const metaCertainty = Math.abs(severityProbability - 0.5) * 2; // 0 to 1
+    const confidence = Math.min(0.95, baseConfidence * 0.7 + metaCertainty * 0.3);
+
+    // Calculate 95% confidence interval
+    const confidenceInterval = calculateConfidenceInterval(confidence, 6); // 6 models contributing
+
+    // Check for uncertain verdict (confidence interval spans decision boundary)
+    const finalVerdict = checkUncertainVerdict(verdict, confidence, confidenceInterval);
+
+    // Generate explainability (feature attributions, counterfactuals, evidence)
+    const explainability = generateExplanation({
+      text,
+      categories: dedupedCategories,
+      severity: finalSeverity,
+      verdict: finalVerdict,
+      confidence,
+      modelOutputs: {
+        sentiment: calibrated.sentiment,
+        emotions: calibrated.emotions,
+        toneResults: calibrated.toneResults,
+        sarcasmResult: calibrated.sarcasmResult,
+        crossEncoderResults: calibrated.crossEncoderResults,
+        heuristicCategories: heuristicResult.categories,
+      },
+    });
 
     // Generate feedback using ALL detected categories (ML + rules)
-    const feedback = generateFeedback(text, dedupedCategories, finalSeverity, verdict, redFlags, audienceProfile);
+    const feedback = generateFeedback(text, dedupedCategories, finalSeverity, finalVerdict, redFlags, audienceProfile);
 
     analysisResult = {
-      verdict,
+      verdict: finalVerdict,
       confidence,
+      confidenceInterval,
       severity: finalSeverity,
       categories: dedupedCategories,
       feedback,
+      explanation: explainability,
       metadata: {
         modelVersion,
         processingTime: Date.now() - startTime,
         charCount: text.length,
         audienceId: audienceProfile.id,
         audienceName: audienceProfile.name,
+        cacheHit,
+        quantized: true, // All models are INT8 quantized
       },
     };
+
+    // Cache the result
+    setCachedAnalysis(text, analysisResult, cacheOptions);
   } catch (mlError) {
     // Fallback to rule-based analysis only
     console.warn("[ML] Transformers.js failed, falling back to heuristics:", mlError);
@@ -165,7 +288,7 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
     const heuristicResult = analyzeWithHeuristics(text, redFlags);
 
     // Apply audience modifiers to fallback result too
-    let adjustedCategories = heuristicResult.categories.map(cat => ({
+    const adjustedCategories = heuristicResult.categories.map(cat => ({
       ...cat,
       score: Math.min(1, cat.score * (audienceModifiers.categoryMultipliers[cat.category] || 1.0)),
     }));
@@ -187,11 +310,17 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
     analysisResult = {
       verdict: fallbackVerdict,
       confidence: heuristicResult.confidence,
+      confidenceInterval: calculateConfidenceInterval(heuristicResult.confidence, 1),
       severity: adjustedFallbackSeverity,
       categories: adjustedCategories,
       feedback: {
         explanation: heuristicResult.explanation,
         suggestions: heuristicResult.suggestions,
+      },
+      explanation: {
+        topFeatures: [],
+        counterfactuals: [],
+        categoryEvidence: {},
       },
       metadata: {
         modelVersion,
@@ -199,6 +328,8 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
         charCount: text.length,
         audienceId: audienceProfile.id,
         audienceName: audienceProfile.name,
+        cacheHit: false,
+        quantized: false,
       },
     };
   }
@@ -283,6 +414,7 @@ async function analyzeContextFallback(
  */
 async function runSentimentAnalysis(text: string): Promise<{ label: string; score: number }> {
   const pipe = await getPipeline("sentiment");
+  if (!pipe) throw new Error("Sentiment model not available");
   const result = await pipe(text) as TextClassificationOutput | TextClassificationOutput[];
   const top = normalizeClassificationOutput(result)[0];
   if (!top) throw new Error("Sentiment analysis returned no predictions");
@@ -295,6 +427,10 @@ async function runSentimentAnalysis(text: string): Promise<{ label: string; scor
  */
 async function runEmotionAnalysis(text: string): Promise<Array<{ label: string; score: number }>> {
   const pipe = await getPipeline("emotion");
+  if (!pipe) {
+    console.warn("[ML] Emotion model not available, returning empty");
+    return [];
+  }
   // GoEmotions is multi-label: get all predictions, filter by threshold
   const result = await pipe(text) as TextClassificationOutput | TextClassificationOutput[];
 
@@ -313,6 +449,10 @@ async function runEmotionAnalysis(text: string): Promise<Array<{ label: string; 
 async function runToneAnalysis(text: string): Promise<Array<{ label: string; score: number }>> {
   try {
     const pipe = await getPipeline("tone");
+    if (!pipe) {
+      console.warn("[ML] Fine-tuned tone model not available, skipping");
+      return [];
+    }
     // Fine-tuned model is multi-label: get all predictions, filter by threshold
     const result = await pipe(text) as TextClassificationOutput | TextClassificationOutput[];
 
@@ -342,13 +482,14 @@ function normalizeClassificationOutput(
 }
 
 /**
- * Combine sentiment, emotion, and fine-tuned tone results into unified categories
- * Maps GoEmotions 28 fine-grained emotions + fine-tuned 40+ categories to our tone categories
+ * Combine sentiment, emotion, fine-tuned tone, and sarcasm results into unified categories
+ * Maps GoEmotions 28 fine-grained emotions + fine-tuned 40+ categories + sarcasm to our tone categories
  */
 function combineCategories(
   sentiment: { label: string; score: number },
   emotions: Array<{ label: string; score: number }>,
-  toneResults: Array<{ label: string; score: number }> = []
+  toneResults: Array<{ label: string; score: number }> = [],
+  sarcasmResult?: { isSarcastic: boolean; confidence: number; label: string }
 ): CategoryScore[] {
   const categories: CategoryScore[] = [];
 
@@ -507,6 +648,15 @@ function combineCategories(
     });
   }
 
+  // Add sarcasm detection result
+  if (sarcasmResult && sarcasmResult.isSarcastic && sarcasmResult.confidence >= 0.5) {
+    categories.push({
+      category: "sarcastic",
+      score: sarcasmResult.confidence,
+      label: "Sarcastic/Ironic",
+    });
+  }
+
   // Sort by score descending
   return categories.sort((a, b) => b.score - a.score);
 }
@@ -631,7 +781,8 @@ function calculateConfidence(
   sentiment: { label: string; score: number },
   emotions: Array<{ label: string; score: number }>,
   heuristicResult?: { categories: Array<{ category: string; score: number }>; confidence: number },
-  toneResults?: Array<{ label: string; score: number }>
+  toneResults?: Array<{ label: string; score: number }>,
+  sarcasmResult?: { isSarcastic: boolean; confidence: number; label: string }
 ): number {
   // Weighted average of top predictions
   const topEmotionScore = emotions[0]?.score || 0;
@@ -651,7 +802,13 @@ function calculateConfidence(
     toneBoost = topToneScore * 0.15; // Fine-tuned model is more precise
   }
 
-  return Math.min(0.95, mlConfidence + heuristicBoost + toneBoost);
+  // Boost confidence if sarcasm detection model found sarcasm
+  let sarcasmBoost = 0;
+  if (sarcasmResult && sarcasmResult.isSarcastic && sarcasmResult.confidence >= 0.5) {
+    sarcasmBoost = sarcasmResult.confidence * 0.1; // Sarcasm detection is strong signal
+  }
+
+  return Math.min(0.95, mlConfidence + heuristicBoost + toneBoost + sarcasmBoost);
 }
 
 /**
@@ -661,12 +818,12 @@ function generateFeedback(
   text: string,
   categories: CategoryScore[],
   severity: SeverityResult,
-  verdict: "OK" | "CAUTION" | "NOT_OK",
+  verdict: "OK" | "CAUTION" | "NOT_OK" | "UNCERTAIN",
   redFlags: string[] = [],
   audienceProfile?: AudienceProfile
 ): FeedbackResult {
   const topCategory = categories[0];
-  const isNegative = verdict !== "OK";
+  const isNegative = verdict !== "OK" && verdict !== "UNCERTAIN";
 
   // Check for negative heuristic patterns regardless of verdict
   // These are specific linguistic patterns that indicate issues even if ML sentiment is positive

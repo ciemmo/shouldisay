@@ -127,6 +127,7 @@ enum Verdict {
   CAUTION
   NOT_OK
   BAD
+  UNCERTAIN
 }
 
 enum SubscriptionStatus {

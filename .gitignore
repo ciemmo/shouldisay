@@ -40,7 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# ML models and training artifacts
+# ML models and training artifacts (downloaded at build/runtime)
 models/*/checkpoint-*/
 models/*/*.bin
 models/*/pytorch_model*.bin
@@ -49,8 +49,9 @@ models/*/optimizer.pt
 models/*/scheduler.pt
 models/*/rng_state.pth
 models/*/scaler.pt
-
-# Keep final model files and ONNX exports
+models/*/model*.onnx
+models/*/model*.onnx_data
+models/*/onnx/**
 !models/*/adapter_model.safetensors
 !models/*/adapter_config.json
 !models/*/categories.json
@@ -60,7 +61,8 @@ models/*/scaler.pt
 !models/*/config.json
 !models/*/preprocessor_config.json
 !models/*/README.md
-!models/*/onnx/**
+!models/*/merges.txt
+!models/*/vocab.json
 
 # Python
 __pycache__/
@@ -79,3 +81,19 @@ build/
 .idea/
 *.swp
 *.swo
+
+# Development test scripts and temp files
+*.mjs
+check-*.ts
+scripts/test-*.ts
+scripts/warmup-*.ts
+scripts/simple-test.mjs
+warmup.mjs
+
+# Prisma
+prisma/migrations/
+
+# OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini

@@ -4,7 +4,7 @@
 "use client";
 
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -37,21 +37,6 @@ export interface TimelineMessage {
     };
   };
 }
-
-const verdictVariants = cva("", {
-  variants: {
-    verdict: {
-      GOOD: "bg-green-500",
-      OK: "bg-blue-500",
-      CAUTION: "bg-yellow-500",
-      NOT_OK: "bg-orange-500",
-      BAD: "bg-red-500",
-    },
-  },
-  defaultVariants: {
-    verdict: "OK",
-  },
-});
 
 const severityBarVariants = cva("h-1.5 rounded-full transition-all duration-300", {
   variants: {
@@ -101,21 +86,16 @@ export function ConversationTimeline({
   maxPreviewLength = 120,
   isPro = false,
 }: ConversationTimelineProps) {
+  const [expandedId, setExpandedId] = React.useState<string | null>(null);
+
   // Only render for Pro users - Free tier users don't get conversation context analysis
   if (!isPro) {
     return null;
   }
 
-  const [expandedId, setExpandedId] = React.useState<string | null>(null);
-
   const formatTimestamp = (timestamp: Date | string) => {
     const date = typeof timestamp === "string" ? new Date(timestamp) : timestamp;
     return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  };
-
-  const formatDate = (timestamp: Date | string) => {
-    const date = typeof timestamp === "string" ? new Date(timestamp) : timestamp;
-    return date.toLocaleDateString([], { month: "short", day: "numeric" });
   };
 
   const getVerdictLabel = (verdict: TimelineMessage["analysis"]["verdict"]) => {
@@ -358,7 +338,7 @@ export function ConversationTimeline({
                                 Suggested Rephrase
                               </h5>
                               <p className="text-sm text-green-700 dark:text-green-300 italic">
-                                "{message.analysis.feedback.rephrased}"
+                                &ldquo;{message.analysis.feedback.rephrased}&rdquo;
                               </p>
                             </div>
                           )}

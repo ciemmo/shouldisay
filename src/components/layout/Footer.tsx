@@ -3,17 +3,12 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Github, Linkedin, Mail } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 
 export function Footer() {
-  const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
-
-  useEffect(() => {
-    setCurrentYear(new Date().getFullYear());
-  }, []);
+  const currentYear = new Date().getFullYear();
 
   const footerLinks = {
     Product: [

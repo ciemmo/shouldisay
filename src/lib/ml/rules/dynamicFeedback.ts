@@ -102,7 +102,7 @@ export function generateDynamicExplanation(
   categories: CategoryScore[],
   context: MessageContext,
   severity: { level: number; label: string },
-  verdict: "OK" | "CAUTION" | "NOT_OK"
+  verdict: "OK" | "CAUTION" | "NOT_OK" | "UNCERTAIN"
 ): string {
   const topCats = categories.filter(c => c.score >= 0.15).slice(0, 3);
 
@@ -171,7 +171,7 @@ export function generateDynamicSuggestions(
   text: string,
   categories: CategoryScore[],
   context: MessageContext,
-  verdict: "OK" | "CAUTION" | "NOT_OK"
+  verdict: "OK" | "CAUTION" | "NOT_OK" | "UNCERTAIN"
 ): string[] {
   const suggestions: string[] = [];
   const topCats = categories.filter(c => c.score >= 0.15).slice(0, 3);
