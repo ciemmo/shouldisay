@@ -52,6 +52,8 @@ models/*/scaler.pt
 models/*/model*.onnx
 models/*/model*.onnx_data
 models/*/onnx/**
+models/roberta-go-emotions/
+models/fine-tuned-distilbert-tone/
 !models/*/adapter_model.safetensors
 !models/*/adapter_config.json
 !models/*/categories.json
