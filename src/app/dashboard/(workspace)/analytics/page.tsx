@@ -14,6 +14,9 @@ import {
   XCircle,
   Calendar,
   Clock,
+  Download,
+  ExternalLink,
+  ChevronRight,
 } from "lucide-react";
 import {
   WeeklyAnalysesChart,
@@ -25,7 +28,17 @@ import {
 } from "@/components/analytics/AnalyticsCharts";
 import { cn } from "@/lib/utils";
 
+type Period = "7d" | "30d" | "90d" | "1y";
+
+interface ComparisonData {
+  totalAnalysesChange: number;
+  avgSeverityChange: number;
+  analysesThisWeekChange: number;
+  analysesThisMonthChange: number;
+}
+
 interface AnalyticsData {
+  period: Period;
   totalAnalyses: number;
   analysesThisMonth: number;
   analysesThisWeek: number;
@@ -35,8 +48,9 @@ interface AnalyticsData {
   monthlyTrend: Array<{ month: string; count: number }>;
   monthlyCombined: Array<{ month: string; count: number; avgSeverity: number }>;
   severityTrend: Array<{ month: string; avgSeverity: number }>;
-  weeklyTrend: Array<{ day: string; date: string; count: number }>;
-  dailySeverityTrend: Array<{ day: string; date: string; avgSeverity: number }>;
+  weeklyTrend: Array<{ day: string; date: string; count: number; avgSeverity: number }>;
+  dailySeverityTrend: Array<{ day: string; date: string; count: number; avgSeverity: number }>;
+  comparison: ComparisonData;
 }
 
 const verdictConfig = {
@@ -48,34 +62,69 @@ const verdictConfig = {
   UNCERTAIN: { color: "bg-gray-100 text-gray-800", icon: AlertTriangle, label: "Uncertain" },
 };
 
+const periodOptions: { value: Period; label: string }[] = [
+  { value: "7d", label: "Last 7 days" },
+  { value: "30d", label: "Last 30 days" },
+  { value: "90d", label: "Last 90 days" },
+  { value: "1y", label: "Last year" },
+];
+
+function formatChange(change: number): { text: string; color: string } {
+  if (change > 0) return { text: `+${change.toFixed(1)}%`, color: "text-green-600" };
+  if (change < 0) return { text: `${change.toFixed(1)}%`, color: "text-red-600" };
+  return { text: "—", color: "text-muted-foreground" };
+}
+
 export default function AnalyticsPage() {
   const { data: session } = useSession();
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [period, setPeriod] = useState<Period>("30d");
+
+  const fetchAnalytics = async (p: Period) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const controller = new AbortController();
+      const response = await fetch(`/api/analytics?period=${p}`, { signal: controller.signal });
+      if (!response.ok) throw new Error("Failed to fetch analytics");
+      const data = await response.json();
+      setAnalytics(data);
+    } catch (error: unknown) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        console.error("Analytics error:", error);
+        setError("Failed to load analytics");
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (!session?.user) return;
+    fetchAnalytics(period);
+  }, [session?.user, period]);
 
-    const controller = new AbortController();
-    fetch("/api/analytics", { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error("Failed to fetch analytics");
-        return response.json() as Promise<AnalyticsData>;
-      })
-      .then(setAnalytics)
-      .catch((error: unknown) => {
-        if (!(error instanceof DOMException && error.name === "AbortError")) {
-          console.error("Analytics error:", error);
-          setError("Failed to load analytics");
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setIsLoading(false);
-      });
-
-    return () => controller.abort();
-  }, [session?.user]);
+  const handleExport = async () => {
+    if (!analytics) return;
+    try {
+      const response = await fetch(`/api/analytics?period=${period}&format=csv`);
+      if (!response.ok) throw new Error("Export failed");
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `analytics-${period}-${new Date().toISOString().split("T")[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error("Export error:", error);
+      alert("Failed to export CSV");
+    }
+  };
 
   if (!session?.user) {
     return (
@@ -112,7 +161,7 @@ export default function AnalyticsPage() {
         <h1 className="text-2xl font-bold mb-2">Unable to Load Analytics</h1>
         <p className="text-muted-foreground mb-6">{error}</p>
         <button
-          onClick={() => window.location.reload()}
+          onClick={() => fetchAnalytics(period)}
           className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:opacity-90"
         >
           Retry
@@ -124,37 +173,19 @@ export default function AnalyticsPage() {
   if (!analytics || analytics.totalAnalyses === 0) {
     return (
       <div className="max-w-3xl mx-auto space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold">Analytics</h1>
-          <p className="text-muted-foreground mt-1">
-            Your communication insights will appear here after you run some analyses.
-          </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">Analytics</h1>
+            <p className="text-muted-foreground mt-1">
+              Your communication insights will appear here after you run some analyses.
+            </p>
+          </div>
         </div>
         <div className="grid md:grid-cols-2 gap-4">
-          <StatCard
-            title="Total Analyses"
-            value={0}
-            icon={MessageSquare}
-            color="brand"
-          />
-          <StatCard
-            title="This Week"
-            value={0}
-            icon={Calendar}
-            color="blue"
-          />
-          <StatCard
-            title="This Month"
-            value={0}
-            icon={TrendingUp}
-            color="green"
-          />
-          <StatCard
-            title="Avg Severity"
-            value="—"
-            icon={AlertTriangle}
-            color="yellow"
-          />
+          <StatCard title="Total Analyses" value={0} icon={MessageSquare} color="brand" />
+          <StatCard title="This Week" value={0} icon={Calendar} color="blue" />
+          <StatCard title="This Month" value={0} icon={TrendingUp} color="green" />
+          <StatCard title="Avg Severity" value="—" icon={AlertTriangle} color="yellow" />
         </div>
         <div className="text-center py-12">
           <BarChart2 className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
@@ -162,10 +193,7 @@ export default function AnalyticsPage() {
           <p className="text-muted-foreground mb-6">
             Start analyzing messages to see your communication patterns and trends.
           </p>
-          <a
-            href="/dashboard/analyze"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md hover:opacity-90"
-          >
+          <a href="/dashboard/analyze" className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md hover:opacity-90">
             Run First Analysis
           </a>
         </div>
@@ -177,6 +205,7 @@ export default function AnalyticsPage() {
   const analysesThisWeek = analytics.analysesThisWeek;
   const analysesThisMonth = analytics.analysesThisMonth;
   const avgSeverity = analytics.avgSeverity;
+  const comparison = analytics.comparison;
 
   const verdictEntries = Object.entries(analytics.verdictBreakdown).map(([verdict, count]) => ({
     verdict,
@@ -193,41 +222,80 @@ export default function AnalyticsPage() {
       percentage: totalAnalyses > 0 ? count / totalAnalyses : 0,
     }));
 
+  const totalChange = formatChange(comparison.totalAnalysesChange);
+  const severityChange = formatChange(comparison.avgSeverityChange);
+  const weekChange = formatChange(comparison.analysesThisWeekChange);
+  const monthChange = formatChange(comparison.analysesThisMonthChange);
+
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold">Analytics</h1>
-        <p className="text-muted-foreground mt-1">
-          Track your communication patterns and improvement over time.
-        </p>
+      {/* Header with Period Selector & Export */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold">Analytics</h1>
+          <p className="text-muted-foreground mt-1">
+            Track your communication patterns and improvement over time.
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <select
+            value={period}
+            onChange={(e) => {
+              setPeriod(e.target.value as Period);
+              fetchAnalytics(e.target.value as Period);
+            }}
+            className="px-3 py-2 border rounded-md bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          >
+            {periodOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={handleExport}
+            className="inline-flex items-center gap-2 px-3 py-2 border rounded-md hover:bg-accent transition-colors text-sm"
+            title="Export CSV"
+          >
+            <Download className="h-4 w-4" />
+            <span>Export CSV</span>
+          </button>
+        </div>
       </div>
 
-      {/* Key Metrics */}
+      {/* Key Metrics with WoW/MoM comparison */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Total Analyses"
           value={totalAnalyses}
           icon={MessageSquare}
           color="brand"
+          change={totalChange.text}
+          changeColor={totalChange.color}
         />
         <StatCard
           title="This Week"
           value={analysesThisWeek}
           icon={Calendar}
           color="blue"
+          change={weekChange.text}
+          changeColor={weekChange.color}
         />
         <StatCard
           title="This Month"
           value={analysesThisMonth}
           icon={TrendingUp}
           color="green"
+          change={monthChange.text}
+          changeColor={monthChange.color}
         />
         <StatCard
           title="Avg Severity"
           value={`${avgSeverity.toFixed(1)}/5`}
           icon={AlertTriangle}
           color={avgSeverity >= 3.5 ? "red" : avgSeverity >= 2.5 ? "yellow" : "green"}
+          change={severityChange.text}
+          changeColor={severityChange.color}
         />
       </div>
 
@@ -246,7 +314,7 @@ export default function AnalyticsPage() {
       {/* Monthly Trend (Dual Axis) */}
       <MonthlyTrendChart data={analytics.monthlyCombined} />
 
-      {/* Detailed Verdict Breakdown */}
+      {/* Detailed Verdict Breakdown with click-through */}
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="lg:col-span-2">
           <div className="bg-card border rounded-lg p-6">
@@ -259,7 +327,11 @@ export default function AnalyticsPage() {
                 const config = verdictConfig[verdict as keyof typeof verdictConfig];
                 const Icon = config?.icon || CheckCircle;
                 return (
-                  <div key={verdict} className="flex items-center gap-4">
+                  <a
+                    key={verdict}
+                    href={`/dashboard/history?verdict=${verdict}`}
+                    className="flex items-center gap-4 hover:bg-accent/50 rounded-lg p-2 transition-colors group"
+                  >
                     <div className={cn("h-10 w-10 rounded-lg flex items-center justify-center", config?.color)}>
                       <Icon className="h-5 w-5" />
                     </div>
@@ -270,12 +342,13 @@ export default function AnalyticsPage() {
                       </div>
                       <div className="mt-1 h-3 bg-muted rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-brand transition-all duration-500"
+                          className="h-full bg-brand transition-all duration-500 group-hover:opacity-80"
                           style={{ width: `${(percentage * 100).toFixed(1)}%` }}
                         />
                       </div>
                     </div>
-                  </div>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                  </a>
                 );
               })}
             </div>

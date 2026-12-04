@@ -233,7 +233,7 @@ export function VerdictDistributionChart({ data }: { data: VerdictDataPoint[] })
                   paddingAngle={2}
                   dataKey="count"
                   nameKey="verdict"
-                  label={({ name, percent }) => `${name} ${(percent ?? 0 * 100).toFixed(1)}%`}
+                  label={({ name, percent }) => `${name} ${((percent ?? 0) * 100).toFixed(1)}%`}
                   labelLine={false}
                 >
                   {data.map((entry, index) => (
@@ -431,12 +431,14 @@ export function StatCard({
   title,
   value,
   change,
+  changeColor,
   icon: Icon,
   color = "brand",
 }: {
   title: string;
   value: string | number;
   change?: string;
+  changeColor?: string;
   icon: React.ComponentType<{ className?: string }>;
   color?: "brand" | "green" | "red" | "yellow" | "blue";
 }) {
@@ -456,7 +458,7 @@ export function StatCard({
             <p className="text-sm text-muted-foreground">{title}</p>
             <p className="text-3xl font-bold mt-1">{value}</p>
             {change && (
-              <p className="text-sm text-green-600 mt-1">{change}</p>
+              <p className={cn("text-sm mt-1", changeColor)}>{change}</p>
             )}
           </div>
           <div className={cn("h-12 w-12 rounded-lg flex items-center justify-center", colorClasses[color])}>
