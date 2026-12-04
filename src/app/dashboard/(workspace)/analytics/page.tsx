@@ -1,12 +1,10 @@
 // src/app/(dashboard)/analytics/page.tsx
-// Analytics page - usage stats and insights
+// Analytics page - usage stats and insights with charts
 
 "use client";
 
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
-import { cn } from "@/lib/utils";
 import {
   BarChart2,
   TrendingUp,
@@ -14,22 +12,47 @@ import {
   AlertTriangle,
   CheckCircle,
   XCircle,
+  Calendar,
+  Clock,
 } from "lucide-react";
+import {
+  WeeklyAnalysesChart,
+  SeverityTrendChart,
+  VerdictDistributionChart,
+  TopCategoriesChart,
+  MonthlyTrendChart,
+  StatCard,
+} from "@/components/analytics/AnalyticsCharts";
+import { cn } from "@/lib/utils";
 
 interface AnalyticsData {
   totalAnalyses: number;
   analysesThisMonth: number;
+  analysesThisWeek: number;
   avgSeverity: number;
   verdictBreakdown: Record<string, number>;
   categoryBreakdown: Record<string, number>;
   monthlyTrend: Array<{ month: string; count: number }>;
+  monthlyCombined: Array<{ month: string; count: number; avgSeverity: number }>;
   severityTrend: Array<{ month: string; avgSeverity: number }>;
+  weeklyTrend: Array<{ day: string; date: string; count: number }>;
+  dailySeverityTrend: Array<{ day: string; date: string; avgSeverity: number }>;
 }
+
+const verdictConfig = {
+  GOOD: { color: "bg-green-100 text-green-800", icon: CheckCircle, label: "Good" },
+  OK: { color: "bg-blue-100 text-blue-800", icon: CheckCircle, label: "OK" },
+  CAUTION: { color: "bg-yellow-100 text-yellow-800", icon: AlertTriangle, label: "Caution" },
+  NOT_OK: { color: "bg-red-100 text-red-800", icon: XCircle, label: "Not OK" },
+  BAD: { color: "bg-red-200 text-red-900", icon: XCircle, label: "Bad" },
+  UNCERTAIN: { color: "bg-gray-100 text-gray-800", icon: AlertTriangle, label: "Uncertain" },
+};
 
 export default function AnalyticsPage() {
   const { data: session } = useSession();
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!session?.user) return;
@@ -44,6 +67,7 @@ export default function AnalyticsPage() {
       .catch((error: unknown) => {
         if (!(error instanceof DOMException && error.name === "AbortError")) {
           console.error("Analytics error:", error);
+          setError("Failed to load analytics");
         }
       })
       .finally(() => {
@@ -52,14 +76,6 @@ export default function AnalyticsPage() {
 
     return () => controller.abort();
   }, [session?.user]);
-
-  const verdictConfig = {
-    GOOD: { color: "bg-green-100 text-green-800", icon: CheckCircle, label: "Good" },
-    OK: { color: "bg-blue-100 text-blue-800", icon: CheckCircle, label: "OK" },
-    CAUTION: { color: "bg-yellow-100 text-yellow-800", icon: AlertTriangle, label: "Caution" },
-    NOT_OK: { color: "bg-red-100 text-red-800", icon: XCircle, label: "Not OK" },
-    BAD: { color: "bg-red-200 text-red-900", icon: XCircle, label: "Bad" },
-  };
 
   if (!session?.user) {
     return (
@@ -83,7 +99,24 @@ export default function AnalyticsPage() {
             ))}
           </div>
           <div className="h-64 bg-muted rounded" />
+          <div className="h-64 bg-muted rounded" />
         </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="max-w-3xl mx-auto text-center py-12">
+        <AlertTriangle className="h-12 w-12 mx-auto text-yellow-500 mb-4" />
+        <h1 className="text-2xl font-bold mb-2">Unable to Load Analytics</h1>
+        <p className="text-muted-foreground mb-6">{error}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:opacity-90"
+        >
+          Retry
+        </button>
       </div>
     );
   }
@@ -97,21 +130,68 @@ export default function AnalyticsPage() {
             Your communication insights will appear here after you run some analyses.
           </p>
         </div>
-        <Card>
-          <CardContent className="pt-6 pb-12 text-center">
-            <BarChart2 className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
-            <h3 className="text-lg font-medium mb-2">No data yet</h3>
-            <p className="text-muted-foreground mb-6">
-              Start analyzing messages to see your communication patterns and trends.
-            </p>
-            <a href="/dashboard/analyze" className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md hover:opacity-90">
-              Run First Analysis
-            </a>
-          </CardContent>
-        </Card>
+        <div className="grid md:grid-cols-2 gap-4">
+          <StatCard
+            title="Total Analyses"
+            value={0}
+            icon={MessageSquare}
+            color="brand"
+          />
+          <StatCard
+            title="This Week"
+            value={0}
+            icon={Calendar}
+            color="blue"
+          />
+          <StatCard
+            title="This Month"
+            value={0}
+            icon={TrendingUp}
+            color="green"
+          />
+          <StatCard
+            title="Avg Severity"
+            value="—"
+            icon={AlertTriangle}
+            color="yellow"
+          />
+        </div>
+        <div className="text-center py-12">
+          <BarChart2 className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
+          <h3 className="text-lg font-medium mb-2">No data yet</h3>
+          <p className="text-muted-foreground mb-6">
+            Start analyzing messages to see your communication patterns and trends.
+          </p>
+          <a
+            href="/dashboard/analyze"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md hover:opacity-90"
+          >
+            Run First Analysis
+          </a>
+        </div>
       </div>
     );
   }
+
+  const totalAnalyses = analytics.totalAnalyses;
+  const analysesThisWeek = analytics.analysesThisWeek;
+  const analysesThisMonth = analytics.analysesThisMonth;
+  const avgSeverity = analytics.avgSeverity;
+
+  const verdictEntries = Object.entries(analytics.verdictBreakdown).map(([verdict, count]) => ({
+    verdict,
+    count,
+    percentage: totalAnalyses > 0 ? count / totalAnalyses : 0,
+  }));
+
+  const categoryEntries = Object.entries(analytics.categoryBreakdown)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map(([category, count]) => ({
+      category,
+      count,
+      percentage: totalAnalyses > 0 ? count / totalAnalyses : 0,
+    }));
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
@@ -125,94 +205,73 @@ export default function AnalyticsPage() {
 
       {/* Key Metrics */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Total Analyses</p>
-                <p className="text-3xl font-bold">{analytics.totalAnalyses}</p>
-              </div>
-              <div className="h-12 w-12 rounded-lg bg-brand-muted flex items-center justify-center">
-                <MessageSquare className="h-6 w-6 text-brand" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">This Month</p>
-                <p className="text-3xl font-bold">{analytics.analysesThisMonth}</p>
-              </div>
-              <div className="h-12 w-12 rounded-lg bg-brand-muted flex items-center justify-center">
-                <TrendingUp className="h-6 w-6 text-brand" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Avg Severity</p>
-                <p className="text-3xl font-bold">{analytics.avgSeverity.toFixed(1)}/5</p>
-              </div>
-              <div className="h-12 w-12 rounded-lg bg-brand-muted flex items-center justify-center">
-                <AlertTriangle className="h-6 w-6 text-brand" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Most Common Verdict</p>
-                <p className="text-xl font-bold">
-                  {Object.entries(analytics.verdictBreakdown).sort((a, b) => b[1] - a[1])[0]?.[0] || "—"}
-                </p>
-              </div>
-              <div className="h-12 w-12 rounded-lg bg-brand-muted flex items-center justify-center">
-                <BarChart2 className="h-6 w-6 text-brand" />
-              </div>
-            </div>
-            </CardContent>
-        </Card>
+        <StatCard
+          title="Total Analyses"
+          value={totalAnalyses}
+          icon={MessageSquare}
+          color="brand"
+        />
+        <StatCard
+          title="This Week"
+          value={analysesThisWeek}
+          icon={Calendar}
+          color="blue"
+        />
+        <StatCard
+          title="This Month"
+          value={analysesThisMonth}
+          icon={TrendingUp}
+          color="green"
+        />
+        <StatCard
+          title="Avg Severity"
+          value={`${avgSeverity.toFixed(1)}/5`}
+          icon={AlertTriangle}
+          color={avgSeverity >= 3.5 ? "red" : avgSeverity >= 2.5 ? "yellow" : "green"}
+        />
       </div>
 
-      {/* Verdict Breakdown */}
+      {/* Weekly Charts Row */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+        <WeeklyAnalysesChart data={analytics.weeklyTrend} />
+        <SeverityTrendChart data={analytics.dailySeverityTrend} />
+      </div>
+
+      {/* Verdict Distribution & Top Categories */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <VerdictDistributionChart data={verdictEntries} />
+        <TopCategoriesChart data={categoryEntries} />
+      </div>
+
+      {/* Monthly Trend (Dual Axis) */}
+      <MonthlyTrendChart data={analytics.monthlyCombined} />
+
+      {/* Detailed Verdict Breakdown */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="lg:col-span-2">
+          <div className="bg-card border rounded-lg p-6">
+            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
               <CheckCircle className="h-5 w-5" />
-              Verdict Distribution
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+              Detailed Verdict Breakdown
+            </h3>
             <div className="space-y-3">
-              {Object.entries(analytics.verdictBreakdown).map(([verdict, count]) => {
+              {verdictEntries.map(({ verdict, count, percentage }) => {
                 const config = verdictConfig[verdict as keyof typeof verdictConfig];
-                const percentage = ((count / analytics.totalAnalyses) * 100).toFixed(1);
                 const Icon = config?.icon || CheckCircle;
                 return (
                   <div key={verdict} className="flex items-center gap-4">
-                    <div className={cn("h-8 w-8 rounded-lg flex items-center justify-center", config?.color)}>
-                      <Icon className="h-4 w-4" />
+                    <div className={cn("h-10 w-10 rounded-lg flex items-center justify-center", config?.color)}>
+                      <Icon className="h-5 w-5" />
                     </div>
                     <div className="flex-1">
                       <div className="flex justify-between text-sm">
                         <span className="font-medium">{config?.label || verdict}</span>
-                        <span className="text-muted-foreground">{count} ({percentage}%)</span>
+                        <span className="text-muted-foreground">{count} ({(percentage * 100).toFixed(1)}%)</span>
                       </div>
-                      <div className="mt-1 h-2 bg-muted rounded-full overflow-hidden">
+                      <div className="mt-1 h-3 bg-muted rounded-full overflow-hidden">
                         <div
                           className="h-full bg-brand transition-all duration-500"
-                          style={{ width: `${percentage}%` }}
+                          style={{ width: `${(percentage * 100).toFixed(1)}%` }}
                         />
                       </div>
                     </div>
@@ -220,111 +279,9 @@ export default function AnalyticsPage() {
                 );
               })}
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Top Categories */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5" />
-              Top Detected Categories
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {Object.entries(analytics.categoryBreakdown)
-                .sort((a, b) => b[1] - a[1])
-                .slice(0, 8)
-                .map(([category, count]) => {
-                  const percentage = ((count / analytics.totalAnalyses) * 100).toFixed(1);
-                  return (
-                    <div key={category} className="flex items-center gap-4">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex justify-between text-sm">
-                          <span className="font-medium truncate">{category}</span>
-                          <span className="text-muted-foreground">{count} ({percentage}%)</span>
-                        </div>
-                        <div className="mt-1 h-2 bg-muted rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-brand transition-all duration-500"
-                            style={{ width: `${percentage}%` }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-            </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
-
-      {/* Monthly Trend */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BarChart2 className="h-5 w-5" />
-            Monthly Analysis Trend
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="h-64 flex items-end justify-between gap-2 px-2 py-4">
-            {analytics.monthlyTrend.map((item, idx) => {
-              const maxCount = Math.max(...analytics.monthlyTrend.map((m) => m.count), 1);
-              const height = (item.count / maxCount) * 100;
-              return (
-                <div key={idx} className="flex-1 flex flex-col items-center gap-2" style={{ minWidth: 40 }}>
-                  <div
-                    className="w-full bg-brand rounded-t transition-all duration-300 hover:bg-brand/80"
-                    style={{ height: `${height}%`, minHeight: height > 0 ? 4 : 0 }}
-                    title={`${item.month}: ${item.count} analyses`}
-                  />
-                  <span className="text-xs text-muted-foreground rotate-45 origin-bottom w-20 text-center">
-                    {item.month}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-          <p className="text-sm text-muted-foreground mt-4 text-center">
-            {analytics.monthlyTrend.length} months of data
-          </p>
-        </CardContent>
-      </Card>
-
-      {/* Severity Trend */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="h-5 w-5" />
-            Average Severity Trend
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="h-64 flex items-end justify-between gap-2 px-2 py-4">
-            {analytics.severityTrend.map((item, idx) => {
-              const height = (item.avgSeverity / 5) * 100;
-              const color = "bg-brand";
-              return (
-                <div key={idx} className="flex-1 flex flex-col items-center gap-2" style={{ minWidth: 40 }}>
-                  <div
-                    className={`w-full rounded-t transition-all duration-300 ${color}`}
-                    style={{ height: `${height}%`, minHeight: height > 0 ? 4 : 0 }}
-                    title={`${item.month}: ${item.avgSeverity.toFixed(1)}/5 avg severity`}
-                  />
-                  <span className="text-xs text-muted-foreground rotate-45 origin-bottom w-20 text-center">
-                    {item.month}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-          <p className="text-sm text-muted-foreground mt-4 text-center">
-            Lower scores indicate messages that may need more revision.
-          </p>
-        </CardContent>
-      </Card>
     </div>
   );
 }

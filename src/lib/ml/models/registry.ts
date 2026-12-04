@@ -18,7 +18,9 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-env.localModelPath = path.join(__dirname, '../../../models/');
+const modelsPath = path.join(__dirname, '../../../../models/');
+env.localModelPath = modelsPath;
+console.log(`[ML] Local model path set to: ${modelsPath}`);
 
 // Model configurations
 export interface ModelConfig {
@@ -42,7 +44,7 @@ export const MODEL_CONFIGS = {
   // Local copy at models/roberta-go-emotions/
   emotion: {
     task: "text-classification",
-    model: "roberta-go-emotions",
+    model: "roberta-go-emotions/onnx",
     quantized: true,
   },
   // Fine-tuned DistilBERT for tone category detection (multi-label)

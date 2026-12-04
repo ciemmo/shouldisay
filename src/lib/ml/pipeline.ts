@@ -6,7 +6,7 @@ import type { TextClassificationOutput } from "@xenova/transformers";
 import { analyzeWithHeuristics, checkRedFlags } from "./rules/heuristics";
 import { analyzeContext as analyzeContextML } from "./classifiers/context";
 import { runSarcasmAnalysis } from "./classifiers/sarcasm";
-import { runCrossEncoderScoring } from "./classifiers/crossEncoder";
+// import { runCrossEncoderScoring } from "./classifiers/crossEncoder"; // DISABLED: Cross-encoder (ms-marco) hallucinates matches for all categories
 import { calibrateAllModelOutputs, DEFAULT_CALIBRATION } from "./calibration";
 import { extractMetaFeatures, applyMetaClassifier, probabilityToSeverity } from "./metaClassifier";
 import { getPersonalizedAudienceModifiers } from "./feedback";
@@ -144,13 +144,13 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
 
   try {
     // Run ML-based analysis AND rule-based analysis in parallel
-    // Now includes fine-tuned DistilBERT for tone category detection + sarcasm detection + cross-encoder scoring
-    const [sentimentResult, emotionResult, toneResult, sarcasmResult, crossEncoderResult, heuristicResult] = await Promise.all([
+    // Includes fine-tuned DistilBERT for tone category detection + sarcasm detection
+    // Cross-encoder DISABLED: ms-marco-MiniLM-L-6-v2 hallucinates matches for all categories
+    const [sentimentResult, emotionResult, toneResult, sarcasmResult, heuristicResult] = await Promise.all([
       runSentimentAnalysis(text),
       runEmotionAnalysis(text),
       runToneAnalysis(text), // Fine-tuned DistilBERT for 40+ tone categories
       runSarcasmAnalysis(text), // Dedicated sarcasm/irony detection
-      runCrossEncoderScoring(text), // Cross-encoder for semantic category scoring
       // Run heuristics in parallel - provides specific linguistic patterns
       Promise.resolve(analyzeWithHeuristics(text, redFlags)),
     ]);
@@ -162,7 +162,7 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
       emotionResult,
       toneResult,
       sarcasmResult,
-      crossEncoderResult,
+      [], // Cross-encoder disabled - pass empty array directly
       DEFAULT_CALIBRATION
     );
 
@@ -174,9 +174,8 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
       calibrated.sarcasmResult
     );
 
-    // Add cross-encoder scores (semantic similarity to category definitions)
-    // Cross-encoder provides more accurate scoring than bi-encoder + cosine
-    const allCategories = [...mlCategories, ...calibrated.crossEncoderResults, ...heuristicResult.categories];
+    // Cross-encoder disabled - was producing false positives for all 55+ categories
+    const allCategories = [...mlCategories, ...heuristicResult.categories];
 
     // Deduplicate categories by category key (keep highest score)
     let dedupedCategories = Object.values(
@@ -201,7 +200,7 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
       calibrated.emotions,
       calibrated.toneResults,
       calibrated.sarcasmResult,
-      calibrated.crossEncoderResults,
+      [], // crossEncoderResults disabled
       heuristicResult.categories,
       redFlags.length,
       text
@@ -250,7 +249,7 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
         emotions: calibrated.emotions,
         toneResults: calibrated.toneResults,
         sarcasmResult: calibrated.sarcasmResult,
-        crossEncoderResults: calibrated.crossEncoderResults,
+        crossEncoderResults: [], // Cross-encoder disabled
         heuristicCategories: heuristicResult.categories,
       },
     });
