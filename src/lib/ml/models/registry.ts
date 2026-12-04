@@ -12,15 +12,25 @@ import {
 env.allowLocalModels = true;
 env.useBrowserCache = false; // Disable browser cache (we're in Node)
 env.useFS = true; // Enable FileSystem API
-// Set local model path to our project's models directory
-// Note: This is joined with the model ID passed to pipeline()
-import path from 'path';
-import { fileURLToPath } from 'url';
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const modelsPath = path.join(__dirname, '../../../../models/');
-env.localModelPath = modelsPath;
-console.log(`[ML] Local model path set to: ${modelsPath}`);
+
+// Set local model path to our project's models directory (Node.js only)
+// Use dynamic require to avoid Edge Runtime issues with ES modules
+const isNode = typeof process === "object" && typeof process.versions === "object" && "node" in process.versions;
+if (isNode) {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const path = require("path");
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { fileURLToPath } = require("url");
+    const __filename = fileURLToPath(import.meta.url);
+    const __dirname = path.dirname(__filename);
+    const modelsPath = path.join(__dirname, "../../../../models/");
+    env.localModelPath = modelsPath;
+    console.log(`[ML] Local model path set to: ${modelsPath}`);
+  } catch {
+    // Ignore if require not available (Edge Runtime)
+  }
+}
 
 // Model configurations
 export interface ModelConfig {
@@ -136,13 +146,21 @@ export async function getPipeline(
 
 /**
  * Preload models at startup (optional - call during app initialization)
+ * Loads models sequentially with individual error handling so one failure doesn't stop others
  */
 export async function preloadModels(): Promise<void> {
   console.log("[ML] Preloading models...");
-  await Promise.all(
-    Object.keys(MODEL_CONFIGS).map((key) => getPipeline(key as keyof typeof MODEL_CONFIGS))
-  );
-  console.log("[ML] All models preloaded");
+  const modelKeys = Object.keys(MODEL_CONFIGS) as Array<keyof typeof MODEL_CONFIGS>;
+
+  for (const key of modelKeys) {
+    try {
+      await getPipeline(key);
+      console.log(`[ML] Preloaded: ${key}`);
+    } catch (error) {
+      console.warn(`[ML] Preload failed for ${key} (will load on-demand):`, error);
+    }
+  }
+  console.log("[ML] Model preload complete");
 }
 
 /**
