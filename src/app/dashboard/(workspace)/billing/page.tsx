@@ -35,47 +35,68 @@ interface Usage {
   lastResetDate: string;
 }
 
-const PLANS = {
-  FREE: {
-    name: "Free",
-    price: 0,
-    period: "forever",
-    description: "Perfect for trying out ShouldISay",
-    features: [
-      { icon: MessageSquare, label: "Unlimited single-message analyses" },
-      { icon: Lock, label: "500 characters per analysis" },
-      { icon: Shield, label: "Basic tone detection (3 categories)" },
-      { icon: X, label: "Conversation context analysis", disabled: true },
-      { icon: X, label: "Detailed rephrasing suggestions", disabled: true },
-      { icon: X, label: "Analytics dashboard", disabled: true },
-      { icon: X, label: "API access", disabled: true },
-    ],
-    limits: { maxChars: 500, contextAnalysis: false, suggestions: false },
-    cta: "Current Plan",
-    variant: "outline",
-  },
-  PRO: {
-    name: "Pro",
-    price: 9,
-    period: "month",
-    description: "For professionals who communicate daily",
-    features: [
-      { icon: MessageSquare, label: "Unlimited analyses" },
-      { icon: Zap, label: "10,000 characters per analysis" },
-      { icon: Shield, label: "Full tone detection (10+ categories)" },
-      { icon: MessageSquare, label: "Conversation context analysis" },
-      { icon: Zap, label: "Smart rephrasing suggestions" },
-      { icon: BarChart2, label: "Analytics & usage dashboard" },
-      { icon: Lock, label: "API access (coming soon)" },
-      { icon: Check, label: "Priority processing" },
-    ],
-    limits: { maxChars: 10000, contextAnalysis: true, suggestions: true },
-    cta: "Upgrade to Pro",
-    variant: "default",
-  },
+const PLAN_FEATURES = {
+  FREE: [
+    { icon: MessageSquare, label: "Unlimited single-message analyses" },
+    { icon: Lock, label: "500 characters per analysis" },
+    { icon: Shield, label: "Basic tone detection (3 categories)" },
+    { icon: X, label: "Conversation context analysis", disabled: true },
+    { icon: X, label: "Detailed rephrasing suggestions", disabled: true },
+    { icon: X, label: "Analytics dashboard", disabled: true },
+    { icon: X, label: "API access", disabled: true },
+    { icon: X, label: "Priority processing", disabled: true },
+  ],
+  PRO: [
+    { icon: MessageSquare, label: "Unlimited analyses" },
+    { icon: Zap, label: "5,000 characters per analysis" },
+    { icon: Shield, label: "Full tone detection (10+ categories)" },
+    { icon: MessageSquare, label: "Conversation context analysis" },
+    { icon: Zap, label: "Smart rephrasing suggestions" },
+    { icon: BarChart2, label: "Analytics & usage dashboard" },
+    { icon: Lock, label: "API access (coming soon)" },
+    { icon: Check, label: "Priority processing" },
+  ],
+  PREMIUM: [
+    { icon: MessageSquare, label: "Unlimited analyses" },
+    { icon: Zap, label: "20,000 characters per analysis" },
+    { icon: Shield, label: "Full tone detection (10+ categories)" },
+    { icon: MessageSquare, label: "Conversation context analysis" },
+    { icon: Zap, label: "Smart rephrasing suggestions" },
+    { icon: BarChart2, label: "Advanced analytics & insights" },
+    { icon: Check, label: "API access" },
+    { icon: Check, label: "Priority processing" },
+    { icon: Check, label: "1-year history retention" },
+    { icon: Check, label: "Team collaboration (coming soon)" },
+    { icon: Check, label: "Custom tone categories (coming soon)" },
+  ],
 };
 
-type PlanKey = keyof typeof PLANS;
+const PLAN_LIMITS = {
+  FREE: { maxChars: 500, contextAnalysis: false, suggestions: false },
+  PRO: { maxChars: 5000, contextAnalysis: true, suggestions: true },
+  PREMIUM: { maxChars: 20000, contextAnalysis: true, suggestions: true },
+};
+
+const PRICING = {
+  PRO: { monthly: 5, annual: 50 },   // $5/mo or $50/yr (2 months free)
+  PREMIUM: { monthly: 10, annual: 100 }, // $10/mo or $100/yr (2 months free)
+};
+
+const PLAN_META = {
+  FREE: { name: "Free", description: "Perfect for trying out ShouldISay", cta: "Current Plan", variant: "outline" as const },
+  PRO: { name: "Pro", description: "For professionals who communicate daily", cta: "Upgrade to Pro", variant: "default" as const },
+  PREMIUM: { name: "Premium", description: "For teams and power users who need maximum capacity", cta: "Upgrade to Premium", variant: "default" as const },
+};
+
+type PlanKey = keyof typeof PLAN_META;
+type BillingInterval = "monthly" | "annual";
+
+// Helper to determine current plan key from subscription status
+function getPlanKey(status: string): PlanKey {
+  if (status === "ACTIVE" || status === "TRIALING") return "PRO"; // Default to Pro for active
+  if (status === "PREMIUM") return "PREMIUM";
+  return "FREE";
+}
 
 export default function BillingPage() {
   const { data: session } = useSession();
@@ -84,6 +105,7 @@ export default function BillingPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isUpgrading, setIsUpgrading] = useState(false);
   const [currentPlan, setCurrentPlan] = useState<PlanKey>("FREE");
+  const [billingInterval, setBillingInterval] = useState<BillingInterval>("monthly");
 
   useEffect(() => {
     if (!session?.user) return;
@@ -100,7 +122,7 @@ export default function BillingPage() {
       .then((data) => {
         if (data.subscription) {
           setSubscription(data.subscription);
-          setCurrentPlan(data.subscription.status === "ACTIVE" ? "PRO" : "FREE");
+          setCurrentPlan(getPlanKey(data.subscription.status));
         }
         if (data.usage) setUsage(data.usage);
       })
@@ -160,6 +182,7 @@ export default function BillingPage() {
       TRIALING: { color: "bg-blue-100 text-blue-800", label: "Trial" },
       PAST_DUE: { color: "bg-orange-100 text-orange-800", label: "Past Due" },
       CANCELED: { color: "bg-red-100 text-red-800", label: "Canceled" },
+      PREMIUM: { color: "bg-purple-100 text-purple-800", label: "Premium" },
     };
     return configs[status as keyof typeof configs] || configs.FREE;
   };
@@ -175,9 +198,28 @@ export default function BillingPage() {
     );
   }
 
-  const plan = PLANS[currentPlan];
+  // Get current plan data from new structure
+  const planMeta = PLAN_META[currentPlan];
+  const planFeatures = PLAN_FEATURES[currentPlan as keyof typeof PLAN_FEATURES];
+  const planLimits = PLAN_LIMITS[currentPlan as keyof typeof PLAN_LIMITS];
+  const planPricing = currentPlan !== "FREE" ? PRICING[currentPlan as keyof typeof PRICING] : null;
+
   const isPro = currentPlan === "PRO";
+  const isPremium = currentPlan === "PREMIUM";
+  const isPaid = isPro || isPremium;
   const statusConfig = getStatusBadge(subscription?.status || "FREE");
+
+  // Calculate displayed price based on billing interval
+  const getDisplayPrice = (planKey: PlanKey) => {
+    if (planKey === "FREE") return { price: 0, period: "forever" };
+    const pricing = PRICING[planKey as keyof typeof PRICING];
+    if (billingInterval === "annual") {
+      return { price: pricing.annual, period: "year", monthlyEquivalent: pricing.annual / 12 };
+    }
+    return { price: pricing.monthly, period: "month" };
+  };
+
+  const currentPrice = getDisplayPrice(currentPlan);
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -189,6 +231,37 @@ export default function BillingPage() {
         </p>
       </div>
 
+      {/* Billing Interval Toggle */}
+      {isPaid && (
+        <div className="flex items-center justify-end">
+          <div className="inline-flex items-center gap-2 p-1 bg-muted rounded-lg">
+            <button
+              onClick={() => setBillingInterval("monthly")}
+              className={cn(
+                "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
+                billingInterval === "monthly"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              Monthly
+            </button>
+            <button
+              onClick={() => setBillingInterval("annual")}
+              className={cn(
+                "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
+                billingInterval === "annual"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              Annual
+              <span className="ml-1 text-xs text-green-600 font-semibold">Save 17%</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Current Plan Status */}
       <Card>
         <CardContent className="pt-6">
@@ -199,25 +272,25 @@ export default function BillingPage() {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-2xl font-bold">{plan.name}</h2>
+                  <h2 className="text-2xl font-bold">{planMeta.name}</h2>
                   <Badge variant="outline" className={statusConfig.color}>
                     {statusConfig.label}
                   </Badge>
                 </div>
-                <p className="text-muted-foreground mt-1">{plan.description}</p>
+                <p className="text-muted-foreground mt-1">{planMeta.description}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              {isPro && subscription?.currentPeriodEnd && (
+              {isPaid && subscription?.currentPeriodEnd && (
                 <div className="text-sm text-muted-foreground">
                   Renews {subscription.cancelAtPeriodEnd ? "on" : "auto-renews"}
                   {formatDate(subscription.currentPeriodEnd)}
                 </div>
               )}
               <Button
-                onClick={isPro ? handleManageBilling : handleUpgrade}
+                onClick={isPaid ? handleManageBilling : handleUpgrade}
                 disabled={isUpgrading}
-                variant={plan.variant as "default" | "outline" | "ghost" | "destructive" | "secondary" | "link"}
+                variant={planMeta.variant}
                 className="gap-2"
               >
                 {isUpgrading ? (
@@ -225,14 +298,14 @@ export default function BillingPage() {
                     <Loader2 className="h-4 w-4 animate-spin" />
                     Processing...
                   </>
-                ) : isPro ? (
+                ) : isPaid ? (
                   <>
                     Manage Billing
                     <ArrowRight className="h-4 w-4" />
                   </>
                 ) : (
                   <>
-                    {plan.cta}
+                    {planMeta.cta}
                     <ArrowRight className="h-4 w-4" />
                   </>
                 )}
@@ -240,7 +313,7 @@ export default function BillingPage() {
             </div>
           </div>
 
-          {isPro && subscription?.currentPeriodEnd && (
+          {isPaid && subscription?.currentPeriodEnd && (
             <div className="mt-6 p-4 bg-muted/50 rounded-lg">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
                 <div>
@@ -259,7 +332,7 @@ export default function BillingPage() {
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-primary">
-                    {plan.limits.maxChars.toLocaleString()}
+                    {planLimits.maxChars.toLocaleString()}
                   </p>
                   <p className="text-xs text-muted-foreground">Per Analysis</p>
                 </div>
@@ -272,10 +345,14 @@ export default function BillingPage() {
       {/* Plan Comparison */}
       <div>
         <h2 className="text-xl font-semibold mb-4">Plan Comparison</h2>
-        <div className="grid md:grid-cols-2 gap-4">
-          {(["FREE", "PRO"] as PlanKey[]).map((planKey) => {
-            const p = PLANS[planKey];
+        <div className="grid md:grid-cols-3 gap-4">
+          {(["FREE", "PRO", "PREMIUM"] as PlanKey[]).map((planKey) => {
+            const meta = PLAN_META[planKey];
+            const features = PLAN_FEATURES[planKey];
+            const limits = PLAN_LIMITS[planKey];
+            const pricing = getDisplayPrice(planKey);
             const isCurrent = planKey === currentPlan;
+            const showUpgrade = planKey !== "FREE" && planKey !== currentPlan;
             return (
               <Card
                 key={planKey}
@@ -295,17 +372,26 @@ export default function BillingPage() {
                 )}
                 <CardHeader>
                   <div className="text-center">
-                    <h3 className="text-xl font-bold">{p.name}</h3>
+                    <h3 className="text-xl font-bold">{meta.name}</h3>
                     <div className="mt-2 flex items-baseline justify-center gap-1">
-                      <span className="text-3xl font-bold">${p.price}</span>
-                      {p.price > 0 && <span className="text-muted-foreground">/{p.period}</span>}
+                      <span className="text-3xl font-bold">${pricing.price}</span>
+                      {pricing.price > 0 && (
+                        <>
+                          <span className="text-muted-foreground">/{pricing.period}</span>
+                          {pricing.monthlyEquivalent && billingInterval === "annual" && (
+                            <span className="text-xs text-green-600 font-medium">
+                              (${pricing.monthlyEquivalent.toFixed(0)}/mo)
+                            </span>
+                          )}
+                        </>
+                      )}
                     </div>
-                    <p className="text-sm text-muted-foreground mt-2">{p.description}</p>
+                    <p className="text-sm text-muted-foreground mt-2">{meta.description}</p>
                   </div>
                 </CardHeader>
                 <CardContent>
                   <ul className="space-y-3" role="list">
-                    {p.features.map((feature, idx) => {
+                    {features.map((feature, idx) => {
                       const Icon = feature.icon;
                       const disabled = "disabled" in feature && feature.disabled;
                       return (
@@ -329,11 +415,11 @@ export default function BillingPage() {
                   </ul>
                   <Button
                     className="w-full mt-6 gap-2"
-                    variant={p.variant as "default" | "outline" | "ghost" | "destructive" | "secondary" | "link"}
-                    onClick={planKey === "PRO" ? handleUpgrade : undefined}
+                    variant={meta.variant}
+                    onClick={showUpgrade ? handleUpgrade : undefined}
                     disabled={isCurrent || isUpgrading}
                   >
-                    {isUpgrading && planKey === "PRO" ? (
+                    {isUpgrading && showUpgrade ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
                         Processing...
@@ -342,7 +428,7 @@ export default function BillingPage() {
                       "Current Plan"
                     ) : (
                       <>
-                        {p.cta}
+                        {meta.cta}
                         <ArrowRight className="h-4 w-4" />
                       </>
                     )}
@@ -354,8 +440,8 @@ export default function BillingPage() {
         </div>
       </div>
 
-      {/* Usage Details (Pro only) */}
-      {isPro && usage && (
+      {/* Usage Details (Pro & Premium) */}
+      {isPaid && usage && (
         <Card>
           <CardHeader>
             <CardTitle>Usage This Period</CardTitle>
@@ -378,15 +464,15 @@ export default function BillingPage() {
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Character limit per analysis</span>
-                  <span className="font-medium">{plan.limits.maxChars.toLocaleString()}</span>
+                  <span className="font-medium">{planLimits.maxChars.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Conversation context analysis</span>
-                  <span className="font-medium">{plan.limits.contextAnalysis ? "Enabled" : "Disabled"}</span>
+                  <span className="font-medium">{planLimits.contextAnalysis ? "Enabled" : "Disabled"}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Rephrasing suggestions</span>
-                  <span className="font-medium">{plan.limits.suggestions ? "Enabled" : "Disabled"}</span>
+                  <span className="font-medium">{planLimits.suggestions ? "Enabled" : "Disabled"}</span>
                 </div>
               </div>
             </div>
@@ -407,14 +493,14 @@ export default function BillingPage() {
             <div>
               <dt className="font-medium mb-1">How does the character limit work?</dt>
               <dd className="text-muted-foreground">
-                Free plans are limited to 500 characters per analysis. Pro plans get 10,000 characters.
-                If you exceed the limit, you&apos;ll need to split your text or upgrade.
+                Free plans are limited to 500 characters per analysis. Pro plans get 5,000 characters,
+                and Premium plans get 20,000 characters. If you exceed the limit, you&apos;ll need to split your text or upgrade.
               </dd>
             </div>
             <div>
               <dt className="font-medium mb-1">Can I cancel my subscription anytime?</dt>
               <dd className="text-muted-foreground">
-                Yes, you can cancel anytime from the billing portal. You&apos;ll retain Pro features until
+                Yes, you can cancel anytime from the billing portal. You&apos;ll retain your plan's features until
                 the end of your current billing period.
               </dd>
             </div>
@@ -430,6 +516,13 @@ export default function BillingPage() {
               <dd className="text-muted-foreground">
                 No. Your messages are analyzed in real-time and never used to train our models.
                 See our Privacy Policy for details.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-medium mb-1">What's the difference between Pro and Premium?</dt>
+              <dd className="text-muted-foreground">
+                Pro includes unlimited analyses, 5,000 chars/request, conversation context, rephrasing suggestions, and analytics.
+                Premium adds 20,000 chars/request, API access, 1-year history retention, and upcoming team/custom features.
               </dd>
             </div>
           </dl>
