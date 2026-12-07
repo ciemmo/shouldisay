@@ -138,32 +138,42 @@ export default function BillingPage() {
     return () => controller.abort();
   }, [session?.user]);
 
-  const handleUpgrade = async () => {
+  const handleUpgrade = async (plan: "PRO" | "PREMIUM", interval: "monthly" | "annual") => {
     setIsUpgrading(true);
     try {
-      // In a real app, this would redirect to Stripe Checkout
-      // For now, we'll simulate the upgrade
-      alert("Stripe integration coming soon! This would redirect to Stripe Checkout.");
-      // const response = await fetch("/api/subscription/checkout", {
-      //   method: "POST",
-      //   headers: { "Content-Type": "application/json" },
-      //   body: JSON.stringify({ priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID }),
-      // });
-      // if (response.ok) {
-      //   const { url } = await response.json();
-      //   window.location.href = url;
-      // }
+      const response = await fetch("/api/subscription/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan, interval }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Failed to create checkout session");
+      }
+
+      const { url } = await response.json();
+      if (url) {
+        window.location.href = url;
+      }
     } catch (error) {
       console.error("Upgrade failed:", error);
-      alert("Failed to start upgrade. Please try again.");
+      alert(error instanceof Error ? error.message : "Failed to start upgrade. Please try again.");
     } finally {
       setIsUpgrading(false);
     }
   };
 
-  const handleManageBilling = () => {
-    alert("Stripe Billing Portal coming soon!");
-    // In a real app: window.location.href = "/api/subscription/portal";
+  const handleManageBilling = async () => {
+    try {
+      const response = await fetch("/api/subscription/portal", { method: "POST" });
+      if (!response.ok) throw new Error("Failed to create portal session");
+      const { url } = await response.json();
+      if (url) window.location.href = url;
+    } catch (error) {
+      console.error("Billing portal error:", error);
+      alert("Failed to open billing portal. Please try again.");
+    }
   };
 
   const formatDate = (dateString: string | null) => {
@@ -288,7 +298,7 @@ export default function BillingPage() {
                 </div>
               )}
               <Button
-                onClick={isPaid ? handleManageBilling : handleUpgrade}
+                onClick={isPaid ? handleManageBilling : () => handleUpgrade("PRO", billingInterval)}
                 disabled={isUpgrading}
                 variant={planMeta.variant}
                 className="gap-2"
@@ -416,7 +426,7 @@ export default function BillingPage() {
                   <Button
                     className="w-full mt-6 gap-2"
                     variant={meta.variant}
-                    onClick={showUpgrade ? handleUpgrade : undefined}
+                    onClick={showUpgrade ? () => handleUpgrade(planKey as "PRO" | "PREMIUM", billingInterval) : undefined}
                     disabled={isCurrent || isUpgrading}
                   >
                     {isUpgrading && showUpgrade ? (
