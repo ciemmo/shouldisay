@@ -3,7 +3,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import {
   BarChart2,
@@ -17,6 +17,11 @@ import {
   Download,
   ExternalLink,
   ChevronRight,
+  Eye,
+  EyeOff,
+  ChevronDown,
+  CheckSquare,
+  Square,
 } from "lucide-react";
 import {
   WeeklyAnalysesChart,
@@ -25,16 +30,96 @@ import {
   TopCategoriesChart,
   MonthlyTrendChart,
   StatCard,
+  CommunicationRadarChart,
+  TopImprovementArea,
+  StreakCounter,
+  ProgressTracking,
 } from "@/components/analytics/AnalyticsCharts";
 import { cn } from "@/lib/utils";
 
 type Period = "7d" | "30d" | "90d" | "1y";
+
+// Component visibility keys
+type ComponentKey =
+  | "statCards"
+  | "weeklyAnalyses"
+  | "severityTrend"
+  | "verdictDistribution"
+  | "topCategories"
+  | "monthlyTrend"
+  | "verdictBreakdown"
+  | "radarChart"
+  | "topImprovement"
+  | "streakCounter"
+  | "progressTracking";
+
+const COMPONENT_OPTIONS: { key: ComponentKey; label: string; description: string }[] = [
+  { key: "statCards", label: "Key Metrics", description: "Total, weekly, monthly analyses & avg severity" },
+  { key: "weeklyAnalyses", label: "Weekly Analyses", description: "Bar chart of analyses per day this week" },
+  { key: "severityTrend", label: "Severity Trend", description: "Daily average severity line chart" },
+  { key: "verdictDistribution", label: "Verdict Distribution", description: "Pie chart of verdict breakdown" },
+  { key: "topCategories", label: "Top Categories", description: "Most detected tone categories" },
+  { key: "monthlyTrend", label: "Monthly Trends", description: "Dual-axis chart: analyses count & severity over months" },
+  { key: "verdictBreakdown", label: "Verdict Breakdown", description: "Detailed list with click-through to history" },
+  { key: "radarChart", label: "Communication Profile", description: "6-dimension radar chart of your style" },
+  { key: "topImprovement", label: "Top Improvement Area", description: "Most frequent negative pattern with advice" },
+  { key: "streakCounter", label: "Streak Counter", description: "Current & longest analysis streaks" },
+  { key: "progressTracking", label: "Progress Tracking", description: "Severity & verdict rate improvement over time" },
+];
+
+const DEFAULT_VISIBLE: ComponentKey[] = [
+  "statCards",
+  "weeklyAnalyses",
+  "severityTrend",
+  "verdictDistribution",
+  "topCategories",
+  "monthlyTrend",
+  "verdictBreakdown",
+  "radarChart",
+  "topImprovement",
+  "streakCounter",
+  "progressTracking",
+];
+
+const STORAGE_KEY = "shouldisay-analytics-visibility";
 
 interface ComparisonData {
   totalAnalysesChange: number;
   avgSeverityChange: number;
   analysesThisWeekChange: number;
   analysesThisMonthChange: number;
+}
+
+interface RadarData {
+  positivity: number;
+  clarity: number;
+  empathy: number;
+  assertiveness: number;
+  conciseness: number;
+  emotionalControl: number;
+}
+
+interface TopImprovementData {
+  category: string;
+  count: number;
+  percentage: number;
+  label: string;
+}
+
+interface StreakData {
+  current: number;
+  longest: number;
+}
+
+interface ProgressData {
+  chunks: Array<{
+    period: string;
+    avgSeverity: number;
+    verdictRate: number;
+    count: number;
+  }>;
+  severityImprovement: number;
+  verdictImprovement: number;
 }
 
 interface AnalyticsData {
@@ -51,6 +136,11 @@ interface AnalyticsData {
   weeklyTrend: Array<{ day: string; date: string; count: number; avgSeverity: number }>;
   dailySeverityTrend: Array<{ day: string; date: string; count: number; avgSeverity: number }>;
   comparison: ComparisonData;
+  // Insight Layer
+  radarData: RadarData;
+  topImprovementArea: TopImprovementData | null;
+  streak: StreakData;
+  progress: ProgressData;
 }
 
 const verdictConfig = {
@@ -81,6 +171,46 @@ export default function AnalyticsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [period, setPeriod] = useState<Period>("30d");
+  const [visibleComponents, setVisibleComponents] = useState<ComponentKey[]>(DEFAULT_VISIBLE);
+  const [showVisibilityMenu, setShowVisibilityMenu] = useState(false);
+
+  // Load visibility preferences from localStorage on mount
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored) as ComponentKey[];
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setVisibleComponents(parsed);
+          }
+        }
+      } catch {
+        // Ignore parse errors, use defaults
+      }
+    }
+  }, []);
+
+  // Save visibility preferences to localStorage
+  const updateVisibility = useCallback((key: ComponentKey, visible: boolean) => {
+    setVisibleComponents(prev => {
+      const next = visible
+        ? [...prev, key].filter((v, i, a) => a.indexOf(v) === i) // deduplicate
+        : prev.filter(v => v !== key);
+      if (typeof window !== "undefined") {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      }
+      return next;
+    });
+  }, []);
+
+  const toggleAll = useCallback((visible: boolean) => {
+    const next = visible ? COMPONENT_OPTIONS.map(c => c.key) : [];
+    setVisibleComponents(next);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    }
+  }, []);
 
   const fetchAnalytics = async (p: Period) => {
     setIsLoading(true);
@@ -229,7 +359,7 @@ export default function AnalyticsPage() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      {/* Header with Period Selector & Export */}
+      {/* Header with Period Selector, Export & Visibility Controls */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">Analytics</h1>
@@ -237,7 +367,7 @@ export default function AnalyticsPage() {
             Track your communication patterns and improvement over time.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <select
             value={period}
             onChange={(e) => {
@@ -260,101 +390,225 @@ export default function AnalyticsPage() {
             <Download className="h-4 w-4" />
             <span>Export CSV</span>
           </button>
+          {/* Visibility Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setShowVisibilityMenu(!showVisibilityMenu)}
+              className="inline-flex items-center gap-2 px-3 py-2 border rounded-md hover:bg-accent transition-colors text-sm"
+              aria-expanded={showVisibilityMenu}
+              aria-haspopup="listbox"
+            >
+              <Eye className="h-4 w-4" />
+              <span>Components</span>
+              <ChevronDown className={cn("h-4 w-4 transition-transform", showVisibilityMenu && "rotate-180")} />
+            </button>
+            {showVisibilityMenu && (
+              <div className="absolute right-0 top-full mt-2 w-72 bg-popover border border-border rounded-lg shadow-lg p-3 z-[100] animate-in fade-in-0 zoom-in-95">
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-sm font-medium">Show Components</p>
+                  <div className="flex gap-1">
+                    <button
+                      onClick={() => toggleAll(true)}
+                      className="px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
+                      title="Show all"
+                    >All</button>
+                    <button
+                      onClick={() => toggleAll(false)}
+                      className="px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
+                      title="Hide all"
+                    >None</button>
+                  </div>
+                </div>
+                <div className="max-h-64 overflow-y-auto space-y-1">
+                  {COMPONENT_OPTIONS.map(({ key, label, description }) => {
+                    const isVisible = visibleComponents.includes(key);
+                    return (
+                      <label
+                        key={key}
+                        className="flex items-start gap-2 p-2 rounded hover:bg-accent cursor-pointer transition-colors"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isVisible}
+                          onChange={(e) => updateVisibility(key, e.target.checked)}
+                          className="mt-1 h-4 w-4 rounded border-input bg-background focus:ring-2 focus:ring-ring"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium truncate">{label}</p>
+                          <p className="text-xs text-muted-foreground truncate">{description}</p>
+                        </div>
+                        {isVisible ? (
+                          <CheckSquare className="h-4 w-4 text-primary flex-shrink-0" />
+                        ) : (
+                          <Square className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                        )}
+                      </label>
+                    );
+                  })}
+                </div>
+                <p className="text-xs text-muted-foreground mt-2 text-center">
+                  Preferences saved automatically
+                </p>
+              </div>
+            )}
+            {/* Click outside to close */}
+            {showVisibilityMenu && (
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setShowVisibilityMenu(false)}
+                aria-hidden="true"
+              />
+            )}
+          </div>
         </div>
       </div>
 
       {/* Key Metrics with WoW/MoM comparison */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          title="Total Analyses"
-          value={totalAnalyses}
-          icon={MessageSquare}
-          color="brand"
-          change={totalChange.text}
-          changeColor={totalChange.color}
-        />
-        <StatCard
-          title="This Week"
-          value={analysesThisWeek}
-          icon={Calendar}
-          color="blue"
-          change={weekChange.text}
-          changeColor={weekChange.color}
-        />
-        <StatCard
-          title="This Month"
-          value={analysesThisMonth}
-          icon={TrendingUp}
-          color="green"
-          change={monthChange.text}
-          changeColor={monthChange.color}
-        />
-        <StatCard
-          title="Avg Severity"
-          value={`${avgSeverity.toFixed(1)}/5`}
-          icon={AlertTriangle}
-          color={avgSeverity >= 3.5 ? "red" : avgSeverity >= 2.5 ? "yellow" : "green"}
-          change={severityChange.text}
-          changeColor={severityChange.color}
-        />
-      </div>
+      {visibleComponents.includes("statCards") && (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <StatCard
+            title="Total Analyses"
+            value={totalAnalyses}
+            icon={MessageSquare}
+            color="brand"
+            change={totalChange.text}
+            changeColor={totalChange.color}
+          />
+          <StatCard
+            title="This Week"
+            value={analysesThisWeek}
+            icon={Calendar}
+            color="blue"
+            change={weekChange.text}
+            changeColor={weekChange.color}
+          />
+          <StatCard
+            title="This Month"
+            value={analysesThisMonth}
+            icon={TrendingUp}
+            color="green"
+            change={monthChange.text}
+            changeColor={monthChange.color}
+          />
+          <StatCard
+            title="Avg Severity"
+            value={`${avgSeverity.toFixed(1)}/5`}
+            icon={AlertTriangle}
+            color={avgSeverity >= 3.5 ? "red" : avgSeverity >= 2.5 ? "yellow" : "green"}
+            change={severityChange.text}
+            changeColor={severityChange.color}
+          />
+        </div>
+      )}
 
       {/* Weekly Charts Row */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <WeeklyAnalysesChart data={analytics.weeklyTrend} />
-        <SeverityTrendChart data={analytics.dailySeverityTrend} />
-      </div>
+      {(visibleComponents.includes("weeklyAnalyses") || visibleComponents.includes("severityTrend")) && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          {visibleComponents.includes("weeklyAnalyses") && (
+            <WeeklyAnalysesChart data={analytics.weeklyTrend} />
+          )}
+          {visibleComponents.includes("severityTrend") && (
+            <SeverityTrendChart data={analytics.dailySeverityTrend} />
+          )}
+        </div>
+      )}
 
       {/* Verdict Distribution & Top Categories */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <VerdictDistributionChart data={verdictEntries} />
-        <TopCategoriesChart data={categoryEntries} />
-      </div>
+      {(visibleComponents.includes("verdictDistribution") || visibleComponents.includes("topCategories")) && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          {visibleComponents.includes("verdictDistribution") && (
+            <VerdictDistributionChart data={verdictEntries} />
+          )}
+          {visibleComponents.includes("topCategories") && (
+            <TopCategoriesChart data={categoryEntries} />
+          )}
+        </div>
+      )}
 
       {/* Monthly Trend (Dual Axis) */}
-      <MonthlyTrendChart data={analytics.monthlyCombined} />
+      {visibleComponents.includes("monthlyTrend") && (
+        <MonthlyTrendChart data={analytics.monthlyCombined} />
+      )}
 
       {/* Detailed Verdict Breakdown with click-through */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="lg:col-span-2">
-          <div className="bg-card border rounded-lg p-6">
-            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <CheckCircle className="h-5 w-5" />
-              Detailed Verdict Breakdown
-            </h3>
-            <div className="space-y-3">
-              {verdictEntries.map(({ verdict, count, percentage }) => {
-                const config = verdictConfig[verdict as keyof typeof verdictConfig];
-                const Icon = config?.icon || CheckCircle;
-                return (
-                  <a
-                    key={verdict}
-                    href={`/dashboard/history?verdict=${verdict}`}
-                    className="flex items-center gap-4 hover:bg-accent/50 rounded-lg p-2 transition-colors group"
-                  >
-                    <div className={cn("h-10 w-10 rounded-lg flex items-center justify-center", config?.color)}>
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex justify-between text-sm">
-                        <span className="font-medium">{config?.label || verdict}</span>
-                        <span className="text-muted-foreground">{count} ({(percentage * 100).toFixed(1)}%)</span>
+      {visibleComponents.includes("verdictBreakdown") && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="lg:col-span-2">
+            <div className="bg-card border rounded-lg p-6">
+              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <CheckCircle className="h-5 w-5" />
+                Detailed Verdict Breakdown
+              </h3>
+              <div className="space-y-3">
+                {verdictEntries.map(({ verdict, count, percentage }) => {
+                  const config = verdictConfig[verdict as keyof typeof verdictConfig];
+                  const Icon = config?.icon || CheckCircle;
+                  return (
+                    <a
+                      key={verdict}
+                      href={`/dashboard/history?verdict=${verdict}`}
+                      className="flex items-center gap-4 hover:bg-accent/50 rounded-lg p-2 transition-colors group"
+                    >
+                      <div className={cn("h-10 w-10 rounded-lg flex items-center justify-center", config?.color)}>
+                        <Icon className="h-5 w-5" />
                       </div>
-                      <div className="mt-1 h-3 bg-muted rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-brand transition-all duration-500 group-hover:opacity-80"
-                          style={{ width: `${(percentage * 100).toFixed(1)}%` }}
-                        />
+                      <div className="flex-1">
+                        <div className="flex justify-between text-sm">
+                          <span className="font-medium">{config?.label || verdict}</span>
+                          <span className="text-muted-foreground">{count} ({(percentage * 100).toFixed(1)}%)</span>
+                        </div>
+                        <div className="mt-1 h-3 bg-muted rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-brand transition-all duration-500 group-hover:opacity-80"
+                            style={{ width: `${(percentage * 100).toFixed(1)}%` }}
+                          />
+                        </div>
                       </div>
-                    </div>
-                    <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-                  </a>
-                );
-              })}
+                      <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                    </a>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
+
+      {/* Insight Layer */}
+      {(visibleComponents.includes("radarChart") || visibleComponents.includes("topImprovement")) && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          {visibleComponents.includes("radarChart") && (
+            <CommunicationRadarChart data={analytics.radarData} />
+          )}
+          {visibleComponents.includes("topImprovement") && (
+            <TopImprovementArea data={analytics.topImprovementArea} />
+          )}
+        </div>
+      )}
+
+      {(visibleComponents.includes("streakCounter") || visibleComponents.includes("progressTracking")) && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          {visibleComponents.includes("streakCounter") && (
+            <StreakCounter data={analytics.streak} />
+          )}
+          {visibleComponents.includes("progressTracking") && (
+            <div className="lg:col-span-2">
+              <ProgressTracking data={analytics.progress} />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Empty state when nothing is visible */}
+      {visibleComponents.length === 0 && (
+        <div className="text-center py-12">
+          <EyeOff className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
+          <h3 className="text-lg font-medium mb-2">No components selected</h3>
+          <p className="text-muted-foreground mb-6">
+            Use the Components dropdown above to choose what to display.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

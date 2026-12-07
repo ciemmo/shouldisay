@@ -4,7 +4,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { subMonths, subDays, format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, subYears, isAfter } from "date-fns";
+import { subMonths, subDays, format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, subYears, isAfter, differenceInDays, startOfDay } from "date-fns";
 import { z } from "zod";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +15,80 @@ const categoriesSchema = z.array(
 );
 
 type Period = "7d" | "30d" | "90d" | "1y";
+
+// Category type classification for radar chart
+const CATEGORY_TYPES: Record<string, "positive" | "negative" | "neutral" | "clarity" | "empathy" | "assertiveness" | "conciseness"> = {
+  // Positive/constructive
+  constructive: "positive",
+  polite: "positive",
+  collaborative: "positive",
+  empathetic: "positive",
+  validating: "positive",
+  constructive_critique: "positive",
+
+  // Negative categories
+  aggressive: "negative",
+  dismissive: "negative",
+  sarcastic: "negative",
+  manipulative: "negative",
+  passive_aggressive: "negative",
+  condescending: "negative",
+  gaslighting: "negative",
+  guilt_tripping: "negative",
+  stonewalling: "negative",
+  deflection: "negative",
+  backhanded_compliment: "negative",
+  victim_playing: "negative",
+  minimizing: "negative",
+  love_bombing: "negative",
+  sealioning: "negative",
+  concern_trolling: "negative",
+  negging: "negative",
+  emotional_blackmail: "negative",
+  tone_policing: "negative",
+  projection: "negative",
+  moving_goalposts: "negative",
+  triangulation: "negative",
+
+  // Sarcasm types
+  mocking_politeness: "negative",
+  feigned_ignorance: "negative",
+  false_alignment: "negative",
+  weaponized_helpfulness: "negative",
+  performative_empathy: "negative",
+  condescending_praise: "negative",
+  fake_reasonableness: "negative",
+  veiled_threat: "negative",
+  dismissive_just: "negative",
+
+  // Typing quirks
+  dismissive_abbreviation: "negative",
+  uncertain_typing: "neutral",
+  emphatic_repetition: "neutral",
+  shouting_caps: "negative",
+  excessive_punctuation: "neutral",
+  keyboard_smash: "negative",
+  lazy_typing: "neutral",
+  over_apologetic: "negative",
+  hedging: "neutral",
+  demanding_brevity: "negative",
+  performative_thinking: "neutral",
+
+  // Workplace
+  inappropriate_familiarity: "negative",
+  flirtatious_language: "negative",
+  praise_stacking: "neutral",
+
+  // Pressure
+  urgent: "neutral",
+
+  // Clarity indicators
+  clarity: "clarity",
+  concise: "conciseness",
+  direct: "assertiveness",
+  rambling: "negative",
+  vague: "negative",
+};
 
 function getPeriodStart(period: Period, now: Date): Date {
   switch (period) {
@@ -52,6 +126,188 @@ function calculateStats(analyses: any[]) {
     }
   }
   return { total, avgSeverity, verdictBreakdown, categoryBreakdown };
+}
+
+// Calculate communication profile radar data
+function calculateRadarData(analyses: any[]) {
+  const dimensionScores = {
+    positivity: 0,      // positive categories / total
+    clarity: 0,         // clarity/conciseness categories
+    empathy: 0,         // empathetic/validating categories
+    assertiveness: 0,   // direct/assertive without aggressive
+    conciseness: 0,     // concise vs rambling
+    emotionalControl: 0, // low negative/manipulation
+  };
+
+  let totalCats = 0;
+  const dimensionCounts = { positivity: 0, clarity: 0, empathy: 0, assertiveness: 0, conciseness: 0, emotionalControl: 0 };
+
+  for (const a of analyses) {
+    for (const cat of a.categories) {
+      const type = CATEGORY_TYPES[cat.category] || "neutral";
+      totalCats++;
+
+      switch (type) {
+        case "positive":
+          dimensionScores.positivity += cat.score || 1;
+          dimensionCounts.positivity++;
+          dimensionScores.emotionalControl += cat.score || 1;
+          dimensionCounts.emotionalControl++;
+          break;
+        case "clarity":
+          dimensionScores.clarity += cat.score || 1;
+          dimensionCounts.clarity++;
+          break;
+        case "empathy":
+          dimensionScores.empathy += cat.score || 1;
+          dimensionCounts.empathy++;
+          break;
+        case "assertiveness":
+          dimensionScores.assertiveness += cat.score || 1;
+          dimensionCounts.assertiveness++;
+          break;
+        case "conciseness":
+          dimensionScores.conciseness += cat.score || 1;
+          dimensionCounts.conciseness++;
+          break;
+        case "negative":
+          // Negative categories reduce emotional control
+          dimensionScores.emotionalControl -= (cat.score || 1) * 0.5;
+          dimensionCounts.emotionalControl++;
+          break;
+      }
+    }
+  }
+
+  // Normalize to 0-100 scale
+  const normalize = (score: number, count: number) => {
+    if (count === 0) return 50; // neutral default
+    const avg = score / count;
+    // Map to 0-100, with 50 as neutral
+    return Math.max(0, Math.min(100, 50 + (avg - 1) * 25));
+  };
+
+  return {
+    positivity: Math.round(normalize(dimensionScores.positivity, dimensionCounts.positivity)),
+    clarity: Math.round(normalize(dimensionScores.clarity, dimensionCounts.clarity)),
+    empathy: Math.round(normalize(dimensionScores.empathy, dimensionCounts.empathy)),
+    assertiveness: Math.round(normalize(dimensionScores.assertiveness, dimensionCounts.assertiveness)),
+    conciseness: Math.round(normalize(dimensionScores.conciseness, dimensionCounts.conciseness)),
+    emotionalControl: Math.round(normalize(dimensionScores.emotionalControl, dimensionCounts.emotionalControl)),
+  };
+}
+
+// Find top improvement area (most frequent negative category)
+function getTopImprovementArea(categoryBreakdown: Record<string, number>) {
+  const negativeCategories = Object.entries(categoryBreakdown)
+    .filter(([cat]) => CATEGORY_TYPES[cat] === "negative")
+    .sort((a, b) => b[1] - a[1]);
+
+  if (negativeCategories.length === 0) return null;
+
+  const [category, count] = negativeCategories[0];
+  const totalNegative = negativeCategories.reduce((sum, [, c]) => sum + c, 0);
+
+  return {
+    category,
+    count,
+    percentage: totalNegative > 0 ? Math.round((count / totalNegative) * 100) : 0,
+    label: category.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase()),
+  };
+}
+
+// Calculate streak (consecutive days with at least one analysis)
+function calculateStreak(analyses: any[], now: Date) {
+  if (analyses.length === 0) return { current: 0, longest: 0 };
+
+  // Get unique dates with analyses
+  const analysisDates = new Set(
+    analyses.map(a => startOfDay(a.createdAt).getTime())
+  );
+
+  // Current streak - count back from today
+  let currentStreak = 0;
+  const today = startOfDay(now).getTime();
+  let checkDate = today;
+
+  // If today has analysis, start from today; otherwise start from yesterday
+  if (!analysisDates.has(today)) {
+    checkDate = today - 24 * 60 * 60 * 1000; // yesterday
+  }
+
+  while (analysisDates.has(checkDate)) {
+    currentStreak++;
+    checkDate -= 24 * 60 * 60 * 1000;
+  }
+
+  // Longest streak - scan all dates
+  const sortedDates = Array.from(analysisDates).sort((a, b) => a - b);
+  let longestStreak = 0;
+  let currentRun = 0;
+  let prevDate = 0;
+
+  for (const date of sortedDates) {
+    if (prevDate === 0 || date - prevDate === 24 * 60 * 60 * 1000) {
+      currentRun++;
+    } else {
+      currentRun = 1;
+    }
+    longestStreak = Math.max(longestStreak, currentRun);
+    prevDate = date;
+  }
+
+  return { current: currentStreak, longest: longestStreak };
+}
+
+// Progress tracking: severity trend and verdict improvement over time
+function calculateProgress(parsedAnalyses: any[], periodStart: Date, now: Date) {
+  // Split period into 4 equal chunks for progress comparison
+  const totalMs = now.getTime() - periodStart.getTime();
+  const chunkMs = totalMs / 4;
+
+  const chunks = [];
+  for (let i = 0; i < 4; i++) {
+    const chunkStart = new Date(periodStart.getTime() + i * chunkMs);
+    const chunkEnd = new Date(periodStart.getTime() + (i + 1) * chunkMs);
+    const chunkData = parsedAnalyses.filter(a => a.createdAt >= chunkStart && a.createdAt < chunkEnd);
+
+    if (chunkData.length > 0) {
+      const avgSeverity = chunkData.reduce((s, a) => s + a.severity.level, 0) / chunkData.length;
+      const okCount = chunkData.filter(a => a.verdict === "OK" || a.verdict === "GOOD").length;
+      const verdictRate = (okCount / chunkData.length) * 100;
+      chunks.push({
+        period: `${i + 1}`,
+        avgSeverity: Math.round(avgSeverity * 10) / 10,
+        verdictRate: Math.round(verdictRate),
+        count: chunkData.length,
+      });
+    } else {
+      chunks.push({
+        period: `${i + 1}`,
+        avgSeverity: 0,
+        verdictRate: 0,
+        count: 0,
+      });
+    }
+  }
+
+  // Calculate improvement: compare first vs last chunk with data
+  const firstWithData = chunks.find(c => c.count > 0);
+  const lastWithData = chunks.filter(c => c.count > 0).pop();
+
+  let severityImprovement = 0;
+  let verdictImprovement = 0;
+
+  if (firstWithData && lastWithData && firstWithData !== lastWithData) {
+    severityImprovement = Math.round(((firstWithData.avgSeverity - lastWithData.avgSeverity) / firstWithData.avgSeverity) * 100);
+    verdictImprovement = lastWithData.verdictRate - firstWithData.verdictRate;
+  }
+
+  return {
+    chunks,
+    severityImprovement,
+    verdictImprovement,
+  };
 }
 
 export async function GET(request: Request) {
@@ -160,6 +416,12 @@ export async function GET(request: Request) {
       avgSeverity: monthlySeverityTrend[i].avgSeverity,
     }));
 
+    // Insight Layer calculations
+    const radarData = calculateRadarData(currentAnalyses);
+    const topImprovementArea = getTopImprovementArea(current.categoryBreakdown);
+    const streak = calculateStreak(parsedAnalyses, now);
+    const progress = calculateProgress(parsedAnalyses, periodStart, now);
+
     // Calculate changes
     const calculateChange = (current: number, previous: number) => {
       if (previous === 0) return current > 0 ? 100 : 0;
@@ -192,6 +454,11 @@ export async function GET(request: Request) {
           prevAnalyses.filter(a => a.createdAt >= startOfMonth(prevPeriod.end)).length
         ),
       },
+      // Insight Layer
+      radarData,
+      topImprovementArea,
+      streak,
+      progress,
     });
   } catch (error) {
     console.error("Analytics error:", error);

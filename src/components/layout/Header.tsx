@@ -144,7 +144,7 @@ export function Header() {
             </Button>
 
             {userMenuOpen && (
-              <div className="absolute right-0 mt-2 w-48 bg-popover border rounded-md shadow-lg py-1 z-50">
+              <div className="absolute right-0 mt-2 w-48 bg-popover border border-border rounded-md shadow-lg py-1 z-[100]">
                 <div className="px-4 py-2 border-b border-border">
                   <p className="text-sm font-medium">{session.user?.name}</p>
                   <p className="text-xs text-muted-foreground truncate">{session.user?.email}</p>
