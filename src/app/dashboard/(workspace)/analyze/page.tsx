@@ -12,8 +12,9 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Label } from "@/components/ui/Label";
-import { Loader2, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, RotateCcw, TrendingUp, Lock, Users, UserPlus, Settings, Target } from "lucide-react";
+import { Loader2, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, RotateCcw, TrendingUp, Lock, Users, UserPlus, Settings, Target, BarChart2, AlertCircle, TrendingDown, Minus, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ConversationTimeline } from "@/components/analysis/ConversationTimeline";
 
 // Audience types (matching backend)
 interface AudienceProfile {
@@ -50,6 +51,13 @@ interface AnalysisResult {
     flow: "positive" | "neutral" | "negative" | "escalating";
     patterns: string[];
     recommendations: string[];
+    metrics?: {
+      avgSimilarity: number;
+      similarityTrend: number[];
+      sentimentTrend: number[];
+      topicDriftScore: number;
+      repetitionScore: number;
+    };
   };
   metadata: { modelVersion: string; processingTime: number; charCount: number };
 }
@@ -598,8 +606,41 @@ function AnalyzeContent() {
             )}
           </Card>
 
-          {/* Context Analysis */}
-          {result.contextAnalysis && result.contextAnalysis.patterns.length > 0 && (
+          {/* Conversation Timeline Visualization */}
+          {result.contextAnalysis && conversationHistory.length > 0 && (
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle className="flex items-center gap-2">
+                  <BarChart2 className="h-5 w-5" />
+                  Conversation Timeline
+                </CardTitle>
+                <Badge variant="outline" className="text-xs">
+                  {conversationHistory.length + 1} messages
+                </Badge>
+              </CardHeader>
+              <CardContent>
+                <ConversationTimeline
+                  messages={conversationHistory}
+                  currentMessage={text}
+                  currentAnalysis={{
+                    verdict: result.verdict,
+                    confidence: result.confidence,
+                    severity: {
+                      level: result.severity.level as 1 | 2 | 3 | 4 | 5,
+                      label: result.severity.label,
+                    },
+                    categories: result.categories,
+                    feedback: result.feedback,
+                    contextAnalysis: result.contextAnalysis,
+                  }}
+                  contextAnalysis={result.contextAnalysis}
+                  isPro={isPro}
+                />
+              </CardContent>
+            </Card>
+          )}
+          {/* Simple Context Analysis (when no conversation history but context analysis exists) */}
+          {result.contextAnalysis && conversationHistory.length === 0 && result.contextAnalysis.patterns.length > 0 && (
             <Card>
               <CardHeader>
                 <CardTitle>Conversation Context</CardTitle>
