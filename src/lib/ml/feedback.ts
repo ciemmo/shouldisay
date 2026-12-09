@@ -2,9 +2,7 @@
 // Implicit feedback collection for RLHF-style learning
 // Tracks user interactions as training signals
 
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { prisma } from "@/lib/db";
 
 export type FeedbackType =
   | "EDIT"           // User edited the text after analysis

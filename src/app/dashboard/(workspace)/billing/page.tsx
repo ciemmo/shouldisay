@@ -22,6 +22,7 @@ import {
   Lock,
   HelpCircle,
 } from "lucide-react";
+import { AdminTierSwitcher } from "@/components/billing/AdminTierSwitcher";
 
 interface Subscription {
   status: "FREE" | "ACTIVE" | "PAST_DUE" | "CANCELED" | "TRIALING";
@@ -240,6 +241,9 @@ export default function BillingPage() {
           Manage your plan, view usage, and update payment details.
         </p>
       </div>
+
+      {/* Admin Tier Switcher (only visible to admins) */}
+      <AdminTierSwitcher currentTier={currentPlan as "FREE" | "ACTIVE" | "PREMIUM"} />
 
       {/* Billing Interval Toggle */}
       {isPaid && (

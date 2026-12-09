@@ -147,6 +147,7 @@ enum Verdict {
 enum SubscriptionStatus {
   FREE
   ACTIVE
+  PREMIUM
   PAST_DUE
   CANCELED
   TRIALING
