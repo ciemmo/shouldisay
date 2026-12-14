@@ -1,6 +1,6 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* CSS custom properties for theming */
 :root {
   /* Brand - Muted Yellow */
   --brand: 45 85% 48%;
@@ -57,45 +57,52 @@
   --brand-border: 45 30% 28%;
 }
 
-/* Dark mode variant - using standard selector */
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    --background: 0 0% 5%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 8%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 8%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 96%;
-    --primary-foreground: 0 0% 5%;
-    --secondary: 0 0% 15%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 67%;
-    --accent: 0 0% 15%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62% 30%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 0 0% 18%;
-    --input: 0 0% 18%;
-    --ring: 45 85% 48%;
-    --brand-muted: 45 30% 18%;
-    --brand-border: 45 30% 28%;
-  }
+@theme inline {
+  /* Colors */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Brand colors */
+  --color-brand: hsl(var(--brand));
+  --color-brand-foreground: hsl(var(--brand-foreground));
+  --color-brand-muted: hsl(var(--brand-muted));
+  --color-brand-border: hsl(var(--brand-border));
+
+  /* Radius */
+  --radius-sm: calc(var(--radius) - 0.25rem);
+  --radius-md: calc(var(--radius) - 0.125rem);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.25rem);
+  --radius-2xl: calc(var(--radius) + 0.5rem);
+
+  /* Fonts */
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
 }
 
 @layer base {
   * {
-    border-color: hsl(var(--border));
-    outline-color: hsl(var(--ring) / 0.5);
+    @apply border-border outline-ring/50;
   }
   body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    @apply bg-background text-foreground antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
@@ -172,58 +179,48 @@
 }
 
 ::-webkit-scrollbar-track {
-  background-color: transparent;
+  @apply bg-transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: hsl(var(--muted-foreground) / 0.3);
-  border-radius: 9999px;
+  @apply bg-muted-foreground/30 rounded-full;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: hsl(var(--muted-foreground) / 0.5);
+  @apply bg-muted-foreground/50;
 }
 
 /* Selection */
 ::selection {
-  background-color: hsl(var(--brand) / 0.3);
+  @apply bg-brand/30;
 }
 
 /* Focus visible */
 :focus-visible {
-  outline: none;
-  ring-width: 2px;
-  ring-color: hsl(var(--ring));
-  ring-offset-width: 2px;
-  ring-offset-color: hsl(var(--background));
+  @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
 }
 
 /* Utility: gradient text */
 .gradient-text {
-  background: linear-gradient(to right, hsl(var(--brand)), hsl(var(--brand) / 0.8), hsl(var(--brand) / 0.6));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  @apply bg-gradient-to-r from-brand via-brand/80 to-brand/60 bg-clip-text text-transparent;
 }
 
 /* Utility: glass card */
 .glass-card {
-  background-color: hsl(var(--card) / 0.8);
-  backdrop-filter: blur(4px);
-  border-color: hsl(var(--border) / 0.5);
+  @apply bg-card/80 backdrop-blur-sm border-border/50;
 }
 
 /* Utility: subtle gradient border */
 .gradient-border {
   position: relative;
   background: linear-gradient(hsl(var(--card)), hsl(var(--card))) padding-box,
-    linear-gradient(135deg, hsl(var(--brand) / 0.4), hsl(var(--brand) / 0.1)) border-box;
+    linear-gradient(135deg, hsl(var(--brand)/0.4), hsl(var(--brand)/0.1)) border-box;
   border: 1px solid transparent;
 }
 
 .dark .gradient-border {
   background: linear-gradient(hsl(var(--card)), hsl(var(--card))) padding-box,
-    linear-gradient(135deg, hsl(var(--brand) / 0.3), hsl(var(--brand) / 0.05)) border-box;
+    linear-gradient(135deg, hsl(var(--brand)/0.3), hsl(var(--brand)/0.05)) border-box;
 }
 
 /* Reduced motion */
