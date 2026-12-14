@@ -1,6 +1,3 @@
-// prisma/schema.prisma
-// Database schema for ShouldISay tone analysis app
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -11,49 +8,39 @@ datasource db {
 }
 
 model User {
-  id                String    @id @default(cuid())
-  email             String    @unique
-  name              String?
-  passwordHash      String?
-  image             String?
-  emailVerified     DateTime?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
-
-  // Relations
-  analyses          Analysis[]
-  subscription      Subscription?
-  usage             UsageStats?
-  accounts          Account[]
-  sessions          Session[]
+  id                 String              @id @default(cuid())
+  email              String              @unique
+  name               String?
+  passwordHash       String?
+  image              String?
+  emailVerified      DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  accounts           Account[]
+  analyses           Analysis[]
   passwordResetToken PasswordResetToken?
+  sessions           Session[]
+  subscription       Subscription?
+  usage              UsageStats?
 }
 
 model Analysis {
   id              String   @id @default(cuid())
   userId          String
-  inputText       String   @db.Text
-  inputHash       String   // For deduplication
-
-  // Core results
-  verdict         Verdict  // OK, CAUTION, NOT_OK
-  confidence      Float    // 0-1
-
-  // Detailed results (JSON)
-  severity        Json     // { level: 1-5, label: string }
-  categories      Json     // Array of { category: string, score: float }
-  feedback        Json     // { explanation: string, suggestions: string[] }
-  contextAnalysis Json?    // Conversation flow analysis
-
-  // Metadata
+  inputText       String
+  inputHash       String
+  verdict         Verdict
+  confidence      Float
+  severity        Json
+  categories      Json
+  feedback        Json
+  contextAnalysis Json?
   modelVersion    String
-  processingTime  Int      // ms
+  processingTime  Int
   charCount       Int
   isConversation  Boolean  @default(false)
-
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
-
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
@@ -61,18 +48,17 @@ model Analysis {
 }
 
 model Subscription {
-  id                   String   @id @default(cuid())
-  userId               String   @unique
-  stripeCustomerId     String?  @unique
-  stripeSubscriptionId String?  @unique
+  id                   String             @id @default(cuid())
+  userId               String             @unique
+  stripeCustomerId     String?            @unique
+  stripeSubscriptionId String?            @unique
   stripePriceId        String?
   status               SubscriptionStatus @default(FREE)
   currentPeriodEnd     DateTime?
-  cancelAtPeriodEnd    Boolean  @default(false)
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
-
-  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cancelAtPeriodEnd    Boolean            @default(false)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  user                 User               @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model UsageStats {
@@ -83,7 +69,6 @@ model UsageStats {
   lastResetDate     DateTime @default(now())
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
-
   user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
@@ -93,14 +78,13 @@ model Account {
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
-
   user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
@@ -128,7 +112,6 @@ model PasswordResetToken {
   token     String   @unique
   expires   DateTime
   createdAt DateTime @default(now())
-
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([token])
@@ -147,8 +130,8 @@ enum Verdict {
 enum SubscriptionStatus {
   FREE
   ACTIVE
-  PREMIUM
   PAST_DUE
   CANCELED
   TRIALING
+  PREMIUM
 }
