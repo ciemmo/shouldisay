@@ -243,7 +243,12 @@ export default function BillingPage() {
       </div>
 
       {/* Admin Tier Switcher (only visible to admins) */}
-      <AdminTierSwitcher currentTier={currentPlan as "FREE" | "ACTIVE" | "PREMIUM"} />
+      {/* Map PlanKey to SubscriptionTier: PRO -> ACTIVE */}
+      <AdminTierSwitcher
+        currentTier={
+          currentPlan === "PRO" ? "ACTIVE" : currentPlan === "PREMIUM" ? "PREMIUM" : "FREE"
+        }
+      />
 
       {/* Billing Interval Toggle */}
       {isPaid && (

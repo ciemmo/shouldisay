@@ -15,6 +15,9 @@ import { getCachedAnalysis, setCachedAnalysis, getQuantizationInfo } from "./cac
 import { extractMessageContext, generateDynamicExplanation, generateDynamicSuggestions } from "./rules/dynamicFeedback";
 import { AudienceProfile, calculateAudienceModifiers, DEFAULT_AUDIENCE, getPresetAudience } from "./audience";
 
+// Mock mode for testing - returns instant fake results
+const MOCK_MODE = process.env.ML_MOCK_MODE === "true";
+
 export interface AnalysisInput {
   text: string;
   conversationHistory?: string[];
@@ -61,6 +64,13 @@ export interface AnalysisResult {
     flow: "positive" | "neutral" | "negative" | "escalating";
     patterns: string[];
     recommendations: string[];
+    metrics?: {
+      avgSimilarity: number;
+      similarityTrend: number[];
+      sentimentTrend: number[];
+      topicDriftScore: number;
+      repetitionScore: number;
+    };
   };
   metadata: {
     modelVersion: string;
@@ -92,7 +102,44 @@ export interface ExplainabilityResult {
  */
 export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult> {
   const startTime = Date.now();
-  const { text, audience, userId } = input;
+  const { text, conversationHistory, audience, userId } = input;
+
+  // Mock mode for testing - returns instant fake results
+  if (MOCK_MODE) {
+    console.log("[ML] Mock mode enabled - returning fake analysis result");
+    const hasConversation = conversationHistory && conversationHistory.length > 0;
+    return {
+      verdict: "OK",
+      confidence: 0.85,
+      severity: { level: 2, label: "Low" },
+      categories: [
+        { category: "positive_tone", score: 0.7, label: "Positive Tone" },
+        { category: "constructive", score: 0.6, label: "Constructive" },
+      ],
+      feedback: {
+        explanation: "This message appears to be friendly and constructive.",
+        suggestions: ["Consider adding more specific details"],
+      },
+      contextAnalysis: hasConversation ? {
+        flow: "positive",
+        patterns: ["Constructive dialogue", "Active listening"],
+        recommendations: ["Continue current approach"],
+        metrics: {
+          avgSimilarity: 0.75,
+          similarityTrend: [0.6, 0.7, 0.75, 0.8],
+          sentimentTrend: [0.3, 0.2, 0.25, 0.15],
+          topicDriftScore: 0.2,
+          repetitionScore: 0.1,
+        },
+      } : undefined,
+      metadata: {
+        modelVersion: "mock-v1",
+        processingTime: 5,
+        charCount: text.length,
+        cacheHit: false,
+      },
+    };
+  }
 
   // Resolve audience profile
   const audienceProfile = resolveAudience(audience);

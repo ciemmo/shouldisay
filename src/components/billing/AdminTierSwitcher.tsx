@@ -127,7 +127,7 @@ export function AdminTierSwitcher({ currentTier }: { currentTier: SubscriptionTi
                   <Badge variant="outline" className={cn("text-xs", TIER_COLORS[tier])}>
                     {TIER_LABELS[tier]}
                   </Badge>
-                  {tier !== currentTier && "Switch"}
+                  {tier !== currentTier && " Switch"}
                 </>
               )}
             </Button>

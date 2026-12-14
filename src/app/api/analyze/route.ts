@@ -65,6 +65,7 @@ const TIER_LIMITS = {
   FREE: { maxChars: 500, detailLevel: "basic" as const, contextAnalysis: false, customAudience: false },
   PRO: { maxChars: 10000, detailLevel: "detailed" as const, contextAnalysis: true, customAudience: true },
   ACTIVE: { maxChars: 10000, detailLevel: "detailed" as const, contextAnalysis: true, customAudience: true },
+  PREMIUM: { maxChars: 20000, detailLevel: "detailed" as const, contextAnalysis: true, customAudience: true },
 } as const;
 
 const PRESET_AUDIENCE_IDS = getAllPresetAudiences().map(a => a.id);
@@ -90,7 +91,7 @@ export async function POST(request: NextRequest) {
 
     const { text, conversationHistory, audience, options } = validated.data;
 
-    // Get user's subscription status
+    // Get user from database (needed for user.id and subscription)
     const user = await prisma.user.findUnique({
       where: { id: session.user.id },
       include: { subscription: true },
@@ -100,8 +101,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    // Determine tier limits
-    const subscriptionStatus = user.subscription?.status || "FREE";
+    // Use session's subscription status for tier limits (more current than DB)
+    // Fall back to database subscription status
+    const sessionSubscriptionStatus = (session.user as any).subscriptionStatus;
+    const subscriptionStatus = sessionSubscriptionStatus || user.subscription?.status || "FREE";
     const limits = TIER_LIMITS[subscriptionStatus as keyof typeof TIER_LIMITS] || TIER_LIMITS.FREE;
 
     // Enforce character limit
@@ -196,6 +199,12 @@ export async function POST(request: NextRequest) {
       contextAnalysis: limits.contextAnalysis ? result.contextAnalysis : undefined,
       metadata: result.metadata,
     };
+
+    // Debug: log what we're returning
+    console.log("[API] subscriptionStatus:", subscriptionStatus, "limits.contextAnalysis:", limits.contextAnalysis);
+    console.log("[API] conversationHistory received:", conversationHistory?.length);
+    console.log("[API] result.contextAnalysis:", result.contextAnalysis ? "present" : "undefined");
+    console.log("[API] response.contextAnalysis:", response.contextAnalysis ? "present" : "undefined");
 
     // Save analysis to database
     const analysis = await prisma.analysis.create({
