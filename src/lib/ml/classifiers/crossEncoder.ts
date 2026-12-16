@@ -5,11 +5,23 @@
 
 import { getPipeline } from "../models/registry";
 import type { TextClassificationOutput } from "@xenova/transformers";
+import { getCachedModelOutput, setCachedModelOutput } from "../cache";
 
 export interface CrossEncoderScore {
   category: string;
   label: string;
   score: number;
+}
+
+export interface CrossEncoderOptions {
+  /** Minimum score threshold to include in results */
+  threshold?: number;
+  /** Maximum number of categories to return */
+  topK?: number;
+  /** Use cached results if available */
+  useCache?: boolean;
+  /** Skip warm-up check (for internal use) */
+  skipWarmup?: boolean;
 }
 
 // Category definitions for cross-encoder scoring
@@ -218,10 +230,20 @@ export const CATEGORY_DEFINITIONS: Record<string, { label: string; definition: s
 
 /**
  * Run cross-encoder scoring for text against all category definitions
- * Returns similarity scores for each category
+ * Uses batch processing for efficiency and caching for repeated queries
  * Cross-encoder takes [text, category_definition] pairs and outputs similarity score
  */
-export async function runCrossEncoderScoring(text: string): Promise<CrossEncoderScore[]> {
+export async function runCrossEncoderScoring(
+  text: string,
+  options: CrossEncoderOptions = {}
+): Promise<CrossEncoderScore[]> {
+  const {
+    threshold = 0.1,
+    topK = 20,
+    useCache = true,
+    skipWarmup = false,
+  } = options;
+
   try {
     const pipe = await getPipeline("crossEncoder");
     if (!pipe) {
@@ -229,28 +251,45 @@ export async function runCrossEncoderScoring(text: string): Promise<CrossEncoder
       return [];
     }
 
-    // Score against each category definition
-    const scores: CrossEncoderScore[] = [];
+    // Check cache first
+    const cacheKey = `crossEncoder:${text}`;
+    if (useCache) {
+      const cached = getCachedModelOutput("crossEncoder", text) as CrossEncoderScore[] | null;
+      if (cached) {
+        console.log("[ML] Cross-encoder cache hit");
+        return cached.slice(0, topK);
+      }
+    }
 
-    // Process each category sequentially (cross-encoder expects single string or string array)
+    // Prepare batch inputs: cross-encoder can process multiple pairs at once
     // For ms-marco-MiniLM-L-6-v2, input format is "query [SEP] passage"
     const entries = Object.entries(CATEGORY_DEFINITIONS);
+    const inputs = entries.map(([_, def]) => `${text} [SEP] ${def.definition}`);
 
-    for (const [category, def] of entries) {
-      // Format as pair for cross-encoder: text [SEP] definition
-      const input = `${text} [SEP] ${def.definition}`;
+    // Run batch inference - process all categories in one forward pass
+    // This is much faster than sequential processing
+    const startTime = Date.now();
+    const results = await pipe(inputs) as TextClassificationOutput[];
+    const inferenceTime = Date.now() - startTime;
 
-      const result = await pipe(input) as TextClassificationOutput | TextClassificationOutput[];
+    console.log(`[ML] Cross-encoder batch inference: ${entries.length} categories in ${inferenceTime}ms`);
+
+    // Process results
+    const scores: CrossEncoderScore[] = [];
+
+    for (let i = 0; i < entries.length; i++) {
+      const [category, def] = entries[i];
+      const result = results[i];
       const normalized = normalizeClassificationOutput(result);
 
-      // Cross-encoder outputs binary classification (relevant/not relevant) or regression
+      // Cross-encoder outputs binary classification (relevant/not relevant)
       // We take the positive class score (typically label 1 or "LABEL_1")
       const positiveResult = normalized.find(r => r.label === "LABEL_1" || r.label === "1")
         || normalized[0]; // fallback to first
 
       const score = positiveResult?.score || 0;
 
-      if (score > 0.1) { // Filter low scores
+      if (score > threshold) {
         scores.push({
           category,
           label: def.label,
@@ -259,12 +298,62 @@ export async function runCrossEncoderScoring(text: string): Promise<CrossEncoder
       }
     }
 
-    // Sort by score descending
-    return scores.sort((a, b) => b.score - a.score);
+    // Sort by score descending and limit to topK
+    const sortedScores = scores.sort((a, b) => b.score - a.score).slice(0, topK);
+
+    // Cache results
+    if (useCache && sortedScores.length > 0) {
+      setCachedModelOutput("crossEncoder", text, sortedScores);
+    }
+
+    return sortedScores;
   } catch (error) {
     console.warn("[ML] Cross-encoder not available, skipping:", error);
     return [];
   }
+}
+
+/**
+ * Warm up the cross-encoder model by running a dummy inference
+ * This eliminates cold-start latency on first real request
+ */
+export async function warmupCrossEncoder(): Promise<void> {
+  try {
+    const pipe = await getPipeline("crossEncoder");
+    if (!pipe) return;
+
+    // Run a quick dummy inference to warm up the model
+    const dummyText = "This is a warmup request for the cross-encoder model.";
+    const inputs = Object.values(CATEGORY_DEFINITIONS).slice(0, 5).map(def =>
+      `${dummyText} [SEP] ${def.definition}`
+    );
+
+    console.log("[ML] Warming up cross-encoder model...");
+    const startTime = Date.now();
+    await pipe(inputs);
+    console.log(`[ML] Cross-encoder warmup complete in ${Date.now() - startTime}ms`);
+  } catch (error) {
+    console.warn("[ML] Cross-encoder warmup failed:", error);
+  }
+}
+
+/**
+ * Get cross-encoder model info for monitoring
+ */
+export async function getCrossEncoderInfo(): Promise<{
+  loaded: boolean;
+  model: string;
+  categoryCount: number;
+  cacheStats: { size: number; maxSize: number; hitRate: number };
+}> {
+  const pipe = await getPipeline("crossEncoder");
+  const { modelOutputCache } = await import("../cache");
+  return {
+    loaded: pipe !== null,
+    model: "Xenova/ms-marco-MiniLM-L-6-v2",
+    categoryCount: Object.keys(CATEGORY_DEFINITIONS).length,
+    cacheStats: modelOutputCache.getStats(),
+  };
 }
 
 function isBatchedOutput(

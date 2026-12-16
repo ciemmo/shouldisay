@@ -106,7 +106,7 @@ import type { AnalysisResult } from "./pipeline";
 
 // Global cache instances
 const analysisCache = new LRUCache<AnalysisResult>();
-const modelOutputCache = new LRUCache<Record<string, unknown>>();
+const modelOutputCache = new LRUCache<unknown>(); // Accept any type for model outputs
 
 type CacheOptions = Record<string, unknown>;
 
@@ -124,13 +124,18 @@ export function setCachedAnalysis(text: string, result: AnalysisResult, options?
 /**
  * Cache individual model outputs
  */
-export function getCachedModelOutput(modelName: string, input: string): Record<string, unknown> | null {
+export function getCachedModelOutput(modelName: string, input: string): unknown | null {
   return modelOutputCache.get(`${modelName}:${input}`);
 }
 
-export function setCachedModelOutput(modelName: string, input: string, output: Record<string, unknown>): void {
+export function setCachedModelOutput(modelName: string, input: string, output: unknown): void {
   modelOutputCache.set(`${modelName}:${input}`, output);
 }
+
+/**
+ * Export modelOutputCache for direct access (e.g., for stats)
+ */
+export { modelOutputCache };
 
 /**
  * Get cache statistics
