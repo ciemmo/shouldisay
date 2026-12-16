@@ -104,37 +104,156 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
   const startTime = Date.now();
   const { text, conversationHistory, audience, userId } = input;
 
-  // Mock mode for testing - returns instant fake results
+  // Mock mode for testing - returns instant fake results that vary by input
   if (MOCK_MODE) {
-    console.log("[ML] Mock mode enabled - returning fake analysis result");
+    console.log("[ML] Mock mode enabled - returning simulated analysis result");
     const hasConversation = conversationHistory && conversationHistory.length > 0;
-    return {
-      verdict: "OK",
-      confidence: 0.85,
-      severity: { level: 2, label: "Low" },
-      categories: [
-        { category: "positive_tone", score: 0.7, label: "Positive Tone" },
+
+    // Simple heuristic to vary results based on text content
+    const lowerText = text.toLowerCase();
+    const hasNegative = /\b(idiot|stupid|hate|dumb|shut up|fuck|shit|damn|asshole|bitch|kill|die|worst|terrible|awful|horrible|suck|garbage|trash)\b/.test(lowerText);
+    const hasPositive = /\b(great|awesome|amazing|excellent|fantastic|wonderful|love|thank|appreciate|good job|well done|impressed|proud|happy|glad)\b/.test(lowerText);
+    const hasSarcasm = /\b(whatever|oh great|yeah right|sure|nice job|real smooth|good one)\b/.test(lowerText);
+    const hasPassiveAggressive = /(fine\.?$|whatever\.?$|do what you want|it'?s fine|not like it matters|doesn'?t matter|i guess|if you say so|it'?s not like|not that it matters|whatever you say|sure, whatever|fine, whatever)/.test(lowerText);
+    const hasConstructive = /\b(think we should|consider|suggest|propose|recommend|maybe we could|what if|how about)\b/.test(lowerText);
+    const hasFriendly = /\b(friendly|constructive|helpful|supportive|kind|nice|pleasant)\b/.test(lowerText);
+    const isShort = text.length < 20;
+    const hasCaps = /[A-Z]{3,}/.test(text);
+    const hasExcessivePunct = /[!?]{2,}/.test(text);
+
+    let verdict: "OK" | "CAUTION" | "NOT_OK" | "UNCERTAIN" = "OK";
+    let severity: SeverityResult = { level: 1, label: "Minimal" };
+    let confidence = 0.85;
+    let categories: CategoryScore[] = [];
+    let explanation = "";
+    let suggestions: string[] = [];
+
+    if (hasNegative) {
+      verdict = "NOT_OK";
+      severity = { level: 4, label: "High" };
+      confidence = 0.92;
+      categories = [
+        { category: "aggressive", score: 0.85, label: "Aggressive" },
+        { category: "rude", score: 0.78, label: "Rude" },
+        { category: "negative_tone", score: 0.82, label: "Negative Tone" },
+      ];
+      explanation = "This message contains hostile or abusive language that could be hurtful or offensive.";
+      suggestions = [
+        "Avoid insults and aggressive language",
+        "Express frustration without attacking the other person",
+        "Consider: 'I'm feeling frustrated about...' instead"
+      ];
+    } else if (hasPassiveAggressive || hasSarcasm) {
+      verdict = "CAUTION";
+      severity = { level: 3, label: "Moderate" };
+      confidence = 0.78;
+      categories = [
+        { category: "passive_aggressive", score: 0.72, label: "Passive-Aggressive" },
+        { category: "sarcastic", score: 0.68, label: "Sarcastic/Ironic" },
+        { category: "dismissive", score: 0.65, label: "Dismissive" },
+      ];
+      explanation = "This message comes across as passive-aggressive or sarcastic, which can undermine productive communication.";
+      suggestions = [
+        "Try being more direct about your concerns",
+        "Avoid dismissive phrases like 'whatever' or 'fine'",
+        "Express what you actually mean clearly"
+      ];
+    } else if (hasPositive && hasConstructive) {
+      verdict = "OK";
+      severity = { level: 1, label: "Minimal" };
+      confidence = 0.9;
+      categories = [
+        { category: "positive_tone", score: 0.88, label: "Positive Tone" },
+        { category: "constructive", score: 0.82, label: "Constructive" },
+        { category: "collaborative", score: 0.75, label: "Collaborative" },
+      ];
+      explanation = "Your message is positive, constructive, and collaborative. Great communication!";
+      suggestions = ["Keep up the good work!"];
+    } else if (hasPositive) {
+      verdict = "OK";
+      severity = { level: 1, label: "Minimal" };
+      confidence = 0.88;
+      categories = [
+        { category: "positive_tone", score: 0.85, label: "Positive Tone" },
         { category: "constructive", score: 0.6, label: "Constructive" },
-      ],
-      feedback: {
-        explanation: "This message appears to be friendly and constructive.",
-        suggestions: ["Consider adding more specific details"],
-      },
+      ];
+      explanation = "This message comes across as friendly and positive.";
+      suggestions = ["Consider adding more specific details to make it more constructive"];
+    } else if (hasConstructive) {
+      verdict = "OK";
+      severity = { level: 2, label: "Low" };
+      confidence = 0.82;
+      categories = [
+        { category: "constructive", score: 0.78, label: "Constructive" },
+        { category: "collaborative", score: 0.65, label: "Collaborative" },
+        { category: "neutral_tone", score: 0.55, label: "Neutral" },
+      ];
+      explanation = "Your message is constructive and suggests alternatives without being negative.";
+      suggestions = ["Consider adding a positive opening to build rapport"];
+    } else if (hasCaps || hasExcessivePunct) {
+      verdict = "CAUTION";
+      severity = { level: 3, label: "Moderate" };
+      confidence = 0.75;
+      categories = [
+        { category: "shouting_caps", score: hasCaps ? 0.8 : 0.4, label: "Shouting (All Caps)" },
+        { category: "excessive_punctuation", score: hasExcessivePunct ? 0.75 : 0.4, label: "Excessive Punctuation" },
+        { category: "emphatic_repetition", score: 0.5, label: "Emphatic Repetition" },
+      ];
+      explanation = "Using ALL CAPS or excessive punctuation can come across as aggressive or emotional.";
+      suggestions = [
+        "Use normal capitalization for emphasis",
+        "Limit exclamation marks to one per sentence",
+        "Try: 'I strongly feel...' instead of caps"
+      ];
+    } else if (isShort) {
+      verdict = "OK";
+      severity = { level: 2, label: "Low" };
+      confidence = 0.7;
+      categories = [
+        { category: "neutral_tone", score: 0.6, label: "Neutral" },
+        { category: "constructive", score: 0.4, label: "Constructive" },
+      ];
+      explanation = "This brief message is neutral but could benefit from more context.";
+      suggestions = [
+        "Add more detail to clarify your intent",
+        "Consider explaining your reasoning"
+      ];
+    } else {
+      verdict = "OK";
+      severity = { level: 2, label: "Low" };
+      confidence = 0.8;
+      categories = [
+        { category: "neutral_tone", score: 0.65, label: "Neutral" },
+        { category: "constructive", score: 0.5, label: "Constructive" },
+      ];
+      explanation = "This message appears to be neutral and reasonably constructive.";
+      suggestions = ["Consider adding more specific details or positive framing"];
+    }
+
+    // Sort categories by score descending
+    categories.sort((a, b) => b.score - a.score);
+
+    return {
+      verdict,
+      confidence,
+      severity,
+      categories,
+      feedback: { explanation, suggestions },
       contextAnalysis: hasConversation ? {
-        flow: "positive",
-        patterns: ["Constructive dialogue", "Active listening"],
-        recommendations: ["Continue current approach"],
+        flow: verdict === "NOT_OK" ? "negative" : verdict === "CAUTION" ? "escalating" : "positive",
+        patterns: verdict === "NOT_OK" ? ["Hostile language detected"] : verdict === "CAUTION" ? ["Passive-aggressive patterns"] : ["Constructive dialogue"],
+        recommendations: suggestions.slice(0, 2),
         metrics: {
-          avgSimilarity: 0.75,
-          similarityTrend: [0.6, 0.7, 0.75, 0.8],
-          sentimentTrend: [0.3, 0.2, 0.25, 0.15],
-          topicDriftScore: 0.2,
+          avgSimilarity: 0.7,
+          similarityTrend: [0.6, 0.65, 0.7, 0.72],
+          sentimentTrend: verdict === "NOT_OK" ? [-0.5, -0.6, -0.7, -0.8] : [0.1, 0.15, 0.2, 0.25],
+          topicDriftScore: 0.15,
           repetitionScore: 0.1,
         },
       } : undefined,
       metadata: {
-        modelVersion: "mock-v1",
-        processingTime: 5,
+        modelVersion: "mock-v2",
+        processingTime: 3,
         charCount: text.length,
         cacheHit: false,
       },
