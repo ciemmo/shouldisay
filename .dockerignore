@@ -1,0 +1,63 @@
+# .dockerignore
+# Files and directories to ignore when building Docker image
+
+# Git
+.git
+.gitignore
+
+# Node
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Next.js
+.next
+out
+build
+
+# Environment
+.env
+.env.local
+.env.production.local
+.env.development.local
+.env.test.local
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs
+*.log
+
+# Test coverage
+coverage
+
+# Prisma (generated client will be built in Docker)
+prisma/migrations/.migration_lock.toml
+
+# Models (large files - will be copied separately if needed)
+models/
+!models/fine-tuned-distilbert-tone/onnx/
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Scripts
+scripts/
+
+# Data
+data/
+
+# Misc
+*.md
+!README.md
