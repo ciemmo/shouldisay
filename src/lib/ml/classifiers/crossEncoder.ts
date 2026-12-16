@@ -7,6 +7,8 @@ import { getPipeline } from "../models/registry";
 import type { TextClassificationOutput } from "@xenova/transformers";
 import { getCachedModelOutput, setCachedModelOutput } from "../cache";
 
+const MOCK_MODE = process.env.ML_MOCK_MODE === "true";
+
 export interface CrossEncoderScore {
   category: string;
   label: string;
@@ -243,6 +245,81 @@ export async function runCrossEncoderScoring(
     useCache = true,
     skipWarmup = false,
   } = options;
+
+  // Mock mode for testing
+  if (MOCK_MODE) {
+    const lowerText = text.toLowerCase();
+    const mockScores: CrossEncoderScore[] = [];
+
+    // Simple keyword-based mock cross-encoder scores
+    const categoryKeywords: Record<string, string[]> = {
+      gaslighting: ["never happened", "imagining", "crazy", "insane"],
+      guilt_tripping: ["after all i", "you owe", "how you repay", "sacrificed"],
+      stonewalling: ["done talking", "conversation over", "not discussing", "end of discussion"],
+      deflection: ["what about when", "but you said", "your issues"],
+      condescending: ["let me explain", "simple really", "sweetie", "honey", "dear", "wouldn't understand"],
+      backhanded_compliment: ["smart for", "not bad for", "surprisingly good"],
+      victim_playing: ["why does this", "nobody understands", "poor me", "everyone against"],
+      minimizing: ["not a big deal", "overreacting", "stop being dramatic", "worse problems"],
+      love_bombing: ["perfect", "never met anyone", "soulmates", "meant to be"],
+      sealioning: ["just asking", "but why exactly", "define that", "source or proof", "just curious"],
+      concern_trolling: ["concerned for your", "don't you think", "worried about", "thinking of you"],
+      negging: ["bold choice", "interesting choice", "confident for"],
+      emotional_blackmail: ["kill myself", "hurt myself", "responsible if", "suicide"],
+      tone_policing: ["calm down", "watch your tone", "how you said", "not what you said"],
+      projection: ["you're the one", "pot calling", "look in the mirror", "always do"],
+      moving_goalposts: ["not what i meant", "i meant something", "one more thing", "if you do that"],
+      triangulation: ["everyone agrees", "people are saying", "others have noticed", "my friends think"],
+      mocking_politeness: ["great job buddy", "sure thing pal", "thanks champ", "oh wonderful"],
+      feigned_ignorance: ["don't know what", "what problem", "don't see it", "don't understand"],
+      false_alignment: ["i agree but", "yes but", "sure however", "on your side but"],
+      weaponized_helpfulness: ["just trying to help", "don't shoot the messenger", "only trying to help"],
+      performative_empathy: ["understand but", "hear you but", "upset but", "obviously you're"],
+      condescending_praise: ["good for you", "happy for you", "way to go", "finally did"],
+      fake_reasonableness: ["being reasonable", "just being honest", "looking objectively", "the fact is"],
+      veiled_threat: ["shame if", "unfortunate if", "hope nothing", "just saying", "would be a shame"],
+      dismissive_just: ["just a joke", "only a joke", "don't take seriously", "just a comment"],
+      dismissive_abbreviation: ["k", "kk", "idk", "idc", "idgaf", "nvm", "dw"],
+      uncertain_typing: ["i guess", "i suppose", "maybe", "idk", "hmm", "uhm", "probably", "perhaps"],
+      emphatic_repetition: ["sooooo", "yesssss", "noooo", "okkkkk", "yeahhhh"],
+      shouting_caps: ["THIS IS WRONG", "STOP", "NEVER", "ALWAYS"],
+      excessive_punctuation: ["????", "!!!!", "??...", "!?!?"],
+      keyboard_smash: ["asdfghjkl", "qwerty", "zxcvbnm", "aaaa", "sdfghjkl"],
+      lazy_typing: ["u", "r", "ur", "y", "ya", "thx", "pls"],
+      over_apologetic: ["sorry sorry", "so sorry", "i'm so stupid", "forgive me"],
+      hedging: ["just wondering", "might be wrong", "not sure", "don't quote", "just curious"],
+      demanding_brevity: ["tl;dr", "too long", "get to the point", "bottom line", "long story short"],
+      performative_thinking: ["hmmmmm", "interesting....", "let me think", "hmm..."],
+      inappropriate_familiarity: ["sweetie", "honey", "babe", "dear", "cutie", "lovely colleague"],
+      flirtatious_language: ["coworker~", "sweet lovely", "wink", "amazing~"],
+      praise_stacking: ["awesome sweet", "wonderful fantastic", "perfect brilliant"],
+      constructive_critique: ["could be better", "needs more", "room for improvement", "take it to the next level"],
+      polite: ["please", "thank you", "could you", "would you", "kindly", "when you have", "appreciate"],
+      collaborative: ["we can", "let's", "together", "our", "what do you think", "how can we", "i'd love"],
+      empathetic: ["i understand", "i see", "that makes sense", "valid point", "i appreciate", "sorry to hear"],
+      constructive: ["suggest", "recommend", "propose", "let's try", "what if we", "improve", "fix", "moving forward"],
+      validating: ["you're right", "good point", "fair enough", "i agree", "that's true", "makes sense", "glad you"],
+      urgent: ["asap", "immediately", "right now", "urgent", "deadline today", "no time", "running out"],
+    };
+
+    for (const [category, keywords] of Object.entries(categoryKeywords)) {
+      for (const keyword of keywords) {
+        if (lowerText.includes(keyword.toLowerCase())) {
+          mockScores.push({
+            category,
+            label: CATEGORY_DEFINITIONS[category]?.label || category,
+            score: 0.7 + Math.random() * 0.2, // 0.7-0.9
+          });
+          break;
+        }
+      }
+    }
+
+    return mockScores
+      .filter(s => s.score > threshold)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, topK);
+  }
 
   try {
     const pipe = await getPipeline("crossEncoder");

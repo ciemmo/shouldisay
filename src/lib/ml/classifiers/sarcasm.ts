@@ -4,6 +4,8 @@
 import { getPipeline } from "../models/registry";
 import type { TextClassificationOutput } from "@xenova/transformers";
 
+const MOCK_MODE = process.env.ML_MOCK_MODE === "true";
+
 export interface SarcasmResult {
   isSarcastic: boolean;
   confidence: number;
@@ -15,6 +17,24 @@ export interface SarcasmResult {
  * Returns whether text is sarcastic and confidence score
  */
 export async function runSarcasmAnalysis(text: string): Promise<SarcasmResult> {
+  // Mock mode for testing
+  if (MOCK_MODE) {
+    const lowerText = text.toLowerCase();
+    const sarcasmPatterns = [
+      /\b(whatever|oh great|yeah right|sure|nice job|real smooth|good one)\b/,
+      /\b(oh wow|amazing|brilliant|genius)\b.*\b(not|never|wrong)\b/,
+      /\b(slow clap|eye roll|bless your heart)\b/,
+    ];
+
+    const hasActionSarcasm = /\*.*\*/.test(text) && /\b(whatever|great|nice|good)\b/.test(lowerText);
+    const isSarcastic = sarcasmPatterns.some(p => p.test(lowerText) || p.test(text)) || hasActionSarcasm;
+    return {
+      isSarcastic,
+      confidence: isSarcastic ? 0.8 : 0.1,
+      label: isSarcastic ? "SARCASM" : "NOT_SARCASM"
+    };
+  }
+
   try {
     const pipe = await getPipeline("sarcasm");
     if (!pipe) {

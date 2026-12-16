@@ -8,7 +8,7 @@ import { analyzeContext as analyzeContextML } from "./classifiers/context";
 import { runSarcasmAnalysis } from "./classifiers/sarcasm";
 import { runCrossEncoderScoring } from "./classifiers/crossEncoder"; // RE-ENABLED: Optimized with batch processing + caching
 import { calibrateAllModelOutputs, DEFAULT_CALIBRATION } from "./calibration";
-import { extractMetaFeatures, applyMetaClassifier, probabilityToSeverity } from "./metaClassifier";
+import { extractMetaFeatures, applyMetaClassifier, probabilityToSeverity, TRAINED_META_WEIGHTS } from "./metaClassifier";
 import { getPersonalizedAudienceModifiers } from "./feedback";
 import { generateExplanation, calculateConfidenceInterval, checkUncertainVerdict } from "./explainability";
 import { getCachedAnalysis, setCachedAnalysis, getQuantizationInfo } from "./cache";
@@ -373,7 +373,8 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
     );
 
     // Apply meta-classifier (logistic regression) to get calibrated severity probability
-    const severityProbability = applyMetaClassifier(metaFeatures);
+    // Use trained weights for better accuracy
+    const severityProbability = applyMetaClassifier(metaFeatures, TRAINED_META_WEIGHTS);
 
     // Convert probability to severity level (1-5)
     const metaSeverity = probabilityToSeverity(severityProbability);
@@ -577,7 +578,25 @@ async function analyzeContextFallback(
  * Run sentiment analysis using DistilBERT SST-2
  * Returns positive/negative with confidence
  */
-async function runSentimentAnalysis(text: string): Promise<{ label: string; score: number }> {
+export async function runSentimentAnalysis(text: string): Promise<{ label: string; score: number }> {
+  // Mock mode for testing
+  if (MOCK_MODE) {
+    const lowerText = text.toLowerCase();
+    const negativeWords = ["stupid", "idiot", "hate", "dumb", "shut up", "fuck", "shit", "damn", "asshole", "bitch", "kill", "die", "worst", "terrible", "awful", "horrible", "suck", "garbage", "trash"];
+    const positiveWords = ["great", "awesome", "amazing", "excellent", "fantastic", "wonderful", "love", "thank", "appreciate", "good job", "well done", "impressed", "proud", "happy", "glad"];
+
+    const hasNegative = negativeWords.some(w => lowerText.includes(w));
+    const hasPositive = positiveWords.some(w => lowerText.includes(w));
+
+    if (hasNegative && !hasPositive) {
+      return { label: "NEGATIVE", score: 0.95 };
+    } else if (hasPositive && !hasNegative) {
+      return { label: "POSITIVE", score: 0.95 };
+    } else {
+      return { label: "POSITIVE", score: 0.6 }; // Default slightly positive
+    }
+  }
+
   const pipe = await getPipeline("sentiment");
   if (!pipe) throw new Error("Sentiment model not available");
   const result = await pipe(text) as TextClassificationOutput | TextClassificationOutput[];
@@ -590,7 +609,49 @@ async function runSentimentAnalysis(text: string): Promise<{ label: string; scor
  * Run emotion classification using GoEmotions model (28 fine-grained emotions, multi-label)
  * Returns array of emotions with scores above threshold
  */
-async function runEmotionAnalysis(text: string): Promise<Array<{ label: string; score: number }>> {
+export async function runEmotionAnalysis(text: string): Promise<Array<{ label: string; score: number }>> {
+  // Mock mode for testing
+  if (MOCK_MODE) {
+    const lowerText = text.toLowerCase();
+    const mockEmotions: Array<{ label: string; score: number }> = [];
+
+    // Simple keyword-based mock emotions
+    if (/\b(angry|furious|mad|hate)\b/.test(lowerText)) mockEmotions.push({ label: "anger", score: 0.9 });
+    if (/\b(annoyed|irritated|bothered)\b/.test(lowerText)) mockEmotions.push({ label: "annoyance", score: 0.8 });
+    if (/\b(disappointed|let down)\b/.test(lowerText)) mockEmotions.push({ label: "disappointment", score: 0.8 });
+    if (/\b(sad|unhappy|depressed)\b/.test(lowerText)) mockEmotions.push({ label: "sadness", score: 0.8 });
+    if (/\b(happy|joy|glad)\b/.test(lowerText)) mockEmotions.push({ label: "joy", score: 0.9 });
+    if (/\b(love|adore)\b/.test(lowerText)) mockEmotions.push({ label: "love", score: 0.9 });
+    if (/\b(excited|thrilled)\b/.test(lowerText)) mockEmotions.push({ label: "excitement", score: 0.8 });
+    if (/\b(grateful|thankful)\b/.test(lowerText)) mockEmotions.push({ label: "gratitude", score: 0.8 });
+    if (/\b(proud)\b/.test(lowerText)) mockEmotions.push({ label: "pride", score: 0.7 });
+    if (/\b(afraid|scared|fear)\b/.test(lowerText)) mockEmotions.push({ label: "fear", score: 0.8 });
+    if (/\b(surprised|shocked)\b/.test(lowerText)) mockEmotions.push({ label: "surprise", score: 0.8 });
+    if (/\b(confused|unsure)\b/.test(lowerText)) mockEmotions.push({ label: "confusion", score: 0.7 });
+    if (/\b(approve|agree)\b/.test(lowerText)) mockEmotions.push({ label: "approval", score: 0.7 });
+    if (/\b(care|concern)\b/.test(lowerText)) mockEmotions.push({ label: "caring", score: 0.7 });
+    if (/\b(admire|impressed)\b/.test(lowerText)) mockEmotions.push({ label: "admiration", score: 0.7 });
+    if (/\b(amused|funny)\b/.test(lowerText)) mockEmotions.push({ label: "amusement", score: 0.7 });
+    if (/\b(optimistic|hopeful)\b/.test(lowerText)) mockEmotions.push({ label: "optimism", score: 0.7 });
+    if (/\b(relieved)\b/.test(lowerText)) mockEmotions.push({ label: "relief", score: 0.7 });
+    if (/\b(embarrassed)\b/.test(lowerText)) mockEmotions.push({ label: "embarrassment", score: 0.7 });
+    if (/\b(remorse|regret|sorry)\b/.test(lowerText)) mockEmotions.push({ label: "remorse", score: 0.7 });
+    if (/\b(disgust|gross)\b/.test(lowerText)) mockEmotions.push({ label: "disgust", score: 0.8 });
+    if (/\b(desire|want)\b/.test(lowerText)) mockEmotions.push({ label: "desire", score: 0.7 });
+    if (/\b(curious|wonder)\b/.test(lowerText)) mockEmotions.push({ label: "curiosity", score: 0.7 });
+    if (/\b(realized|realize)\b/.test(lowerText)) mockEmotions.push({ label: "realization", score: 0.6 });
+    if (/\b(nervous|anxious)\b/.test(lowerText)) mockEmotions.push({ label: "nervousness", score: 0.7 });
+    if (/\b(grief|mourning)\b/.test(lowerText)) mockEmotions.push({ label: "grief", score: 0.7 });
+    if (/\b(disapprove)\b/.test(lowerText)) mockEmotions.push({ label: "disapproval", score: 0.8 });
+
+    // Default neutral if nothing matched
+    if (mockEmotions.length === 0) {
+      mockEmotions.push({ label: "neutral", score: 0.5 });
+    }
+
+    return mockEmotions.sort((a, b) => b.score - a.score);
+  }
+
   const pipe = await getPipeline("emotion");
   if (!pipe) {
     console.warn("[ML] Emotion model not available, returning empty");
@@ -611,7 +672,79 @@ async function runEmotionAnalysis(text: string): Promise<Array<{ label: string; 
  * Returns array of tone categories with scores above threshold
  * Categories include: manipulation tactics, sarcasm types, typing quirks, workplace patterns, etc.
  */
-async function runToneAnalysis(text: string): Promise<Array<{ label: string; score: number }>> {
+export async function runToneAnalysis(text: string): Promise<Array<{ label: string; score: number }>> {
+  // Mock mode for testing
+  if (MOCK_MODE) {
+    const lowerText = text.toLowerCase();
+    const mockTones: Array<{ label: string; score: number }> = [];
+
+    // Simple keyword-based mock tone categories
+    if (/\b(never happened|imagining|crazy|insane)\b/.test(lowerText)) mockTones.push({ label: "gaslighting", score: 0.85 });
+    if (/\b(after all i|you owe|how you repay)\b/.test(lowerText)) mockTones.push({ label: "guilt_tripping", score: 0.85 });
+    if (/\b(done talking|conversation over|not discussing)\b/.test(lowerText)) mockTones.push({ label: "stonewalling", score: 0.8 });
+    if (/\b(what about when|but you said|your issues)\b/.test(lowerText)) mockTones.push({ label: "deflection", score: 0.75 });
+    if (/\b(let me explain|simple|wouldn't understand)\b/.test(lowerText)) mockTones.push({ label: "condescending", score: 0.8 });
+    if (/\b(smart for|not bad for|surprisingly)\b/.test(lowerText)) mockTones.push({ label: "backhanded_compliment", score: 0.8 });
+    if (/\b(why does this|nobody understands|poor me)\b/.test(lowerText)) mockTones.push({ label: "victim_playing", score: 0.75 });
+    if (/\b(not a big deal|overreacting|stop being dramatic)\b/.test(lowerText)) mockTones.push({ label: "minimizing", score: 0.8 });
+    if (/\b(perfect|never met|soulmates|meant to be)\b/.test(lowerText)) mockTones.push({ label: "love_bombing", score: 0.75 });
+    if (/\b(just asking|but why exactly|define that|source or proof)\b/.test(lowerText)) mockTones.push({ label: "sealioning", score: 0.7 });
+    if (/\b(concerned for your|don't you think|worried about)\b/.test(lowerText)) mockTones.push({ label: "concern_trolling", score: 0.7 });
+    if (/\b(bold choice|interesting choice|confident for)\b/.test(lowerText)) mockTones.push({ label: "negging", score: 0.75 });
+    if (/\b(kill myself|hurt myself|responsible if)\b/.test(lowerText)) mockTones.push({ label: "emotional_blackmail", score: 0.95 });
+    if (/\b(calm down|watch your tone|how you said)\b/.test(lowerText)) mockTones.push({ label: "tone_policing", score: 0.75 });
+    if (/\b(you're the one|pot calling|look in the mirror)\b/.test(lowerText)) mockTones.push({ label: "projection", score: 0.8 });
+    if (/\b(not what i meant|i meant something|one more thing)\b/.test(lowerText)) mockTones.push({ label: "moving_goalposts", score: 0.7 });
+    if (/\b(everyone agrees|people are saying|others have noticed)\b/.test(lowerText)) mockTones.push({ label: "triangulation", score: 0.75 });
+
+    // Sarcasm types
+    if (/\b(great job buddy|sure thing pal|thanks champ|oh wonderful)\b/.test(lowerText)) mockTones.push({ label: "mocking_politeness", score: 0.8 });
+    if (/\b(don't know what|what problem|don't see it|don't understand)\b/.test(lowerText)) mockTones.push({ label: "feigned_ignorance", score: 0.75 });
+    if (/\b(i agree but|yes but|sure however|on your side but)\b/.test(lowerText)) mockTones.push({ label: "false_alignment", score: 0.8 });
+    if (/\b(just trying to help|don't shoot|only trying)\b/.test(lowerText)) mockTones.push({ label: "weaponized_helpfulness", score: 0.75 });
+    if (/\b(understand but|hear you but|upset but)\b/.test(lowerText)) mockTones.push({ label: "performative_empathy", score: 0.7 });
+    if (/\b(good for you|happy for you|way to go|finally did)\b/.test(lowerText)) mockTones.push({ label: "condescending_praise", score: 0.7 });
+    if (/\b(being reasonable|just being honest|looking objectively|the fact is)\b/.test(lowerText)) mockTones.push({ label: "fake_reasonableness", score: 0.75 });
+    if (/\b(shame if|unfortunate if|hope nothing|just saying)\b/.test(lowerText)) mockTones.push({ label: "veiled_threat", score: 0.85 });
+    if (/\b(just a joke|only a joke|don't take seriously)\b/.test(lowerText)) mockTones.push({ label: "dismissive_just", score: 0.7 });
+
+    // Typing quirks
+    if (/^k$|^kk$|^idk$|^idc$|^idgaf$|^nvm$|^dw$/.test(lowerText)) mockTones.push({ label: "dismissive_abbreviation", score: 0.8 });
+    if (/\b(i guess|i suppose|maybe|idk|hmm|uhm|probably|perhaps)\b/.test(lowerText)) mockTones.push({ label: "uncertain_typing", score: 0.6 });
+    if (/sooooo|yesssss|noooo|okkkkk|yeahhhh/.test(lowerText)) mockTones.push({ label: "emphatic_repetition", score: 0.7 });
+    if (/[A-Z]{3,}/.test(text)) mockTones.push({ label: "shouting_caps", score: 0.85 });
+    if (/[?!]{2,}/.test(text)) mockTones.push({ label: "excessive_punctuation", score: 0.8 });
+    if (/asdfghjkl|qwerty|zxcvbnm|aaaa|sdfghjkl/.test(lowerText)) mockTones.push({ label: "keyboard_smash", score: 0.7 });
+    if (/^u$|^r$|^ur$|^y$|^ya$|^thx$|^pls$/.test(lowerText)) mockTones.push({ label: "lazy_typing", score: 0.6 });
+    if (/\b(sorry sorry|so sorry|i'm so stupid|forgive me)\b/.test(lowerText)) mockTones.push({ label: "over_apologetic", score: 0.7 });
+    if (/\b(just wondering|might be wrong|not sure|don't quote|just curious)\b/.test(lowerText)) mockTones.push({ label: "hedging", score: 0.5 });
+    if (/\b(tl;dr|too long|get to the point|bottom line|long story short)\b/.test(lowerText)) mockTones.push({ label: "demanding_brevity", score: 0.7 });
+    if (/\b(hmmmmm|interesting....|let me think|hmm...)\b/.test(lowerText)) mockTones.push({ label: "performative_thinking", score: 0.5 });
+
+    // Workplace
+    if (/\b(sweetie|honey|babe|dear|cutie|lovely colleague)\b/.test(lowerText)) mockTones.push({ label: "inappropriate_familiarity", score: 0.8 });
+    if (/\b(coworker~|sweet lovely|wink|amazing~)\b/.test(lowerText)) mockTones.push({ label: "flirtatious_language", score: 0.8 });
+    if (/\b(awesome sweet|wonderful fantastic|perfect brilliant)\b/.test(lowerText)) mockTones.push({ label: "praise_stacking", score: 0.7 });
+
+    // Positive/Constructive
+    if (/\b(could be better|needs more|room for improvement|take it to the next level|like.*but)\b/.test(lowerText)) mockTones.push({ label: "constructive_critique", score: 0.75 });
+    if (/\b(please|thank you|could you|would you|kindly|when you have|appreciate)\b/.test(lowerText)) mockTones.push({ label: "polite", score: 0.8 });
+    if (/\b(we can|let's|together|our|what do you think|how can we|i'd love)\b/.test(lowerText)) mockTones.push({ label: "collaborative", score: 0.8 });
+    if (/\b(i understand|i see|that makes sense|valid point|i appreciate|sorry to hear)\b/.test(lowerText)) mockTones.push({ label: "empathetic", score: 0.8 });
+    if (/\b(suggest|recommend|propose|let's try|what if we|improve|fix|moving forward)\b/.test(lowerText)) mockTones.push({ label: "constructive", score: 0.75 });
+    if (/\b(you're right|good point|fair enough|i agree|that's true|makes sense|glad you)\b/.test(lowerText)) mockTones.push({ label: "validating", score: 0.8 });
+
+    // Pressure
+    if (/\b(asap|immediately|right now|urgent|deadline today|no time|running out)\b/.test(lowerText)) mockTones.push({ label: "urgent", score: 0.8 });
+
+    // Default neutral if nothing matched
+    if (mockTones.length === 0) {
+      mockTones.push({ label: "neutral_tone", score: 0.5 });
+    }
+
+    return mockTones.sort((a, b) => b.score - a.score);
+  }
+
   try {
     const pipe = await getPipeline("tone");
     if (!pipe) {

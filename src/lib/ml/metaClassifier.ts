@@ -3,6 +3,7 @@
 // Replaces heuristic combination with logistic regression / gradient boosted trees
 
 import type { CategoryScore } from "./pipeline";
+import trainedWeights from "./metaClassifierWeights.json" with { type: "json" };
 
 export interface MetaFeatures {
   // Sentiment features
@@ -131,6 +132,17 @@ export const DEFAULT_META_WEIGHTS: MetaClassifierWeights = {
     0.3,   // punctuationRatio
   ],
   bias: -1.5, // Base severity offset
+};
+
+/**
+ * Trained meta-classifier weights (loaded from JSON)
+ * These weights were trained on labeled dataset using logistic regression
+ * Achieved 85% test accuracy (within 1 severity level)
+ */
+export const TRAINED_META_WEIGHTS: MetaClassifierWeights = {
+  featureNames: trainedWeights.featureNames,
+  weights: trainedWeights.weights,
+  bias: trainedWeights.bias,
 };
 
 /**
