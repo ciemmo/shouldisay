@@ -28,6 +28,7 @@ export async function GET(
         severity: true,
         categories: true,
         feedback: true,
+        explanation: true,
         contextAnalysis: true,
         modelVersion: true,
         processingTime: true,

@@ -35,6 +35,7 @@ model Analysis {
   severity        Json
   categories      Json
   feedback        Json
+  explanation     Json?    // Explainability: feature attributions, counterfactuals, evidence
   contextAnalysis Json?
   modelVersion    String
   processingTime  Int

@@ -30,7 +30,7 @@ export interface TimelineMessage {
   text: string;
   timestamp: Date | string;
   analysis: {
-    verdict: "GOOD" | "OK" | "CAUTION" | "NOT_OK" | "BAD";
+    verdict: "GOOD" | "OK" | "CAUTION" | "NOT_OK" | "BAD" | "UNCERTAIN";
     confidence: number;
     severity: {
       level: 1 | 2 | 3 | 4 | 5;
@@ -109,6 +109,7 @@ const timelineDotVariants = cva(
         CAUTION: "bg-yellow-500 border-yellow-500",
         NOT_OK: "bg-orange-500 border-orange-500",
         BAD: "bg-red-500 border-red-500",
+        UNCERTAIN: "bg-gray-500 border-gray-500",
       },
     },
     defaultVariants: {
@@ -147,6 +148,7 @@ export function ConversationTimeline({
       CAUTION: "Review Recommended",
       NOT_OK: "Likely Problematic",
       BAD: "Definitely Problematic",
+      UNCERTAIN: "Uncertain",
     };
     return labels[verdict];
   };
@@ -435,6 +437,8 @@ export function ConversationTimeline({
                               ? "success"
                               : verdict === "CAUTION"
                               ? "warning"
+                              : verdict === "UNCERTAIN"
+                              ? "secondary"
                               : "destructive"
                           }
                           className="gap-1"

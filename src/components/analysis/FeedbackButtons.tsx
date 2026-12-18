@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 interface FeedbackButtonsProps {
   analysisId: string;
-  verdict: "OK" | "CAUTION" | "NOT_OK";
+  verdict: "OK" | "CAUTION" | "NOT_OK" | "UNCERTAIN";
   categories: Array<{ category: string; score: number; label: string }>;
   suggestions: string[];
   onFeedback?: (type: string, metadata?: Record<string, unknown>) => void;

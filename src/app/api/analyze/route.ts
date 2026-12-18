@@ -4,7 +4,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { z } from "zod";
-import { analyzeText } from "@/lib/ml/pipeline";
+import { analyzeText, type ExplainabilityResult } from "@/lib/ml/pipeline";
 import { getAllPresetAudiences, AudienceProfile } from "@/lib/ml/audience";
 import { prisma } from "@/lib/db";
 import { Prisma } from "@prisma/client";
@@ -190,12 +190,14 @@ export async function POST(request: NextRequest) {
       id: "", // Will be filled after DB save
       verdict: result.verdict,
       confidence: result.confidence,
+      confidenceInterval: result.confidenceInterval,
       severity: result.severity,
       categories: result.categories,
       feedback: options?.includeSuggestions !== false ? result.feedback : {
         explanation: result.feedback.explanation,
         suggestions: [],
       },
+      explanation: options?.detailLevel === "detailed" ? result.explanation : undefined,
       contextAnalysis: limits.contextAnalysis ? result.contextAnalysis : undefined,
       metadata: result.metadata,
     };
@@ -217,6 +219,7 @@ export async function POST(request: NextRequest) {
         severity: { ...result.severity },
         categories: result.categories.map((category) => ({ ...category })),
         feedback: { ...result.feedback },
+        explanation: result.explanation ? { ...result.explanation } : Prisma.DbNull,
         contextAnalysis: result.contextAnalysis
           ? { ...result.contextAnalysis }
           : Prisma.DbNull,

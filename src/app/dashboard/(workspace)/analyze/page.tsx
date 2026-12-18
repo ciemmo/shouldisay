@@ -12,10 +12,11 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Label } from "@/components/ui/Label";
-import { Loader2, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, RotateCcw, TrendingUp, Lock, Users, UserPlus, Settings, Target, BarChart2, AlertCircle, TrendingDown, Minus, HelpCircle } from "lucide-react";
+import { Loader2, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, RotateCcw, TrendingUp, Lock, Users, UserPlus, Settings, Target, BarChart2, AlertCircle, TrendingDown, Minus, HelpCircle, MinusCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ConversationTimeline } from "@/components/analysis/ConversationTimeline";
 import { FeedbackButtons } from "@/components/analysis/FeedbackButtons";
+import { ExplainabilityPanel } from "@/components/analysis/ExplainabilityPanel";
 
 // Audience types (matching backend)
 interface AudienceProfile {
@@ -43,11 +44,21 @@ const DEFAULT_PRO_AUDIENCE = "coworker";
 
 interface AnalysisResult {
   id: string;
-  verdict: "OK" | "CAUTION" | "NOT_OK";
+  verdict: "OK" | "CAUTION" | "NOT_OK" | "UNCERTAIN";
   confidence: number;
+  confidenceInterval?: { lower: number; upper: number };
   severity: { level: number; label: string };
   categories: Array<{ category: string; score: number; label: string }>;
   feedback: { explanation: string; suggestions: string[] };
+  explanation?: {
+    topFeatures: Array<{ feature: string; contribution: number; description: string }>;
+    counterfactuals: Array<{ change: string; newVerdict: "OK" | "CAUTION" | "NOT_OK" }>;
+    categoryEvidence: Record<string, {
+      sources: string[];
+      scores: number[];
+      matchedPatterns?: string[];
+    }>;
+  };
   contextAnalysis?: {
     flow: "positive" | "neutral" | "negative" | "escalating";
     patterns: string[];
@@ -73,6 +84,7 @@ const verdictConfig = {
   OK: { color: "bg-green-100 text-green-800", icon: CheckCircle, label: "Appropriate" },
   CAUTION: { color: "bg-yellow-100 text-yellow-800", icon: AlertTriangle, label: "Review Recommended" },
   NOT_OK: { color: "bg-red-100 text-red-800", icon: XCircle, label: "Inappropriate" },
+  UNCERTAIN: { color: "bg-gray-100 text-gray-800", icon: MinusCircle, label: "Uncertain" },
 };
 
 const flowConfig = {
@@ -606,6 +618,17 @@ function AnalyzeContent() {
               </CardContent>
             )}
           </Card>
+
+          {/* Explainability Panel */}
+          {result.explanation && (
+            <ExplainabilityPanel
+              explanation={result.explanation}
+              verdict={result.verdict}
+              severity={result.severity}
+              confidence={result.confidence}
+              confidenceInterval={result.confidenceInterval}
+            />
+          )}
 
           {/* Feedback Buttons */}
           <FeedbackButtons
