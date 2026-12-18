@@ -6,6 +6,7 @@
 import { getPipeline } from "../models/registry";
 import type { TextClassificationOutput } from "@xenova/transformers";
 import { getCachedModelOutput, setCachedModelOutput } from "../cache";
+import { getCircuitBreaker } from "../health";
 
 const MOCK_MODE = process.env.ML_MOCK_MODE === "true";
 
@@ -239,6 +240,7 @@ export async function runCrossEncoderScoring(
   text: string,
   options: CrossEncoderOptions = {}
 ): Promise<CrossEncoderScore[]> {
+  const breaker = getCircuitBreaker("crossEncoder");
   const {
     threshold = 0.1,
     topK = 20,
@@ -383,9 +385,11 @@ export async function runCrossEncoderScoring(
       setCachedModelOutput("crossEncoder", text, sortedScores);
     }
 
+    breaker.recordSuccess();
     return sortedScores;
   } catch (error) {
     console.warn("[ML] Cross-encoder not available, skipping:", error);
+    breaker.recordFailure(error instanceof Error ? error.message : String(error));
     return [];
   }
 }

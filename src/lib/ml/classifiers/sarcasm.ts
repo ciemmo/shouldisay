@@ -3,6 +3,7 @@
 
 import { getPipeline } from "../models/registry";
 import type { TextClassificationOutput } from "@xenova/transformers";
+import { getCircuitBreaker } from "../health";
 
 const MOCK_MODE = process.env.ML_MOCK_MODE === "true";
 
@@ -17,6 +18,8 @@ export interface SarcasmResult {
  * Returns whether text is sarcastic and confidence score
  */
 export async function runSarcasmAnalysis(text: string): Promise<SarcasmResult> {
+  const breaker = getCircuitBreaker("sarcasm");
+
   // Mock mode for testing
   if (MOCK_MODE) {
     const lowerText = text.toLowerCase();
@@ -55,10 +58,12 @@ export async function runSarcasmAnalysis(text: string): Promise<SarcasmResult> {
     const confidence = isSarcastic ? sarcasmScore : notSarcasmScore;
     const label = isSarcastic ? "SARCASM" : "NOT_SARCASM";
 
+    breaker.recordSuccess();
     return { isSarcastic, confidence, label };
   } catch (error) {
     // Model not available - return default
     console.warn("[ML] Sarcasm model not available, skipping:", error);
+    breaker.recordFailure(error instanceof Error ? error.message : String(error));
     return { isSarcastic: false, confidence: 0, label: "NOT_SARCASM" };
   }
 }

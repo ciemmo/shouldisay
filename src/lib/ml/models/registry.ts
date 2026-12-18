@@ -44,13 +44,14 @@ export interface ModelConfig {
 export const MODEL_CONFIGS = {
   sentiment: {
     task: "sentiment-analysis",
-    model: "Xenova/distilbert-base-uncased-finetuned-sst-2-english",
+    // Use local model if available, otherwise fallback to HF Hub
+    model: "distilbert-base-uncased-finetuned-sst-2-english/onnx",
     quantized: true,
   },
   // GoEmotions: 28 fine-grained emotions (multi-label classification)
   // Replaces Twitter RoBERTa 3-class sentiment proxy
   // Model: SamLowe/roberta-base-go_emotions-onnx (INT8 quantized, 125 MB, MIT license)
-  // ONNX model in onnx/ subdirectory: model_quantized.onnx
+  // ONNX model in onnx/ subdirectory
   // Local copy at models/roberta-go-emotions/
   emotion: {
     task: "text-classification",
@@ -68,17 +69,16 @@ export const MODEL_CONFIGS = {
     quantized: true,
   },
   // Dedicated sarcasm/irony detection model
-  // NOTE: helinivan/english-sarcasm-detector doesn't have ONNX files on HF Hub
-  // Using jkhan447/sarcasm-detection-RoBerta-base (RoBERTa-base fine-tuned on sarcasm)
-  // We'll try to use a local ONNX version or fall back to heuristics
+  // Use local model if available, otherwise fallback to HF Hub
   sarcasm: {
     task: "text-classification",
-    model: "jkhan447/sarcasm-detection-RoBerta-base",
+    model: "sarcasm-detection-roberta-base/onnx",
     quantized: true,
   },
   embedding: {
     task: "feature-extraction",
-    model: "Xenova/all-MiniLM-L6-v2",
+    // Use local model if available, otherwise fallback to HF Hub
+    model: "all-MiniLM-L6-v2/onnx",
     quantized: true,
   },
   // Cross-encoder for category scoring
@@ -88,7 +88,7 @@ export const MODEL_CONFIGS = {
   // Task: text-classification with pair inputs [text, category_definition]
   crossEncoder: {
     task: "text-classification",
-    model: "Xenova/ms-marco-MiniLM-L-6-v2",
+    model: "ms-marco-MiniLM-L-6-v2/onnx",
     quantized: true,
   },
 } satisfies Record<string, ModelConfig>;
@@ -138,7 +138,26 @@ export async function getPipeline(
     console.log(`[ML] Model ${key} loaded and cached`);
     return pipe;
   } catch (error) {
-    console.warn(`[ML] Model ${key} failed to load, will use fallback: ${error}`);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+
+    // Check if it's a network/download error
+    const isNetworkError =
+      errorMessage.includes("NetworkError") ||
+      errorMessage.includes("fetch") ||
+      errorMessage.includes("Failed to fetch") ||
+      errorMessage.includes("ECONNREFUSED") ||
+      errorMessage.includes("ENOTFOUND") ||
+      errorMessage.includes("timeout") ||
+      errorMessage.includes("download");
+
+    if (isNetworkError) {
+      console.warn(`[ML] Model ${key} failed to load due to network error. Local model may be missing.`);
+      console.warn(`[ML] Expected local path: ${config.model}`);
+      console.warn(`[ML] Using fallback (mock/heuristics) for ${key}`);
+    } else {
+      console.warn(`[ML] Model ${key} failed to load: ${errorMessage}`);
+    }
+
     pipelineCache.set(key, null);
     return null;
   }

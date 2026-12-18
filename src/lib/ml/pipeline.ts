@@ -14,6 +14,7 @@ import { generateExplanation, calculateConfidenceInterval, checkUncertainVerdict
 import { getCachedAnalysis, setCachedAnalysis, getQuantizationInfo } from "./cache";
 import { extractMessageContext, generateDynamicExplanation, generateDynamicSuggestions } from "./rules/dynamicFeedback";
 import { AudienceProfile, calculateAudienceModifiers, DEFAULT_AUDIENCE, getPresetAudience } from "./audience";
+import { getCircuitBreaker, CircuitState, initializeAnalysisQueue, getAnalysisQueue, healthChecker } from "./health";
 
 // Mock mode for testing - returns instant fake results
 const MOCK_MODE = process.env.ML_MOCK_MODE === "true";
@@ -308,6 +309,23 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
     };
   }
 
+  // Check circuit breakers before attempting ML analysis
+  const circuitBreakers = {
+    sentiment: getCircuitBreaker("sentiment"),
+    emotion: getCircuitBreaker("emotion"),
+    tone: getCircuitBreaker("tone"),
+    sarcasm: getCircuitBreaker("sarcasm"),
+    crossEncoder: getCircuitBreaker("crossEncoder"),
+    embedding: getCircuitBreaker("embedding"),
+  };
+
+  const isAnyCircuitOpen = Object.values(circuitBreakers).some(b => b.getState() === "open");
+  if (isAnyCircuitOpen) {
+    console.warn("[ML] One or more circuit breakers open, falling back to heuristics");
+    // Skip ML analysis and go directly to fallback
+    throw new Error("Circuit breaker open - using fallback");
+  }
+
   try {
     // Run ML-based analysis AND rule-based analysis in parallel
     // Includes fine-tuned DistilBERT for tone category detection + sarcasm detection + cross-encoder
@@ -579,6 +597,8 @@ async function analyzeContextFallback(
  * Returns positive/negative with confidence
  */
 export async function runSentimentAnalysis(text: string): Promise<{ label: string; score: number }> {
+  const breaker = getCircuitBreaker("sentiment");
+
   // Mock mode for testing
   if (MOCK_MODE) {
     const lowerText = text.toLowerCase();
@@ -597,12 +617,18 @@ export async function runSentimentAnalysis(text: string): Promise<{ label: strin
     }
   }
 
-  const pipe = await getPipeline("sentiment");
-  if (!pipe) throw new Error("Sentiment model not available");
-  const result = await pipe(text) as TextClassificationOutput | TextClassificationOutput[];
-  const top = normalizeClassificationOutput(result)[0];
-  if (!top) throw new Error("Sentiment analysis returned no predictions");
-  return { label: top.label, score: top.score };
+  try {
+    const pipe = await getPipeline("sentiment");
+    if (!pipe) throw new Error("Sentiment model not available");
+    const result = await pipe(text) as TextClassificationOutput | TextClassificationOutput[];
+    const top = normalizeClassificationOutput(result)[0];
+    if (!top) throw new Error("Sentiment analysis returned no predictions");
+    breaker.recordSuccess();
+    return { label: top.label, score: top.score };
+  } catch (error) {
+    breaker.recordFailure(error instanceof Error ? error.message : String(error));
+    throw error;
+  }
 }
 
 /**
@@ -610,6 +636,8 @@ export async function runSentimentAnalysis(text: string): Promise<{ label: strin
  * Returns array of emotions with scores above threshold
  */
 export async function runEmotionAnalysis(text: string): Promise<Array<{ label: string; score: number }>> {
+  const breaker = getCircuitBreaker("emotion");
+
   // Mock mode for testing
   if (MOCK_MODE) {
     const lowerText = text.toLowerCase();
@@ -652,19 +680,26 @@ export async function runEmotionAnalysis(text: string): Promise<Array<{ label: s
     return mockEmotions.sort((a, b) => b.score - a.score);
   }
 
-  const pipe = await getPipeline("emotion");
-  if (!pipe) {
-    console.warn("[ML] Emotion model not available, returning empty");
-    return [];
-  }
-  // GoEmotions is multi-label: get all predictions, filter by threshold
-  const result = await pipe(text) as TextClassificationOutput | TextClassificationOutput[];
+  try {
+    const pipe = await getPipeline("emotion");
+    if (!pipe) {
+      console.warn("[ML] Emotion model not available, returning empty");
+      return [];
+    }
+    // GoEmotions is multi-label: get all predictions, filter by threshold
+    const result = await pipe(text) as TextClassificationOutput | TextClassificationOutput[];
 
-  const normalized = normalizeClassificationOutput(result);
-  // Filter by threshold (0.1) and sort by score descending
-  return normalized
-    .filter(e => e.score >= 0.1)
-    .sort((a, b) => b.score - a.score);
+    const normalized = normalizeClassificationOutput(result);
+    // Filter by threshold (0.1) and sort by score descending
+    const output = normalized
+      .filter(e => e.score >= 0.1)
+      .sort((a, b) => b.score - a.score);
+    breaker.recordSuccess();
+    return output;
+  } catch (error) {
+    breaker.recordFailure(error instanceof Error ? error.message : String(error));
+    throw error;
+  }
 }
 
 /**
@@ -673,6 +708,8 @@ export async function runEmotionAnalysis(text: string): Promise<Array<{ label: s
  * Categories include: manipulation tactics, sarcasm types, typing quirks, workplace patterns, etc.
  */
 export async function runToneAnalysis(text: string): Promise<Array<{ label: string; score: number }>> {
+  const breaker = getCircuitBreaker("tone");
+
   // Mock mode for testing
   if (MOCK_MODE) {
     const lowerText = text.toLowerCase();
@@ -756,13 +793,16 @@ export async function runToneAnalysis(text: string): Promise<Array<{ label: stri
 
     const normalized = normalizeClassificationOutput(result);
     // Filter by threshold (0.15 - slightly higher for more precision) and sort by score descending
-    return normalized
+    const output = normalized
       .filter(e => e.score >= 0.15)
       .sort((a, b) => b.score - a.score);
+    breaker.recordSuccess();
+    return output;
   } catch (error) {
     // Fine-tuned model not available yet (e.g., not exported to ONNX)
     // Silently return empty array - pipeline will fall back to heuristics + GoEmotions
     console.warn("[ML] Fine-tuned tone model not available, skipping:", error);
+    breaker.recordFailure(error instanceof Error ? error.message : String(error));
     return [];
   }
 }

@@ -53,10 +53,11 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    // Check Pro tier
+    // Check Pro tier - return empty array for Free users instead of 403
+    // This allows the frontend to call this endpoint without error handling
     const isPro = user.subscription?.status === "ACTIVE";
     if (!isPro) {
-      return NextResponse.json({ error: "Pro feature" }, { status: 403 });
+      return NextResponse.json([]);
     }
 
     // For now, return empty array - in a real app you'd store these in the database

@@ -3,6 +3,7 @@
 
 import { getPipeline } from "../models/registry";
 import type { FeatureExtractionPipeline, Tensor } from "@xenova/transformers";
+import { getCircuitBreaker } from "../health";
 
 export interface ContextAnalysisResult {
   flow: "positive" | "neutral" | "negative" | "escalating";
@@ -208,6 +209,8 @@ function calculateTopicDrift(embeddings: Float32Array[]): number {
  * Uses sentence embeddings to analyze conversation flow patterns
  */
 export async function analyzeContext(messages: string[]): Promise<ContextAnalysisResult> {
+  const breaker = getCircuitBreaker("embedding");
+
   if (messages.length < 2) {
     return {
       flow: "neutral",
@@ -225,6 +228,10 @@ export async function analyzeContext(messages: string[]): Promise<ContextAnalysi
 
   // Load embedding model
   const embeddingPipe = await getPipeline("embedding") as FeatureExtractionPipeline;
+  if (!embeddingPipe) {
+    breaker.recordFailure("Embedding model not available");
+    throw new Error("Embedding model not available");
+  }
 
   // Get embeddings for all messages
   const embeddings: Float32Array[] = [];
@@ -238,6 +245,8 @@ export async function analyzeContext(messages: string[]): Promise<ContextAnalysi
     const embedding = extractSentenceEmbedding(result);
     embeddings.push(embedding);
   }
+
+  breaker.recordSuccess();
 
   // Compute similarity trend (cosine similarity between consecutive messages)
   const similarityTrend: number[] = [];
