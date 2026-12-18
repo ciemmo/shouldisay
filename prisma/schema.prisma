@@ -8,21 +8,43 @@ datasource db {
 }
 
 model User {
-  id                 String              @id @default(cuid())
-  email              String              @unique
-  name               String?
-  passwordHash       String?
-  image              String?
-  emailVerified      DateTime?
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
-  accounts           Account[]
-  analyses           Analysis[]
-  passwordResetToken PasswordResetToken?
-  sessions           Session[]
-  subscription       Subscription?
-  usage              UsageStats?
-  feedbackEvents     FeedbackEvent[]
+  id                     String              @id @default(cuid())
+  email                  String              @unique
+  name                   String?
+  passwordHash           String?
+  image                  String?
+  emailVerified          DateTime?
+
+  // Security fields
+  twoFactorEnabled       Boolean             @default(false)
+  twoFactorSecret        String?             // Encrypted TOTP secret
+  twoFactorBackupCodes   String[]            // Hashed backup codes
+  lastLoginAt            DateTime?
+  lastLoginIp            String?
+  failedLoginAttempts    Int                 @default(0)
+  lockedUntil            DateTime?
+
+  // Preferences (moved from localStorage)
+  theme                  String              @default("system") // light, dark, system
+  language               String              @default("en")
+  emailNotifications     Boolean             @default(true)
+  analysisDefaults       Json?
+
+  // Avatar
+  avatarUrl              String?
+
+  createdAt              DateTime            @default(now())
+  updatedAt              DateTime            @updatedAt
+  accounts               Account[]
+  analyses               Analysis[]
+  passwordResetToken     PasswordResetToken?
+  sessions               Session[]
+  subscription           Subscription?
+  usage                  UsageStats?
+  feedbackEvents         FeedbackEvent[]
+  auditLogs              AuditLog[]
+  devices                Device[]
+  apiKeys                ApiKey[]
 }
 
 model Analysis {
@@ -98,7 +120,23 @@ model Session {
   sessionToken String   @unique
   userId       String
   expires      DateTime
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Device tracking
+  deviceId        String?
+  deviceName      String?
+  deviceType      String?  // mobile, desktop, tablet
+  browser         String?
+  os              String?
+  ipAddress       String?
+  country         String?
+  lastActiveAt    DateTime @default(now())
+  revokedAt       DateTime?
+
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device         Device?  @relation(fields: [deviceId], references: [deviceId])
+
+  @@index([userId, expires])
+  @@index([deviceId])
 }
 
 model VerificationToken {
@@ -168,4 +206,56 @@ enum SubscriptionStatus {
   CANCELED
   TRIALING
   PREMIUM
+}
+
+model Device {
+  id            String   @id @default(cuid())
+  userId        String
+  deviceId      String   @unique // Fingerprint/hash
+  name          String?
+  type          String?
+  browser       String?
+  os            String?
+  ipAddress     String?
+  country       String?
+  trusted       Boolean  @default(false)
+  lastSeenAt    DateTime @default(now())
+  createdAt     DateTime @default(now())
+
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions      Session[]
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  userId      String
+  action      String   // LOGIN, LOGOUT, PASSWORD_CHANGE, 2FA_ENABLE, etc.
+  ipAddress   String?
+  userAgent   String?
+  metadata    Json?    // Flexible extra data
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([action])
+}
+
+model ApiKey {
+  id           String   @id @default(cuid())
+  userId       String
+  name         String
+  keyHash      String   // Hashed API key
+  keyPrefix    String   // First 8 chars for display
+  scopes       String[] // analysis:read, analysis:write, etc.
+  lastUsedAt   DateTime?
+  expiresAt    DateTime?
+  revokedAt    DateTime?
+  createdAt    DateTime @default(now())
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
