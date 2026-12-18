@@ -15,19 +15,15 @@ export type FeedbackType =
   | "SAVE"           // User saved to history
   | "IGNORE";        // User ignored the analysis (no action)
 
-export interface FeedbackEvent {
+export interface FeedbackEventInput {
   analysisId: string;
   userId: string;
   type: FeedbackType;
-  metadata?: {
-    originalText?: string;
-    editedText?: string;
-    dismissedCategory?: string;
-    copiedSuggestion?: string;
-    verdictBefore?: string;
-    verdictAfter?: string;
-  };
-  timestamp: Date;
+  category?: string;        // Category user disagreed with
+  originalText?: string;    // Original text before edit
+  editedText?: string;      // Edited text
+  suggestionId?: string;    // Which suggestion was copied
+  metadata?: Record<string, unknown>;
 }
 
 export interface UserPreferenceSignal {
@@ -44,40 +40,98 @@ export interface UserPreferenceSignal {
 }
 
 /**
- * Record a feedback event
+ * Record a feedback event to the database
  */
-export async function recordFeedback(event: FeedbackEvent): Promise<void> {
+export async function recordFeedback(input: FeedbackEventInput): Promise<void> {
   try {
-    // Store in database (could use a separate Feedback table)
-    // For now, we'll store in Analysis metadata or a JSON field
-    await prisma.analysis.update({
-      where: { id: event.analysisId },
+    await prisma.feedbackEvent.create({
       data: {
-        // Append to feedback array in metadata
-        // This requires a JSON field or separate table
+        userId: input.userId,
+        analysisId: input.analysisId,
+        type: input.type,
+        category: input.category,
+        originalText: input.originalText,
+        editedText: input.editedText,
+        suggestionId: input.suggestionId,
+        metadata: input.metadata as any,
       },
     });
 
-    // Also update user preference signals
-    await updateUserPreferences(event);
-
-    console.log(`[Feedback] Recorded ${event.type} for analysis ${event.analysisId}`);
+    console.log(`[Feedback] Recorded ${input.type} for analysis ${input.analysisId}`);
   } catch (error) {
     console.error("[Feedback] Failed to record feedback:", error);
   }
 }
 
 /**
- * Update user preference signals based on feedback
+ * Get feedback events for a user (for admin dashboard)
  */
-async function updateUserPreferences(event: FeedbackEvent): Promise<void> {
-  if (!event.metadata) return;
+export async function getUserFeedbackEvents(userId: string, limit: number = 100): Promise<any[]> {
+  return prisma.feedbackEvent.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    include: {
+      analysis: {
+        select: {
+          id: true,
+          inputText: true,
+          verdict: true,
+          severity: true,
+          categories: true,
+          createdAt: true,
+        },
+      },
+    },
+  });
+}
 
-  const { userId } = event;
+/**
+ * Get aggregate feedback stats for admin dashboard
+ */
+export async function getFeedbackStats(): Promise<{
+  totalEvents: number;
+  byType: Record<string, number>;
+  byCategory: Record<string, { dismissals: number; total: number }>;
+  topDismissedCategories: Array<{ category: string; rate: number; count: number }>;
+}> {
+  const events = await prisma.feedbackEvent.findMany({
+    select: { type: true, category: true, createdAt: true },
+  });
 
-  // Get or create user preference signals
-  // (In production, this would be a separate table)
-  // For now, we'll compute on-the-fly from recent feedback
+  const byType: Record<string, number> = {};
+  const byCategory: Record<string, { dismissals: number; total: number }> = {};
+
+  for (const event of events) {
+    byType[event.type] = (byType[event.type] || 0) + 1;
+
+    if (event.category) {
+      if (!byCategory[event.category]) {
+        byCategory[event.category] = { dismissals: 0, total: 0 };
+      }
+      byCategory[event.category].total++;
+      if (event.type === "DISMISS") {
+        byCategory[event.category].dismissals++;
+      }
+    }
+  }
+
+  const topDismissedCategories = Object.entries(byCategory)
+    .filter(([, stats]) => stats.total > 5)
+    .map(([category, stats]) => ({
+      category,
+      rate: stats.dismissals / stats.total,
+      count: stats.dismissals,
+    }))
+    .sort((a, b) => b.rate - a.rate)
+    .slice(0, 10);
+
+  return {
+    totalEvents: events.length,
+    byType,
+    byCategory,
+    topDismissedCategories,
+  };
 }
 
 /**
@@ -85,29 +139,73 @@ async function updateUserPreferences(event: FeedbackEvent): Promise<void> {
  */
 export async function computeUserPreferences(userId: string): Promise<UserPreferenceSignal> {
   // Get recent feedback events for this user
-  const analyses = await prisma.analysis.findMany({
+  const events = await prisma.feedbackEvent.findMany({
     where: { userId },
     orderBy: { createdAt: "desc" },
-    take: 100,
+    take: 200,
     select: {
-      id: true,
-      verdict: true,
-      categories: true,
-      feedback: true,
+      type: true,
+      category: true,
+      originalText: true,
+      editedText: true,
       createdAt: true,
     },
   });
 
-  // Analyze patterns
-  const prefersDirectness = 0;
-  const prefersFormality = 0;
-  const prefersBrevity = 0;
-  const sensitivityToSarcasm = 0;
-  const sensitivityToCriticism = 0;
+  // Analyze patterns from feedback
+  let prefersDirectness = 0;
+  let prefersFormality = 0;
+  let prefersBrevity = 0;
+  let sensitivityToSarcasm = 0;
+  let sensitivityToCriticism = 0;
   const categoryDisagreements: Record<string, { dismissals: number; total: number }> = {};
 
-  // This is a simplified version - in production you'd have explicit feedback events
-  // For now, infer from analysis patterns
+  for (const event of events) {
+    if (event.category) {
+      if (!categoryDisagreements[event.category]) {
+        categoryDisagreements[event.category] = { dismissals: 0, total: 0 };
+      }
+      categoryDisagreements[event.category].total++;
+      if (event.type === "DISMISS") {
+        categoryDisagreements[event.category].dismissals++;
+      }
+    }
+
+    // Infer preferences from EDIT events
+    if (event.type === "EDIT" && event.originalText && event.editedText) {
+      const orig = event.originalText.toLowerCase();
+      const edited = event.editedText.toLowerCase();
+
+      // Check if user made text more direct/less hedging
+      const origHedging = (orig.match(/\b(i think|maybe|perhaps|just wondering|not sure)\b/g) || []).length;
+      const editedHedging = (edited.match(/\b(i think|maybe|perhaps|just wondering|not sure)\b/g) || []).length;
+      if (origHedging > editedHedging) prefersDirectness += 0.1;
+
+      // Check if user made text more formal
+      const origInformal = (orig.match(/\b(u|r|ur|y|ya|thx|pls|k)\b/g) || []).length;
+      const editedInformal = (edited.match(/\b(u|r|ur|y|ya|thx|pls|k)\b/g) || []).length;
+      if (origInformal > editedInformal) prefersFormality += 0.1;
+
+      // Check if user made text more brief
+      if (event.editedText.length < event.originalText.length * 0.8) prefersBrevity += 0.1;
+
+      // Check sensitivity to sarcasm/criticism
+      if (orig.includes("sarcasm") || orig.includes("irony")) sensitivityToSarcasm += 0.1;
+      if (orig.includes("critical") || orig.includes("criticism")) sensitivityToCriticism += 0.1;
+    }
+
+    // THUMB_DOWN on positive categories suggests sensitivity
+    if (event.type === "THUMB_DOWN" && event.category?.includes("positive")) {
+      sensitivityToCriticism += 0.05;
+    }
+  }
+
+  // Normalize
+  prefersDirectness = Math.max(-1, Math.min(1, prefersDirectness));
+  prefersFormality = Math.max(-1, Math.min(1, prefersFormality));
+  prefersBrevity = Math.max(-1, Math.min(1, prefersBrevity));
+  sensitivityToSarcasm = Math.max(0, Math.min(1, sensitivityToSarcasm));
+  sensitivityToCriticism = Math.max(0, Math.min(1, sensitivityToCriticism));
 
   return {
     userId,
@@ -180,48 +278,64 @@ export interface TrainingFeatures {
 export async function generateTrainingDataFromFeedback(
   limit: number = 1000
 ): Promise<Array<{ features: TrainingFeatures; severity: number }>> {
-  // Get analyses with user feedback signals
-  // In production, you'd join with explicit feedback events
-  const analyses = await prisma.analysis.findMany({
+  // Get analyses with feedback events
+  const events = await prisma.feedbackEvent.findMany({
     where: {
-      // Only analyses where user took some action
-      // For now, use all analyses as pseudo-labeled data
+      analysisId: { not: null },
+      type: { in: ["EDIT", "THUMB_UP", "THUMB_DOWN", "DISMISS"] },
     },
     orderBy: { createdAt: "desc" },
     take: limit,
-    select: {
-      id: true,
-      verdict: true,
-      severity: true,
-      categories: true,
-      inputText: true,
-      userId: true,
+    include: {
+      analysis: {
+        select: {
+          id: true,
+          verdict: true,
+          severity: true,
+          categories: true,
+          inputText: true,
+        },
+      },
     },
   });
 
   // Convert to training format
-  // Severity from verdict: OK=1-2, CAUTION=3, NOT_OK=4-5
-  const trainingData = analyses.map(analysis => {
-    const verdictSeverity =
-      analysis.verdict === "OK" ? 2 :
-      analysis.verdict === "CAUTION" ? 3 : 5;
+  // Severity from verdict + feedback: EDIT=truth, THUMB_DOWN on NOT_OK=should be higher, etc.
+  const trainingData = events
+    .filter(e => e.analysis)
+    .map(event => {
+      const analysis = event.analysis!;
+      const verdictSeverity =
+        analysis.verdict === "OK" ? 2 :
+        analysis.verdict === "CAUTION" ? 3 : 5;
 
-    return {
-      // Features would be extracted from the analysis
-      features: {
-        sentimentScore: 0,
-        emotionScores: {},
-        toneCategories: {},
-        heuristicCategories: {},
-        redFlags: 0,
-        textLength: analysis.inputText?.length || 0,
-        wordCount: analysis.inputText?.split(/\s+/).length || 0,
-        capsRatio: 0,
-        punctuationRatio: 0,
-      },
-      severity: verdictSeverity,
-    };
-  });
+      // Adjust based on feedback
+      let adjustedSeverity = verdictSeverity;
+      if (event.type === "EDIT" && event.originalText && event.editedText) {
+        // User edited - the edited version is likely "more correct"
+        // Use a higher severity if original was NOT_OK and they edited to fix
+        adjustedSeverity = Math.min(5, verdictSeverity + 1);
+      } else if (event.type === "THUMB_DOWN" && verdictSeverity >= 3) {
+        adjustedSeverity = Math.min(5, verdictSeverity + 1);
+      } else if (event.type === "THUMB_UP" && verdictSeverity <= 3) {
+        adjustedSeverity = Math.max(1, verdictSeverity - 1);
+      }
+
+      return {
+        features: {
+          sentimentScore: 0, // Would extract from analysis
+          emotionScores: {},
+          toneCategories: {},
+          heuristicCategories: {},
+          redFlags: 0,
+          textLength: analysis.inputText?.length || 0,
+          wordCount: analysis.inputText?.split(/\s+/).length || 0,
+          capsRatio: 0,
+          punctuationRatio: 0,
+        },
+        severity: adjustedSeverity,
+      };
+    });
 
   return trainingData;
 }
@@ -233,14 +347,21 @@ export async function handleFeedbackRequest(
   userId: string,
   analysisId: string,
   type: FeedbackType,
-  metadata?: FeedbackEvent["metadata"]
+  metadata?: FeedbackEventInput["metadata"],
+  category?: string,
+  originalText?: string,
+  editedText?: string,
+  suggestionId?: string
 ): Promise<{ success: boolean }> {
   await recordFeedback({
     analysisId,
     userId,
     type,
+    category,
+    originalText,
+    editedText,
+    suggestionId,
     metadata,
-    timestamp: new Date(),
   });
 
   return { success: true };

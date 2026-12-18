@@ -10,6 +10,10 @@ vi.mock("@/lib/db", () => ({
       update: vi.fn().mockResolvedValue({}),
       findMany: vi.fn().mockResolvedValue([]),
     },
+    feedbackEvent: {
+      create: vi.fn().mockResolvedValue({}),
+      findMany: vi.fn().mockResolvedValue([]),
+    },
   },
 }));
 
@@ -31,6 +35,8 @@ beforeEach(() => {
   // Setup default mocks
   (prisma.analysis.update as any).mockResolvedValue({});
   (prisma.analysis.findMany as any).mockResolvedValue([]);
+  (prisma.feedbackEvent.create as any).mockResolvedValue({});
+  (prisma.feedbackEvent.findMany as any).mockResolvedValue([]);
 });
 
 describe("feedback", () => {

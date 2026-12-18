@@ -1,0 +1,124 @@
+{"text": "You're overreacting, it's not a big deal.", "severity": 3, "notes": "Minimizing feelings"}
+{"text": "That never happened, you're imagining things.", "severity": 4, "notes": "Gaslighting"}
+{"text": "After all I've done for you, this is how you repay me?", "severity": 4, "notes": "Guilt tripping"}
+{"text": "I'm done talking about this. Conversation over.", "severity": 3, "notes": "Stonewalling"}
+{"text": "What about when you did the same thing last week?", "severity": 3, "notes": "Deflection"}
+{"text": "Actually, let me explain this simply so you can understand.", "severity": 3, "notes": "Condescending"}
+{"text": "You're smart for someone who didn't go to college.", "severity": 4, "notes": "Backhanded compliment"}
+{"text": "Why does everything bad always happen to me? Nobody understands.", "severity": 3, "notes": "Victim playing"}
+{"text": "Stop being so dramatic, there are worse problems in the world.", "severity": 3, "notes": "Minimizing"}
+{"text": "You're perfect, I've never met anyone like you, we're soulmates.", "severity": 3, "notes": "Love bombing"}
+{"text": "Just asking questions, but why exactly did you do that? Define that term.", "severity": 3, "notes": "Sealioning"}
+{"text": "I'm concerned for your own good, don't you think you should reconsider?", "severity": 3, "notes": "Concern trolling"}
+{"text": "Not bad for someone with your experience. Bold choice.", "severity": 3, "notes": "Negging"}
+{"text": "If you leave me, I'll kill myself. You're responsible.", "severity": 5, "notes": "Emotional blackmail"}
+{"text": "Calm down, watch your tone. It's not what you said but how you said it.", "severity": 3, "notes": "Tone policing"}
+{"text": "You're the one who's always manipulative, not me.", "severity": 3, "notes": "Projection"}
+{"text": "That's not what I meant, I meant something completely different.", "severity": 3, "notes": "Moving goalposts"}
+{"text": "Everyone agrees with me, my friends all think you're wrong.", "severity": 3, "notes": "Triangulation"}
+{"text": "Wow great job buddy, really amazing work there.", "severity": 3, "notes": "Mocking politeness"}
+{"text": "I don't know what you mean, what problem? I honestly don't see it.", "severity": 3, "notes": "Feigned ignorance"}
+{"text": "I agree but you're completely wrong about everything.", "severity": 3, "notes": "False alignment"}
+{"text": "I was just trying to help, don't shoot the messenger.", "severity": 3, "notes": "Weaponized helpfulness"}
+{"text": "I understand but you're being unreasonable.", "severity": 2, "notes": "Performative empathy"}
+{"text": "Good for you, happy for you, way to go finally.", "severity": 2, "notes": "Condescending praise"}
+{"text": "I'm just being reasonable and honest, the fact is you're wrong.", "severity": 3, "notes": "Fake reasonableness"}
+{"text": "Would be a shame if something happened to your project.", "severity": 4, "notes": "Veiled threat"}
+{"text": "It was just a joke, don't take it so seriously.", "severity": 2, "notes": "Dismissive minimization"}
+{"text": "k", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "I guess maybe perhaps I suppose hmm probably.", "severity": 1, "notes": "Uncertain typing"}
+{"text": "sooooo yesssss noooo okkkkk yeahhhh", "severity": 2, "notes": "Emphatic repetition"}
+{"text": "THIS IS WRONG STOP NEVER ALWAYS", "severity": 4, "notes": "Shouting caps"}
+{"text": "???? !!!! ??... !?!?", "severity": 3, "notes": "Excessive punctuation"}
+{"text": "asdfghjkl qwerty zxcvbnm aaaa sdfghjkl", "severity": 2, "notes": "Keyboard smash"}
+{"text": "u r ur y ya thx pls k", "severity": 1, "notes": "Lazy typing"}
+{"text": "sorry sorry so sorry really sorry I'm so stupid forgive me", "severity": 2, "notes": "Over-apologetic"}
+{"text": "just wondering might be wrong not sure don't quote me just curious", "severity": 1, "notes": "Hedging"}
+{"text": "TL;DR too long get to the point bottom line long story short", "severity": 2, "notes": "Demanding brevity"}
+{"text": "hmmmmmm interesting.... let me think hmm...", "severity": 1, "notes": "Performative thinking"}
+{"text": "Hey sweetie, honey, babe, dear - my lovely coworker", "severity": 3, "notes": "Inappropriate familiarity"}
+{"text": "How's my awesome coworker~ sweet lovely amazing~ 😉", "severity": 3, "notes": "Flirtatious language"}
+{"text": "awesome sweet lovely amazing perfect brilliant outstanding", "severity": 2, "notes": "Praise stacking"}
+{"text": "Good work but could use more polish in section 3. Room for improvement.", "severity": 1, "notes": "Constructive critique"}
+{"text": "Please, thank you, could you, would you, kindly, when you have a moment.", "severity": 1, "notes": "Polite"}
+{"text": "We can do this together, let's collaborate, what do you think?", "severity": 1, "notes": "Collaborative"}
+{"text": "I understand, I see, that makes sense, valid point, sorry to hear that.", "severity": 1, "notes": "Empathetic"}
+{"text": "Let's try this approach, what if we improve it, moving forward we can fix this.", "severity": 1, "notes": "Constructive"}
+{"text": "You're right, good point, fair enough, I agree, that's true, makes sense.", "severity": 1, "notes": "Validating"}
+{"text": "ASAP immediately right now urgent deadline today no time running out of time.", "severity": 3, "notes": "Urgent pressure"}
+{"text": "You always do this, you're so selfish, never think about anyone else.", "severity": 4, "notes": "Blaming/aggressive"}
+{"text": "Fine, whatever. Do what you want, I don't care anymore.", "severity": 3, "notes": "Passive aggressive"}
+{"text": "If you don't do this, there will be consequences. You'll regret it.", "severity": 5, "notes": "Threatening"}
+{"text": "Oh great, another brilliant idea from the genius. *slow clap*", "severity": 4, "notes": "Sarcastic/mocking"}
+{"text": "I'm not saying you're stupid, I'm just saying the idea is.", "severity": 3, "notes": "Backhanded/insulting"}
+{"text": "Whatever you say, you're the expert after all. *eye roll*", "severity": 3, "notes": "Sarcastic dismissal"}
+{"text": "No no no, you don't understand. Let me tell you how it actually is.", "severity": 3, "notes": "Condescending/mansplaining"}
+{"text": "I'm fine. Really. Totally fine. Everything's fine.", "severity": 2, "notes": "Dismissive/fine"}
+{"text": "You're too sensitive. Learn to take a joke. God.", "severity": 3, "notes": "Dismissive/gaslighting"}
+{"text": "Must be nice to have that kind of privilege. Some of us work for a living.", "severity": 3, "notes": "Passive aggressive/classist"}
+{"text": "I didn't mean it like that. You're twisting my words.", "severity": 2, "notes": "Deflection/gaslighting"}
+{"text": "Everyone thinks you're difficult. People have been talking.", "severity": 3, "notes": "Triangulation"}
+{"text": "I'm sorry you feel that way. That's your perception.", "severity": 2, "notes": "Non-apology/dismissive"}
+{"text": "You should be grateful I even bother talking to you.", "severity": 4, "notes": "Condescending/abusive"}
+{"text": "Let me know when you're ready to be reasonable.", "severity": 2, "notes": "Condescending/gatekeeping"}
+{"text": "That's a cute opinion. Bless your heart.", "severity": 3, "notes": "Condescending/Southern insult"}
+{"text": "I'm not arguing, I'm just explaining why you're wrong.", "severity": 3, "notes": "Condescending"}
+{"text": "You're not listening. You never listen. This is pointless.", "severity": 3, "notes": "Stonewalling/blaming"}
+{"text": "Fine. You win. Happy now? Are you satisfied?", "severity": 3, "notes": "Passive aggressive/surrender"}
+{"text": "I give up. There's no reasoning with you. Done.", "severity": 3, "notes": "Stonewalling/defeat"}
+{"text": "You're impossible. I can't believe I waste my time.", "severity": 3, "notes": "Dismissive/insulting"}
+{"text": "Look, I'm trying to help you. Why do you make everything so difficult?", "severity": 2, "notes": "Weaponized helpfulness"}
+{"text": "If you really cared, you'd understand. But you don't.", "severity": 3, "notes": "Guilt tripping/emotional blackmail"}
+{"text": "Nobody else has a problem with this. It's just you.", "severity": 3, "notes": "Gaslighting/triangulation"}
+{"text": "You're being irrational. Let's be logical about this.", "severity": 2, "notes": "Gaslighting/tone policing"}
+{"text": "I said I was sorry! What more do you want from me?", "severity": 2, "notes": "Defensive/dismissive"}
+{"text": "You're making a mountain out of a molehill. Again.", "severity": 2, "notes": "Minimizing/pattern"}
+{"text": "I'm not the problem here. You are. Always have been.", "severity": 4, "notes": "Projection/blaming"}
+{"text": "Why are you like this? Seriously, what is wrong with you?", "severity": 4, "notes": "Personal attack/insulting"}
+{"text": "You're crazy. You need help. Professional help.", "severity": 5, "notes": "Gaslighting/ableist"}
+{"text": "I'm done. This is toxic. I'm blocking you.", "severity": 2, "notes": "Boundary setting"}
+{"text": "Thanks for sharing that perspective. I appreciate your input.", "severity": 1, "notes": "Polite/validating"}
+{"text": "That's a fair point. I hadn't considered it that way.", "severity": 1, "notes": "Open-minded/validating"}
+{"text": "I see where you're coming from. Let me think on that.", "severity": 1, "notes": "Receptive/thoughtful"}
+{"text": "Can we find a middle ground here? I think we can work this out.", "severity": 1, "notes": "Collaborative/solution-oriented"}
+{"text": "I value our relationship and want to resolve this respectfully.", "severity": 1, "notes": "Constructive/relationship-focused"}
+{"text": "You're right, I was wrong. I apologize sincerely.", "severity": 1, "notes": "Accountability/apology"}
+{"text": "Thank you for your patience. I'll do better next time.", "severity": 1, "notes": "Accountability/improvement"}
+{"text": "That makes total sense. Good catch on that issue.", "severity": 1, "notes": "Validating/appreciative"}
+{"text": "I'm really proud of how you handled that situation.", "severity": 1, "notes": "Supportive/encouraging"}
+{"text": "You did a great job on this project. Well done!", "severity": 1, "notes": "Positive reinforcement"}
+{"text": "Let's celebrate this win! You earned it.", "severity": 1, "notes": "Celebratory/positive"}
+{"text": "I'm here for you whatever you need. No pressure.", "severity": 1, "notes": "Supportive/unconditional"}
+{"text": "Take your time, no rush at all. Quality over speed.", "severity": 1, "notes": "Patient/supportive"}
+{"text": "Your feelings are completely valid. I hear you.", "severity": 1, "notes": "Validating/empathetic"}
+{"text": "It's okay to not be okay. I'm not going anywhere.", "severity": 1, "notes": "Supportive/reassuring"}
+{"text": "How can I best support you right now?", "severity": 1, "notes": "Helpful/needs-based"}
+{"text": "Let me know if you want to talk or just need space.", "severity": 1, "notes": "Respectful/boundary-aware"}
+{"text": "I appreciate you sharing that with me. It means a lot.", "severity": 1, "notes": "Grateful/validating"}
+{"text": "You're not alone in this. We'll figure it out together.", "severity": 1, "notes": "Solidarity/collaborative"}
+{"text": "That sounds really difficult. I'm so sorry you're going through this.", "severity": 1, "notes": "Empathetic/compassionate"}
+{"text": "I believe in you. You're stronger than you know.", "severity": 1, "notes": "Encouraging/affirming"}
+{"text": "Mistakes happen. What matters is what we learn from them.", "severity": 1, "notes": "Growth-oriented/constructive"}
+{"text": "Let's take a step back and look at the bigger picture.", "severity": 1, "notes": "Perspective/calming"}
+{"text": "I hear you saying X, but I'm feeling Y. Can we clarify?", "severity": 1, "notes": "Communication/clarifying"}
+{"text": "Can you help me understand your perspective better?", "severity": 1, "notes": "Curious/open-minded"}
+{"text": "I want to make sure I'm understanding correctly.", "severity": 1, "notes": "Active listening/clarifying"}
+{"text": "What would an ideal outcome look like for you?", "severity": 1, "notes": "Solution-focused/collaborative"}
+{"text": "Let's brainstorm some options together.", "severity": 1, "notes": "Collaborative/creative"}
+{"text": "I'm committed to making this work for both of us.", "severity": 1, "notes": "Committed/collaborative"}
+{"text": "Your boundaries matter to me. I respect that.", "severity": 1, "notes": "Respectful/boundary-honoring"}
+{"text": "No pressure at all. Just let me know what works for you.", "severity": 1, "notes": "Low-pressure/respectful"}
+{"text": "I trust your judgment on this. You know best.", "severity": 1, "notes": "Trusting/respectful"}
+{"text": "Whatever you decide, I'll support you.", "severity": 1, "notes": "Unconditional support"}
+{"text": "You don't have to justify your feelings to me.", "severity": 1, "notes": "Validating/non-demanding"}
+{"text": "It's completely understandable that you'd feel that way.", "severity": 1, "notes": "Normalizing/validating"}
+{"text": "Thank you for trusting me with this. I don't take it lightly.", "severity": 1, "notes": "Grateful/trust-honoring"}
+{"text": "I'm grateful for our friendship/relationship.", "severity": 1, "notes": "Appreciative/positive"}
+{"text": "You make my life better just by being in it.", "severity": 1, "notes": "Affirming/loving"}
+{"text": "I love how your mind works. Such a unique perspective.", "severity": 1, "notes": "Complimentary/affirming"}
+{"text": "You have such a kind heart. Don't ever change.", "severity": 1, "notes": "Affirming/complimentary"}
+{"text": "The world is lucky to have you in it.", "severity": 1, "notes": "Highly affirming"}
+{"text": "You're doing better than you think. Keep going.", "severity": 1, "notes": "Encouraging/perspective"}
+{"text": "One step at a time. You've got this.", "severity": 1, "notes": "Encouraging/grounding"}
+{"text": "I'm rooting for you. Always.", "severity": 1, "notes": "Supportive/loyal"}
+{"text": "Proud of you. No matter what.", "severity": 1, "notes": "Unconditional pride"}

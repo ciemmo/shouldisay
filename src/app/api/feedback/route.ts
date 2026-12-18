@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { analysisId, type, metadata } = body;
+    const { analysisId, type, metadata, category, originalText, editedText, suggestionId } = body;
 
     // Validate required fields
     if (!analysisId || !type) {
@@ -37,8 +37,11 @@ export async function POST(request: NextRequest) {
       analysisId,
       userId: session.user.id,
       type: type as FeedbackType,
+      category,
+      originalText,
+      editedText,
+      suggestionId,
       metadata,
-      timestamp: new Date(),
     });
 
     return NextResponse.json({ success: true });

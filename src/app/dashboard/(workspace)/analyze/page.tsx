@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/Label";
 import { Loader2, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, RotateCcw, TrendingUp, Lock, Users, UserPlus, Settings, Target, BarChart2, AlertCircle, TrendingDown, Minus, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ConversationTimeline } from "@/components/analysis/ConversationTimeline";
+import { FeedbackButtons } from "@/components/analysis/FeedbackButtons";
 
 // Audience types (matching backend)
 interface AudienceProfile {
@@ -605,6 +606,14 @@ function AnalyzeContent() {
               </CardContent>
             )}
           </Card>
+
+          {/* Feedback Buttons */}
+          <FeedbackButtons
+            analysisId={result.id}
+            verdict={result.verdict}
+            categories={result.categories}
+            suggestions={result.feedback.suggestions}
+          />
 
           {/* Conversation Timeline Visualization */}
           {result.contextAnalysis && conversationHistory.length > 0 && (
