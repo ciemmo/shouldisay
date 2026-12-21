@@ -3,6 +3,7 @@
 
 import { prisma } from "@/lib/db";
 import { createHash } from "crypto";
+import { sendNewDeviceLoginEmail } from "@/lib/auth";
 
 /**
  * Generate a device fingerprint from request headers
@@ -174,6 +175,26 @@ export async function getOrCreateDeviceFromInfo(
       userAgent: `${browser} on ${os}`,
       metadata: { deviceId: fingerprint, deviceType, browser, os },
     });
+
+    // Send new device login email notification
+    try {
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { email: true, name: true },
+      });
+      if (user?.email) {
+        await sendNewDeviceLoginEmail(user.email, user.name || "there", {
+          browser,
+          os,
+          deviceType,
+          ipAddress,
+          timestamp: new Date().toLocaleString(),
+        });
+      }
+    } catch (emailError) {
+      console.error("[Device] Failed to send new device login email:", emailError);
+      // Don't fail device creation if email sending fails
+    }
   } else {
     // Update last seen
     await prisma.device.update({
@@ -273,4 +294,49 @@ export async function enforceSessionLimits(userId: string, subscriptionStatus: s
   }
 
   return toRevoke.length;
+}
+
+/**
+ * Calculate a trust score for a device (0-100).
+ * Factors: trusted flag, age, session count, recency of last seen.
+ */
+export function calculateDeviceTrustScore(device: {
+  trusted: boolean;
+  createdAt: Date | string;
+  lastSeenAt: Date | string;
+  sessions?: { id: string }[];
+}): number {
+  let score = 0;
+
+  // Trusted status is the biggest factor
+  if (device.trusted) score += 50;
+
+  // Device age (older = more trusted, up to 30 days for full points)
+  const createdAt = new Date(device.createdAt);
+  const daysOld = (Date.now() - createdAt.getTime()) / (1000 * 60 * 60 * 24);
+  score += Math.min(daysOld / 30, 1) * 20;
+
+  // Recency of last seen (recently seen = more trusted, up to 7 days)
+  const lastSeenAt = new Date(device.lastSeenAt);
+  const daysSinceLastSeen = (Date.now() - lastSeenAt.getTime()) / (1000 * 60 * 60 * 24);
+  if (daysSinceLastSeen <= 7) score += 15;
+  else if (daysSinceLastSeen <= 30) score += 10;
+  else if (daysSinceLastSeen <= 90) score += 5;
+
+  // Session count (more sessions = more established)
+  const sessionCount = device.sessions?.length ?? 0;
+  score += Math.min(sessionCount * 2, 15);
+
+  return Math.round(Math.min(score, 100));
+}
+
+export type DeviceTrustLevel = "low" | "medium" | "high";
+
+/**
+ * Map a trust score to a trust level label.
+ */
+export function getDeviceTrustLevel(score: number): DeviceTrustLevel {
+  if (score >= 70) return "high";
+  if (score >= 40) return "medium";
+  return "low";
 }
