@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
+import { rateLimitMiddleware, RATE_LIMITS } from "@/lib/rate-limit";
 
 const resetPasswordSchema = z.object({
   token: z.string().min(1, "Token is required"),
@@ -13,6 +14,15 @@ const resetPasswordSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
+    // Rate limiting: 3 password reset attempts per 15 minutes per IP
+    const rateLimit = rateLimitMiddleware(request, RATE_LIMITS.PASSWORD_RESET, "ip");
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: "Too many password reset attempts. Please try again later." },
+        { status: 429, headers: { "Retry-After": Math.ceil((rateLimit.resetTime - Date.now()) / 1000).toString() } }
+      );
+    }
+
     const body = await request.json();
     const validated = resetPasswordSchema.safeParse(body);
 

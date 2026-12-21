@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { z } from "zod";
 import { verifyBackupCode } from "@/lib/totp";
 import { createAuditLog, AuditActions } from "@/lib/audit";
+import { rateLimitMiddleware, RATE_LIMITS } from "@/lib/rate-limit";
 
 const verifyBackupSchema = z.object({
   code: z.string().min(1, "Backup code required"),
@@ -17,6 +18,15 @@ const verifyBackupSchema = z.object({
  */
 export async function POST(request: NextRequest) {
   try {
+    // Rate limiting: 10 backup code verification attempts per 15 minutes per IP
+    const rateLimit = rateLimitMiddleware(request, RATE_LIMITS.TWO_FA_VERIFY, "ip");
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: "Too many backup code attempts. Please try again later." },
+        { status: 429, headers: { "Retry-After": Math.ceil((rateLimit.resetTime - Date.now()) / 1000).toString() } }
+      );
+    }
+
     const session = await auth();
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

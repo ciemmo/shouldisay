@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Separator } from "@/components/ui/Separator";
 import { cn } from "@/lib/utils";
 import { User, Lock, Shield, Moon, Sun, Monitor, Save, AlertTriangle, X } from "lucide-react";
+import { ActiveSessions } from "@/components/dashboard/ActiveSessions";
 import { z } from "zod";
 
 const defaultPreferences = {
@@ -411,6 +412,22 @@ export default function SettingsPage() {
             <Save className="h-4 w-4" />
             Save Preferences
           </Button>
+        </CardContent>
+      </Card>
+
+      {/* Active Sessions Section */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <Monitor className="h-5 w-5 text-brand" />
+            <CardTitle>Active Sessions</CardTitle>
+          </div>
+          <CardDescription>
+            View and manage your active sessions across all devices.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ActiveSessions />
         </CardContent>
       </Card>
 

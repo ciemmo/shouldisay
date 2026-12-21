@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { registerUser } from "@/lib/auth";
+import { rateLimitMiddleware, RATE_LIMITS } from "@/lib/rate-limit";
 
 const registerSchema = z.object({
   email: z.string().email(),
@@ -13,6 +14,15 @@ const registerSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
+    // Rate limiting: 3 registration attempts per 15 minutes per IP
+    const rateLimit = rateLimitMiddleware(request, RATE_LIMITS.REGISTER, "ip");
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: "Too many registration attempts. Please try again later." },
+        { status: 429, headers: { "Retry-After": Math.ceil((rateLimit.resetTime - Date.now()) / 1000).toString() } }
+      );
+    }
+
     const body = await request.json();
     const validated = registerSchema.safeParse(body);
 

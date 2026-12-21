@@ -7,6 +7,11 @@ declare module "next-auth" {
       id: string;
       subscriptionStatus: SubscriptionStatus;
     } & DefaultSession["user"];
+    deviceFingerprint?: string;
+    deviceBrowser?: string;
+    deviceOs?: string;
+    deviceType?: string;
+    deviceIp?: string;
   }
 }
 
@@ -16,5 +21,10 @@ declare module "@auth/core/jwt" {
     subscriptionStatus?: SubscriptionStatus;
     accessToken?: string;
     provider?: string;
+    deviceFingerprint?: string;
+    deviceBrowser?: string;
+    deviceOs?: string;
+    deviceType?: string;
+    deviceIp?: string;
   }
 }

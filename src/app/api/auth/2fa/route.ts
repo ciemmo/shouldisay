@@ -17,6 +17,7 @@ import {
   getEncryptionKey,
 } from "@/lib/totp";
 import { createAuditLog } from "@/lib/audit";
+import { rateLimitMiddleware, RATE_LIMITS } from "@/lib/rate-limit";
 
 const setup2FASchema = z.object({
   // Empty for initial setup - just generates secret and QR code
@@ -74,6 +75,15 @@ export async function GET() {
  */
 export async function POST(request: NextRequest) {
   try {
+    // Rate limiting: 10 2FA setup attempts per 15 minutes per IP
+    const rateLimit = rateLimitMiddleware(request, RATE_LIMITS.TWO_FA_VERIFY, "ip");
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: "Too many 2FA requests. Please try again later." },
+        { status: 429, headers: { "Retry-After": Math.ceil((rateLimit.resetTime - Date.now()) / 1000).toString() } }
+      );
+    }
+
     const session = await auth();
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -127,6 +137,15 @@ export async function POST(request: NextRequest) {
  */
 export async function PUT(request: NextRequest) {
   try {
+    // Rate limiting: 10 2FA verification attempts per 15 minutes per IP
+    const rateLimit = rateLimitMiddleware(request, RATE_LIMITS.TWO_FA_VERIFY, "ip");
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: "Too many 2FA verification attempts. Please try again later." },
+        { status: 429, headers: { "Retry-After": Math.ceil((rateLimit.resetTime - Date.now()) / 1000).toString() } }
+      );
+    }
+
     const session = await auth();
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
