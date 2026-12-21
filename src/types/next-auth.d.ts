@@ -6,6 +6,7 @@ declare module "next-auth" {
     user: {
       id: string;
       subscriptionStatus: SubscriptionStatus;
+      emailVerified: boolean;
     } & DefaultSession["user"];
     deviceFingerprint?: string;
     deviceBrowser?: string;
@@ -19,6 +20,10 @@ declare module "@auth/core/jwt" {
   interface JWT {
     id?: string;
     subscriptionStatus?: SubscriptionStatus;
+    emailVerified?: boolean;
+    email?: string;
+    name?: string;
+    image?: string;
     accessToken?: string;
     provider?: string;
     deviceFingerprint?: string;

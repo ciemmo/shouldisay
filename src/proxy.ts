@@ -6,6 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 const protectedRoutes = ["/dashboard"];
 const authRoutes = ["/login", "/register"];
+const unverifiedAllowedRoutes = ["/verify-email"];
 
 export default async function middleware(req: NextRequest) {
   const session = await auth();
@@ -17,6 +18,10 @@ export default async function middleware(req: NextRequest) {
   );
   const isAuthRoute = authRoutes.some((route) =>
     nextUrl.pathname.startsWith(route)
+  );
+  const isUnverifiedAllowed = unverifiedAllowedRoutes.some(
+    (route) =>
+      nextUrl.pathname === route || nextUrl.pathname.startsWith(`${route}/`)
   );
 
   // Redirect unauthenticated users from protected routes to login
@@ -31,6 +36,18 @@ export default async function middleware(req: NextRequest) {
   if (isAuthRoute && isLoggedIn) {
     const callbackUrl = nextUrl.searchParams.get("callbackUrl") || "/dashboard/analyze";
     return NextResponse.redirect(new URL(callbackUrl, nextUrl.origin));
+  }
+
+  // Redirect unverified users from protected routes to verify-email
+  if (isProtected && isLoggedIn && !isUnverifiedAllowed) {
+    const sessionUser = session as any;
+    const emailVerified = sessionUser?.user?.emailVerified;
+    if (emailVerified === false || emailVerified === undefined) {
+      const callbackUrl = encodeURIComponent(nextUrl.pathname + nextUrl.search);
+      return NextResponse.redirect(
+        new URL(`/verify-email?callbackUrl=${callbackUrl}`, nextUrl.origin)
+      );
+    }
   }
 
   return NextResponse.next();
