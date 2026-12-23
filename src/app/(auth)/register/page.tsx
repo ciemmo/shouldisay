@@ -6,6 +6,9 @@
 import { Suspense } from "react";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import zxcvbn from "zxcvbn";
+import { Eye, EyeOff } from "lucide-react";
+import { PasswordStrengthMeter } from "@/components/ui/PasswordStrengthMeter";
 
 function RegisterForm() {
   const router = useRouter();
@@ -13,6 +16,9 @@ function RegisterForm() {
   const callbackUrl = searchParams.get("callbackUrl") || "/dashboard/analyze";
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [passwordStrength, setPasswordStrength] = useState<string>("");
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -99,35 +105,73 @@ function RegisterForm() {
           />
         </div>
         <div>
-          <label htmlFor="password" className="block text-sm font-medium mb-1">
-            Password
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={8}
-            className="w-full p-2 border border-input bg-background rounded-md text-sm"
-            placeholder="••••••••"
-            disabled={isLoading}
-          />
+          <div className="relative">
+            <input
+              id="password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              required
+              minLength={8}
+              className="w-full p-2 border border-input bg-background rounded-md text-sm pr-10"
+              placeholder="••••••••"
+              disabled={isLoading}
+              onChange={(e) => {
+                const val = e.target.value;
+                if (val.length > 0) {
+                  const result = zxcvbn(val);
+                  const labels = ["Too weak", "Weak", "Fair", "Good", "Strong"];
+                  setPasswordStrength(labels[result.score]);
+                } else {
+                  setPasswordStrength("");
+                }
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+          {passwordStrength && (
+            <p className="text-xs text-muted-foreground">Strength: {passwordStrength}</p>
+          )}
         </div>
         <div>
-          <label htmlFor="confirmPassword" className="block text-sm font-medium mb-1">
-            Confirm Password
-          </label>
-          <input
-            id="confirmPassword"
-            name="confirmPassword"
-            type="password"
-            autoComplete="new-password"
-            required
-            className="w-full p-2 border border-input bg-background rounded-md text-sm"
-            placeholder="••••••••"
-            disabled={isLoading}
-          />
+          <div className="relative">
+            <label htmlFor="confirmPassword" className="block text-sm font-medium mb-1">
+              Confirm Password
+            </label>
+            <input
+              id="confirmPassword"
+              name="confirmPassword"
+              type={showConfirmPassword ? "text" : "password"}
+              autoComplete="new-password"
+              required
+              className="w-full p-2 border border-input bg-background rounded-md text-sm pr-10"
+              placeholder="••••••••"
+              disabled={isLoading}
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
+              aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+            >
+              {showConfirmPassword ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
+            </button>
+          </div>
         </div>
         <button
           type="submit"

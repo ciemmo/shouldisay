@@ -197,7 +197,16 @@ describe("/api/user integration", () => {
       expect(prisma.user.update).toHaveBeenCalledWith({
         where: { id: "test-user-id" },
         data: { name: "Updated Name" },
-        select: { id: true, name: true, email: true, image: true },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          image: true,
+          theme: true,
+          language: true,
+          emailNotifications: true,
+          analysisDefaults: true,
+        },
       });
     });
 

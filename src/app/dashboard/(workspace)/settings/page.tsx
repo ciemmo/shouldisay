@@ -3,7 +3,7 @@
 
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { Button } from "@/components/ui/Button";
@@ -12,79 +12,101 @@ import { Label } from "@/components/ui/Label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
 import { Separator } from "@/components/ui/Separator";
 import { cn } from "@/lib/utils";
-import { User, Lock, Shield, Moon, Sun, Monitor, Save, AlertTriangle, X } from "lucide-react";
+import { User, Lock, Shield, Moon, Sun, Monitor, Save, AlertTriangle, X, Eye, EyeOff } from "lucide-react";
 import { ActiveSessions } from "@/components/dashboard/ActiveSessions";
-import { z } from "zod";
+import { AvatarUpload } from "@/components/ui/AvatarUpload";
 
-const defaultPreferences = {
-  emailNotifications: true,
-  analysisAutoSave: true,
-};
-
-const preferencesSchema = z.object({
-  emailNotifications: z.boolean().optional(),
-  analysisAutoSave: z.boolean().optional(),
-});
-
-function subscribeToStorage(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  return () => window.removeEventListener("storage", onChange);
+interface UserPreferences {
+  theme: string;
+  language: string;
+  emailNotifications: boolean;
+  analysisDefaults: Record<string, unknown>;
 }
 
-function getStoredPreferences() {
-  return typeof window === "undefined"
-    ? ""
-    : window.localStorage.getItem("preferences") ?? "";
-}
-
-function parsePreferences(value: string) {
-  try {
-    const parsed = preferencesSchema.safeParse(JSON.parse(value));
-    return parsed.success
-      ? { ...defaultPreferences, ...parsed.data }
-      : defaultPreferences;
-  } catch (error) {
-    if (error instanceof SyntaxError) return defaultPreferences;
-    throw error;
-  }
+interface UserData {
+  id: string;
+  name: string | null;
+  email: string;
+  image: string | null;
+  theme: string;
+  language: string;
+  emailNotifications: boolean;
+  analysisDefaults: Record<string, unknown> | null;
+  createdAt: string;
+  subscription: {
+    status: string;
+    currentPeriodEnd: string | null;
+    cancelAtPeriodEnd: boolean;
+  } | null;
+  usage: {
+    analysesThisMonth: number;
+    charsThisMonth: number;
+    lastResetDate: string;
+  } | null;
 }
 
 export default function SettingsPage() {
   const { data: session, update } = useSession();
   const { theme, setTheme } = useTheme();
   const [isLoading, setIsLoading] = useState(false);
+  const [prefsLoading, setPrefsLoading] = useState(true);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // Profile state
   const [name, setName] = useState(session?.user?.name ?? "");
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(session?.user?.image ?? null);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Delete account state
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [deletePassword, setDeletePassword] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
+  // Preferences state (from DB)
+  const [preferences, setPreferences] = useState<UserPreferences>({
+    theme: "system",
+    language: "en",
+    emailNotifications: true,
+    analysisDefaults: {},
+  });
 
-  // Preferences state
-  const storedPreferences = useSyncExternalStore(
-    subscribeToStorage,
-    getStoredPreferences,
-    () => ""
-  );
-  const [emailNotificationsOverride, setEmailNotifications] = useState<boolean | null>(null);
-  const [analysisAutoSaveOverride, setAnalysisAutoSave] = useState<boolean | null>(null);
-  const preferences = parsePreferences(storedPreferences);
-  const emailNotifications = emailNotificationsOverride ?? preferences.emailNotifications;
-  const analysisAutoSave = analysisAutoSaveOverride ?? preferences.analysisAutoSave;
   const email = session?.user?.email ?? "";
 
-  const savePreferences = () => {
-    localStorage.setItem(
-      "preferences",
-      JSON.stringify({ emailNotifications, analysisAutoSave })
-    );
-    showMessage("success", "Preferences saved");
+  // Fetch user preferences from DB
+  const fetchPreferences = useCallback(async () => {
+    try {
+      setPrefsLoading(true);
+      const response = await fetch("/api/user", {
+        headers: { "Content-Type": "application/json" },
+      });
+
+      if (response.ok) {
+        const data: UserData = await response.json();
+        setPreferences({
+          theme: data.theme || "system",
+          language: data.language || "en",
+          emailNotifications: data.emailNotifications ?? true,
+          analysisDefaults: data.analysisDefaults || {},
+        });
+        // Sync theme to ThemeProvider if different
+        if (data.theme && data.theme !== theme) {
+          setTheme(data.theme as any);
+        }
+      }
+    } catch (error) {
+      console.error("Failed to fetch preferences:", error);
+    } finally {
+      setPrefsLoading(false);
+    }
+  }, [theme, setTheme]);
+
+  useEffect(() => {
+    fetchPreferences();
+  }, [fetchPreferences]);
+
+  const showMessage = (type: "success" | "error", text: string) => {
+    setMessage({ type, text });
+    setTimeout(() => setMessage(null), 5000);
   };
 
   const handleProfileUpdate = async (e: React.FormEvent) => {
@@ -96,7 +118,7 @@ export default function SettingsPage() {
       const response = await fetch("/api/user", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name?.trim() || null }),
+        body: JSON.stringify({ name: name?.trim() || null, image: avatarUrl }),
       });
 
       if (!response.ok) {
@@ -150,9 +172,38 @@ export default function SettingsPage() {
     }
   };
 
-  const showMessage = (type: "success" | "error", text: string) => {
-    setMessage({ type, text });
-    setTimeout(() => setMessage(null), 5000);
+  const handleSavePreferences = async () => {
+    setIsLoading(true);
+    setMessage(null);
+
+    try {
+      const response = await fetch("/api/user", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          theme: preferences.theme,
+          language: preferences.language,
+          emailNotifications: preferences.emailNotifications,
+          analysisDefaults: preferences.analysisDefaults,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || "Failed to save preferences");
+      }
+
+      // Sync theme to ThemeProvider
+      if (preferences.theme !== theme) {
+        setTheme(preferences.theme as any);
+      }
+
+      showMessage("success", "Preferences saved");
+    } catch (error) {
+      showMessage("error", error instanceof Error ? error.message : "Failed to save preferences");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleDeleteAccount = async (e: React.FormEvent) => {
@@ -177,11 +228,9 @@ export default function SettingsPage() {
         throw new Error(data.error || "Failed to delete account");
       }
 
-      // Sign out after successful deletion
       setShowDeleteModal(false);
       setDeletePassword("");
       showMessage("success", "Account deleted successfully");
-      // Redirect to home page after a brief moment
       setTimeout(() => window.location.href = "/", 1500);
     } catch (error) {
       showMessage("error", error instanceof Error ? error.message : "Failed to delete account");
@@ -189,6 +238,11 @@ export default function SettingsPage() {
       setIsDeleting(false);
     }
   };
+
+  // Delete account state
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const themeOptions = [
     { value: "light", label: "Light", icon: Sun },
@@ -241,7 +295,13 @@ export default function SettingsPage() {
           <CardDescription>Manage your personal information and display name.</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleProfileUpdate} className="space-y-4">
+          <div className="space-y-6">
+            <AvatarUpload
+              currentUrl={avatarUrl}
+              onChange={setAvatarUrl}
+              isLoading={isLoading}
+            />
+            <form onSubmit={handleProfileUpdate} className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="name">Display Name</Label>
@@ -272,6 +332,7 @@ export default function SettingsPage() {
               {isLoading ? "Saving..." : "Save Profile"}
             </Button>
           </form>
+          </div>
         </CardContent>
       </Card>
 
@@ -287,38 +348,83 @@ export default function SettingsPage() {
         <CardContent>
           <form onSubmit={handlePasswordChange} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="currentPassword">Current Password</Label>
-              <Input
-                id="currentPassword"
-                type="password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="••••••••"
-                disabled={isLoading}
-              />
+              <div className="relative">
+                <Label htmlFor="currentPassword">Current Password</Label>
+                <Input
+                  id="currentPassword"
+                  type={showCurrentPassword ? "text" : "password"}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="••••••••"
+                  disabled={isLoading}
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
+                  aria-label={showCurrentPassword ? "Hide password" : "Show password"}
+                >
+                  {showCurrentPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="newPassword">New Password</Label>
-              <Input
-                id="newPassword"
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="••••••••"
-                minLength={8}
-                disabled={isLoading}
-              />
+              <div className="relative">
+                <Label htmlFor="newPassword">New Password</Label>
+                <Input
+                  id="newPassword"
+                  type={showNewPassword ? "text" : "password"}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="••••••••"
+                  minLength={8}
+                  disabled={isLoading}
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewPassword(!showNewPassword)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
+                  aria-label={showNewPassword ? "Hide password" : "Show password"}
+                >
+                  {showNewPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="confirmPassword">Confirm New Password</Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="••••••••"
-                disabled={isLoading}
-              />
+              <div className="relative">
+                <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                <Input
+                  id="confirmPassword"
+                  type={showConfirmPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="••••••••"
+                  disabled={isLoading}
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
+                  aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
             </div>
             <Button type="submit" disabled={isLoading || !currentPassword || !newPassword || !confirmPassword} className="gap-2">
               <Save className="h-4 w-4" />
@@ -348,17 +454,19 @@ export default function SettingsPage() {
                   <button
                     key={option.value}
                     type="button"
-                    onClick={() => setTheme(option.value)}
+                    onClick={() => {
+                      setPreferences(prev => ({ ...prev, theme: option.value }));
+                    }}
                     className={cn(
                       "relative p-4 rounded-lg border-2 transition-all flex flex-col items-center gap-2",
-                      theme === option.value
+                      preferences.theme === option.value
                         ? "border-brand bg-brand-muted"
                         : "border-border hover:border-brand-border hover:bg-accent"
                     )}
                   >
                     <Icon className="h-6 w-6" />
                     <span className="font-medium text-sm">{option.label}</span>
-                    {theme === option.value && (
+                    {preferences.theme === option.value && (
                       <div className="absolute top-2 right-2 h-5 w-5 bg-brand text-brand-foreground rounded-full flex items-center justify-center">
                         <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
                           <polyline points="20 6 9 17 4 12" />
@@ -386,8 +494,8 @@ export default function SettingsPage() {
                 </div>
                 <input
                   type="checkbox"
-                  checked={emailNotifications}
-                  onChange={(e) => setEmailNotifications(e.target.checked)}
+                  checked={preferences.emailNotifications}
+                  onChange={(e) => setPreferences(prev => ({ ...prev, emailNotifications: e.target.checked }))}
                   className="h-4 w-4 rounded border-input accent-brand focus:ring-brand"
                 />
               </label>
@@ -400,17 +508,27 @@ export default function SettingsPage() {
                 </div>
                 <input
                   type="checkbox"
-                  checked={analysisAutoSave}
-                  onChange={(e) => setAnalysisAutoSave(e.target.checked)}
+                  checked={(preferences.analysisDefaults?.autoSave as boolean) ?? true}
+                  onChange={(e) =>
+                    setPreferences(prev => ({
+                      ...prev,
+                      analysisDefaults: { ...prev.analysisDefaults, autoSave: e.target.checked },
+                    }))
+                  }
                   className="h-4 w-4 rounded border-input accent-brand focus:ring-brand"
                 />
               </label>
             </div>
           </div>
 
-          <Button onClick={savePreferences} className="gap-2" variant="outline">
+          <Button
+            onClick={handleSavePreferences}
+            disabled={isLoading || prefsLoading}
+            className="gap-2"
+            variant="outline"
+          >
             <Save className="h-4 w-4" />
-            Save Preferences
+            {isLoading ? "Saving..." : "Save Preferences"}
           </Button>
         </CardContent>
       </Card>

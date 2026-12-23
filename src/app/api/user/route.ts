@@ -8,6 +8,10 @@ import { z } from "zod";
 
 const updateProfileSchema = z.object({
   name: z.string().max(100).nullable().optional(),
+  theme: z.enum(["light", "dark", "system"]).optional(),
+  language: z.string().max(10).optional(),
+  emailNotifications: z.boolean().optional(),
+  analysisDefaults: z.record(z.any()).optional(),
 });
 
 export async function GET() {
@@ -24,6 +28,10 @@ export async function GET() {
         name: true,
         email: true,
         image: true,
+        theme: true,
+        language: true,
+        emailNotifications: true,
+        analysisDefaults: true,
         createdAt: true,
         subscription: {
           select: {
@@ -70,12 +78,19 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    const { name } = validated.data;
+    const { name, theme, language, emailNotifications, analysisDefaults } = validated.data;
+
+    const updateData: Record<string, unknown> = {};
+    if (name !== undefined) updateData.name = name;
+    if (theme !== undefined) updateData.theme = theme;
+    if (language !== undefined) updateData.language = language;
+    if (emailNotifications !== undefined) updateData.emailNotifications = emailNotifications;
+    if (analysisDefaults !== undefined) updateData.analysisDefaults = analysisDefaults;
 
     const user = await prisma.user.update({
       where: { id: session.user.id },
-      data: { name },
-      select: { id: true, name: true, email: true, image: true },
+      data: updateData,
+      select: { id: true, name: true, email: true, image: true, theme: true, language: true, emailNotifications: true, analysisDefaults: true },
     });
 
     return NextResponse.json(user);

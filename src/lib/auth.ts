@@ -21,6 +21,7 @@ const loginSchema = z.object({
   password: z.string().min(8),
   twoFactorCode: z.string().length(6).optional(), // Optional - only required if 2FA enabled
   backupCode: z.string().optional(), // Optional - backup code for recovery
+  rememberMe: z.string().optional(), // "true" when remember me is checked
 });
 
 // Type for user object with custom device properties from authorize callback
@@ -30,11 +31,12 @@ interface UserWithDevice extends NextAuthUser {
   deviceOs?: string;
   deviceType?: string;
   deviceIp?: string;
+  rememberMe?: boolean;
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
-  session: { strategy: "jwt" },
+  session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 }, // 30 days
   trustHost: true,
   pages: {
     signIn: "/login",
@@ -53,7 +55,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const validated = loginSchema.safeParse(credentials);
         if (!validated.success) return null;
 
-        const { email, password, twoFactorCode, backupCode } = validated.data;
+        const { email, password, twoFactorCode, backupCode, rememberMe } = validated.data;
         const user = await prisma.user.findUnique({ where: { email } });
         if (!user?.passwordHash) return null;
 
@@ -163,6 +165,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             deviceOs: os,
             deviceType: deviceType,
             deviceIp: ipAddress,
+            rememberMe: rememberMe === "true",
           };
         }
 
@@ -171,6 +174,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           name: user.name,
           image: user.image,
+          rememberMe: rememberMe === "true",
         };
       },
     }),
@@ -243,6 +247,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           } catch (error) {
             console.error("Failed to create/link device:", error);
           }
+        }
+
+        // Store rememberMe flag in token for session duration handling
+        if (userWithDevice.rememberMe !== undefined) {
+          token.rememberMe = userWithDevice.rememberMe;
         }
       }
       if (account) {
