@@ -9,8 +9,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import { cn } from "@/lib/utils";
-import {
+import { cn } from "@/lib/utils";import {
   MessageSquare,
   ChevronRight,
   ChevronLeft,
@@ -213,11 +212,25 @@ export default function HistoryPage() {
       <Card>
         <CardContent className="pt-0">
           {isLoading ? (
-            <div className="py-12 text-center">
-              <div className="inline-flex items-center gap-2 text-muted-foreground">
-                <div className="h-5 w-5 animate-spin border-2 border-primary border-t-transparent rounded-full" />
-                <span>Loading history...</span>
-              </div>
+            <div className="py-12 space-y-4">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="p-4 hover:bg-accent/50 transition-colors animate-pulse">
+                  <div className="flex items-center gap-4">
+                    <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-muted" />
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div className="h-4 bg-muted rounded w-3/4" />
+                      <div className="h-3 bg-muted rounded w-1/2" />
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      <div className="h-3 bg-muted rounded w-1/3" />
+                    </div>
+                  </div>
+                  <div className="mt-2 flex gap-2 text-xs text-muted-foreground">
+                    <div className="h-3 bg-muted rounded w-1/3" />
+                    <div className="h-3 bg-muted rounded w-1/4" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : filteredAnalyses.length === 0 ? (
             <div className="py-12 text-center">
@@ -241,7 +254,7 @@ export default function HistoryPage() {
                     <Link
                       key={analysis.id}
                       href={`/dashboard/analyze?id=${analysis.id}`}
-                      className="flex items-center gap-4 p-4 hover:bg-accent/50 transition-colors group"
+                      className="flex items-center gap-4 p-4 hover:bg-accent/50 transition-colors group relative"
                     >
                       <div className={cn("flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center", vConfig.color)}>
                         <Badge variant="outline" className="text-xs">
@@ -284,6 +297,39 @@ export default function HistoryPage() {
                               Conversation
                             </span>
                           )}
+                        </div>
+                      </div>
+                      {/* Hover Preview Card */}
+                      <div className="absolute right-0 top-0 full-height hidden md:block group-hover:flex flex-col items-end gap-1 p-2 bg-card border border-border rounded-lg shadow-lg z-20">
+                        <div className="flex items-center gap-1 text-xs">
+                          <span className="font-medium">Verdict:</span>
+                          <Badge variant="outline" className={cn(vConfig.color.replace("bg-", "bg-").replace("text-", "text-"))}>
+                            {vConfig.label}
+                          </Badge>
+                        </div>
+                        <div className="flex items-center gap-1 text-xs">
+                          <span className="font-medium">Severity:</span>
+                          <span className="font-medium">{analysis.severity.level}/5</span>
+                        </div>
+                        {analysis.categories?.length && analysis.categories.length > 0 && (
+                          <div className="flex items-start gap-1 text-xs mt-1">
+                            <span className="font-medium">Categories:</span>
+                            <div className="flex flex-wrap gap-1">
+                              {analysis.categories.slice(0, 3).map((cat, i) => (
+                                <Badge key={i} variant="outline" className="text-[10px]">
+                                  {cat.label}
+                                </Badge>
+                              ))}
+                              {analysis.categories.length > 3 && (
+                                <Badge variant="outline" className="text-[10px] bg-muted">
+                                  +{analysis.categories.length - 3}
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                        <div className="text-[10px] text-muted-foreground mt-1">
+                          Click to view full analysis
                         </div>
                       </div>
                       <ChevronRight className="h-5 w-5 text-muted-foreground flex-shrink-0" />

@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Label } from "@/components/ui/Label";
-import { Loader2, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, RotateCcw, TrendingUp, Lock, Users, UserPlus, Settings, Target, BarChart2, AlertCircle, TrendingDown, Minus, HelpCircle, MinusCircle } from "lucide-react";
+import { Loader2, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, RotateCcw, TrendingUp, Lock, Users, UserPlus, Settings, Target, BarChart2, AlertCircle, TrendingDown, Minus, HelpCircle, MinusCircle, Copy, Link as LinkIcon, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ConversationTimeline } from "@/components/analysis/ConversationTimeline";
 import { FeedbackButtons } from "@/components/analysis/FeedbackButtons";
@@ -101,6 +101,7 @@ function AnalyzeContent() {
   const analysisId = searchParams.get("id");
 
   const [text, setText] = useState("");
+  const [wordCount, setWordCount] = useState(0);
   const [conversationHistory, setConversationHistory] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<AnalysisResult | null>(null);
@@ -113,6 +114,10 @@ function AnalyzeContent() {
   const [hasCustomizedAudience, setHasCustomizedAudience] = useState(false);
   const [showCustomAudienceModal, setShowCustomAudienceModal] = useState(false);
   const [customAudiences, setCustomAudiences] = useState<AudienceProfile[]>([]);
+  const [shareCopied, setShareCopied] = useState(false);
+  const [textHistory, setTextHistory] = useState<string[]>([""]);
+  const [historyIndex, setHistoryIndex] = useState(0);
+  const [showShortcuts, setShowShortcuts] = useState(false);
   const isLoadingHistory = Boolean(analysisId && loadedAnalysisId !== analysisId);
 
   const isPro = session?.user?.subscriptionStatus !== "FREE" && session?.user?.subscriptionStatus !== "CANCELED" && session?.user?.subscriptionStatus !== "PAST_DUE";
@@ -172,6 +177,10 @@ function AnalyzeContent() {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    await submitAnalysis();
+  };
+
+  const submitAnalysis = async () => {
     if (!text.trim() || isLoading) return;
 
     setIsLoading(true);
@@ -204,13 +213,64 @@ function AnalyzeContent() {
     }
   };
 
+  // Keyboard shortcuts: Cmd+Enter to analyze, Esc to clear, Cmd+Z to undo, Cmd+Y to redo, ? for help
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        submitAnalysis();
+      }
+      if (e.key === "Escape" && !isLoading && !isLoadingHistory) {
+        e.preventDefault();
+        handleClear();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === "z" && !isLoading && !isLoadingHistory) {
+        e.preventDefault();
+        handleUndo();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === "y" && !isLoading && !isLoadingHistory) {
+        e.preventDefault();
+        handleRedo();
+      }
+      if (e.key === "?" && !isLoading && !isLoadingHistory) {
+        e.preventDefault();
+        setShowShortcuts(prev => !prev);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [text, isLoading, isLoadingHistory, textHistory, historyIndex]);
+
   const handleClear = () => {
     setText("");
     setResult(null);
     setError("");
     setCharCount(0);
+    setWordCount(0);
+    setTextHistory([""]);
+    setHistoryIndex(0);
     // Clear URL param
     router.push("/dashboard/analyze");
+  };
+
+  const handleUndo = () => {
+    if (historyIndex > 0) {
+      const newIndex = historyIndex - 1;
+      setHistoryIndex(newIndex);
+      setText(textHistory[newIndex]);
+      setCharCount(textHistory[newIndex].length);
+      setWordCount(textHistory[newIndex].trim().split(/\s+/).filter(Boolean).length);
+    }
+  };
+
+  const handleRedo = () => {
+    if (historyIndex < textHistory.length - 1) {
+      const newIndex = historyIndex + 1;
+      setHistoryIndex(newIndex);
+      setText(textHistory[newIndex]);
+      setCharCount(textHistory[newIndex].length);
+      setWordCount(textHistory[newIndex].trim().split(/\s+/).filter(Boolean).length);
+    }
   };
 
   const handleNewAnalysis = () => {
@@ -249,11 +309,43 @@ function AnalyzeContent() {
           </p>
         </div>
         {result && (
-          <Button variant="outline" onClick={handleNewAnalysis} className="gap-2" size="sm">
-            <RotateCcw className="h-4 w-4" />
-            New Analysis
-          </Button>
+          <>
+            <Button variant="outline" onClick={handleNewAnalysis} className="gap-2" size="sm">
+              <RotateCcw className="h-4 w-4" />
+              New Analysis
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                navigator.clipboard.writeText(`${window.location.origin}/dashboard/analyze?id=${result.id}`);
+                setShareCopied(true);
+                setTimeout(() => setShareCopied(false), 2000);
+              }}
+              className="gap-2 size-sm"
+            >
+              {shareCopied ? (
+                <>
+                  <CheckCircle className="h-4 w-4" />
+                  Copied!
+                </>
+              ) : (
+                <>
+                  <LinkIcon className="h-4 w-4" />
+                  Share Link
+                </>
+              )}
+            </Button>
+          </>
         )}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setShowShortcuts(prev => !prev)}
+          className="ml-2 hover:bg-accent"
+          aria-label="Keyboard shortcuts"
+        >
+          <HelpCircle className="h-4 w-4" />
+        </Button>
       </div>
 
       <div className="flex items-center gap-4 text-sm text-muted-foreground">
@@ -276,6 +368,13 @@ function AnalyzeContent() {
                 const val = e.target.value;
                 setText(val);
                 setCharCount(val.length);
+                setWordCount(val.trim().split(/\s+/).filter(Boolean).length);
+                // Track history for undo/redo (truncate any redo-ahead entries)
+                setTextHistory(prev => {
+                  const next = [...prev.slice(0, historyIndex + 1), val];
+                  return next.slice(-50); // Cap at 50 entries
+                });
+                setHistoryIndex(prev => Math.min(prev + 1, 49));
               }}
               placeholder="Paste your message here... (email, text, Slack message, tweet draft, etc.)"
               className="min-h-[150px] resize-y"
@@ -414,9 +513,30 @@ function AnalyzeContent() {
             </div>
 
             <div className="flex items-center justify-between">
-              <span className={cn("text-sm", charCount > maxChars * 0.9 ? "text-orange-600" : "text-muted-foreground")}>
-                {charCount} / {maxChars} characters
-              </span>
+              <div className="flex items-center gap-4 text-sm">
+                <span className={cn(
+                  "font-medium",
+                  charCount > maxChars * 0.95 ? "text-destructive" :
+                  charCount > maxChars * 0.8 ? "text-orange-600" :
+                  "text-muted-foreground"
+                )}>
+                  {charCount} / {maxChars} characters
+                </span>
+                <span className="text-muted-foreground">
+                  {wordCount} words
+                </span>
+              </div>
+              <div className="w-full md:w-48 h-1.5 bg-muted rounded-full overflow-hidden">
+                <div
+                  className={cn(
+                    "h-full transition-all duration-300",
+                    charCount > maxChars * 0.95 ? "bg-destructive" :
+                    charCount > maxChars * 0.8 ? "bg-orange-500" :
+                    "bg-brand"
+                  )}
+                  style={{ width: `${Math.min((charCount / maxChars) * 100, 100)}%` }}
+                />
+              </div>
               <div className="flex gap-2">
                 <Button type="button" variant="outline" onClick={handleClear} disabled={isLoading || isLoadingHistory || !text}>
                   Clear
@@ -723,6 +843,49 @@ function AnalyzeContent() {
               }}
               onCancel={() => setShowCustomAudienceModal(false)}
             />
+          </div>
+        </div>
+      )}
+
+      {/* Keyboard Shortcuts Help Overlay */}
+      {showShortcuts && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={() => setShowShortcuts(false)}>
+          <div className="bg-card p-6 rounded-xl shadow-2xl border w-full max-w-md" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold">Keyboard Shortcuts</h2>
+              <button
+                onClick={() => setShowShortcuts(false)}
+                className="hover:text-muted-foreground"
+                aria-label="Close shortcuts help"
+              >
+                <XCircle className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-2 rounded bg-muted/50">
+                <span className="text-sm font-mono">⌘/Ctrl + Enter</span>
+                <span className="text-sm text-muted-foreground">Analyze tone</span>
+              </div>
+              <div className="flex items-center justify-between p-2 rounded bg-muted/50">
+                <span className="text-sm font-mono">Esc</span>
+                <span className="text-sm text-muted-foreground">Clear text & results</span>
+              </div>
+              <div className="flex items-center justify-between p-2 rounded bg-muted/50">
+                <span className="text-sm font-mono">⌘/Ctrl + Z</span>
+                <span className="text-sm text-muted-foreground">Undo</span>
+              </div>
+              <div className="flex items-center justify-between p-2 rounded bg-muted/50">
+                <span className="text-sm font-mono">⌘/Ctrl + Y</span>
+                <span className="text-sm text-muted-foreground">Redo</span>
+              </div>
+              <div className="flex items-center justify-between p-2 rounded bg-muted/50">
+                <span className="text-sm font-mono">?</span>
+                <span className="text-sm text-muted-foreground">Show this help</span>
+              </div>
+            </div>
+            <p className="mt-6 text-xs text-muted-foreground text-center">
+              Press <span className="font-mono">?</span> again to close
+            </p>
           </div>
         </div>
       )}

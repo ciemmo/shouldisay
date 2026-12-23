@@ -159,6 +159,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             email: user.email,
             name: user.name,
             image: user.image,
+            emailVerified: user.emailVerified,
             // Store device info for jwt callback
             deviceFingerprint: fingerprint,
             deviceBrowser: browser,
@@ -174,6 +175,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           name: user.name,
           image: user.image,
+          emailVerified: user.emailVerified,
           rememberMe: rememberMe === "true",
         };
       },
@@ -265,6 +267,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (sessionToken.emailVerified !== undefined) {
           token.emailVerified = sessionToken.emailVerified;
         }
+      }
+
+      if (!user && token.id && token.emailVerified !== true) {
+        const account = await prisma.user.findUnique({
+          where: { id: String(token.id) },
+          select: { emailVerified: true },
+        });
+        token.emailVerified = !!account?.emailVerified;
       }
 
       return token;

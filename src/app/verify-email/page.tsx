@@ -11,7 +11,7 @@ export default async function VerifyEmailPage({
 }: {
   searchParams: { token?: string };
 }) {
-  const token = searchParams.token;
+  const { token } = await searchParams;
   const session = await auth();
 
   // If already verified, redirect to dashboard
@@ -21,7 +21,11 @@ export default async function VerifyEmailPage({
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <VerifyEmailClient initialToken={token} isLoggedIn={!!session} />
+      <VerifyEmailClient
+        initialToken={token}
+        isLoggedIn={!!session}
+        userEmail={session?.user?.email ?? undefined}
+      />
     </Suspense>
   );
 }
