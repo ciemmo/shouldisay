@@ -272,6 +272,18 @@ export class ABTestManager {
   }
 
   /**
+   * Get experiment assignment for a specific experiment and identifier
+   */
+  getAssignment(
+    experimentId: string,
+    identifier: string,
+    type: "user" | "session" = "user"
+  ): ExperimentAssignment | null {
+    const key = `${type}:${identifier}`;
+    return this.assignments.get(key)?.find(a => a.experimentId === experimentId) ?? null;
+  }
+
+  /**
    * Simple string hash for deterministic assignment
    */
   private hashString(str: string): number {
@@ -403,4 +415,36 @@ export function getExperimentConfig(
   config.useCalibration = tempConfig.useCalibration;
 
   return config;
+}
+
+/**
+ * Get experiment assignments for all active experiments for a user/session
+ * Returns mapping of experimentId -> { variantId, config }
+ * Used for tracking which variants were applied in analysis results
+ */
+export function getExperimentAssignments(
+  userId: string | undefined,
+  sessionId: string | undefined
+): Record<string, { variantId: string; config: Record<string, unknown> }> {
+  const identifier = userId || sessionId || "anonymous";
+  const type = userId ? "user" : "session";
+  const assignments: Record<string, { variantId: string; config: Record<string, unknown> }> = {};
+
+  const activeExperiments = abTestManager.listExperiments().filter(
+    e => e.status === "running"
+  );
+
+  for (const experiment of activeExperiments) {
+    const assignment = abTestManager.getAssignment(experiment.id, identifier, type);
+
+    if (assignment) {
+      const variant = experiment.variants.find((v: { id: string }) => v.id === assignment.variantId);
+      assignments[experiment.id] = {
+        variantId: assignment.variantId,
+        config: variant?.config || {},
+      };
+    }
+  }
+
+  return assignments;
 }

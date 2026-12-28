@@ -8,6 +8,17 @@ import { analyzeText, type ExplainabilityResult } from "@/lib/ml/pipeline";
 import { getAllPresetAudiences, AudienceProfile } from "@/lib/ml/audience";
 import { prisma } from "@/lib/db";
 import { Prisma } from "@prisma/client";
+import { initializeExperiments } from "@/lib/ml/init";
+
+// Lazy initialization flag for A/B testing experiments
+let experimentsInitialized = false;
+
+async function ensureExperimentsInitialized() {
+  if (!experimentsInitialized) {
+    await initializeExperiments();
+    experimentsInitialized = true;
+  }
+}
 
 // Input validation
 const audienceTraitsSchema = z.object({
@@ -72,6 +83,9 @@ const PRESET_AUDIENCE_IDS = getAllPresetAudiences().map(a => a.id);
 
 export async function POST(request: NextRequest) {
   try {
+    // Ensure A/B testing experiments are initialized
+    await ensureExperimentsInitialized();
+
     // Get authenticated user
     const session = await auth();
     if (!session?.user) {
@@ -183,6 +197,8 @@ export async function POST(request: NextRequest) {
       text,
       conversationHistory: limits.contextAnalysis ? conversationHistory : undefined,
       audience: resolvedAudience,
+      userId: user.id,
+      sessionId: session.user.id, // Use user id as session identifier for experiment assignment
     });
 
     // Apply tier restrictions to response

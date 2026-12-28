@@ -15,6 +15,7 @@ import { getCachedAnalysis, setCachedAnalysis, getQuantizationInfo } from "./cac
 import { extractMessageContext, generateDynamicExplanation, generateDynamicSuggestions } from "./rules/dynamicFeedback";
 import { AudienceProfile, calculateAudienceModifiers, DEFAULT_AUDIENCE, getPresetAudience } from "./audience";
 import { getCircuitBreaker, CircuitState, initializeAnalysisQueue, getAnalysisQueue, healthChecker } from "./health";
+import { getExperimentConfig, getExperimentAssignments } from "./abTesting";
 
 // Mock mode for testing - returns instant fake results
 const MOCK_MODE = process.env.ML_MOCK_MODE === "true";
@@ -24,6 +25,9 @@ export interface AnalysisInput {
   conversationHistory?: string[];
   audience?: AudienceProfile | string; // AudienceProfile object or preset ID
   userId?: string; // For personalized feedback-based adjustments
+  sessionId?: string; // For session-based experiment assignment
+  experimentConfig?: Record<string, unknown>; // Pre-resolved A/B test config
+  experimentAssignments?: Record<string, { variantId: string; config: Record<string, unknown> }>; // A/B test variant tracking
 }
 
 /**
@@ -84,6 +88,7 @@ export interface AnalysisResult {
     audienceName?: string;
     cacheHit?: boolean;
     quantized?: boolean;
+    experiments?: Record<string, string>; // experimentId -> variantId
   };
 }
 
@@ -292,6 +297,28 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
     }
   }
 
+  // Resolve A/B test experiment config and assignments
+  const { sessionId, experimentConfig: inputExperimentConfig, experimentAssignments: inputExperimentAssignments } = input;
+  let experimentConfig: Record<string, unknown>;
+  let experimentAssignments: Record<string, { variantId: string; config: Record<string, unknown> }>;
+
+  if (inputExperimentConfig) {
+    experimentConfig = inputExperimentConfig;
+  } else {
+    experimentConfig = getExperimentConfig(userId, sessionId);
+  }
+
+  if (inputExperimentAssignments) {
+    experimentAssignments = inputExperimentAssignments;
+  } else {
+    experimentAssignments = getExperimentAssignments(userId, sessionId);
+  }
+
+  // Extract variant-specific config
+  const crossEncoderWeight = (experimentConfig.crossEncoderWeight as number) ?? 0.3;
+  const useCalibration = (experimentConfig.useCalibration as boolean) ?? true;
+  const severityThresholds = (experimentConfig.severityThresholds as number[]) ?? [0.15, 0.35, 0.6, 0.8];
+
   // Check for red flags first (always run, even before ML)
   const redFlags = checkRedFlags(text);
 
@@ -347,14 +374,27 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
 
     // Calibrate model outputs using temperature scaling
     // Ensures confidence scores are well-calibrated probabilities
-    const calibrated = calibrateAllModelOutputs(
-      sentimentResult,
-      emotionResult,
-      toneResult,
-      sarcasmResult,
-      crossEncoderResult, // Cross-encoder results now included
-      DEFAULT_CALIBRATION
-    );
+    // Can be disabled via A/B test experiment (useCalibration=false)
+    let calibrated: ReturnType<typeof calibrateAllModelOutputs>;
+    if (useCalibration) {
+      calibrated = calibrateAllModelOutputs(
+        sentimentResult,
+        emotionResult,
+        toneResult,
+        sarcasmResult,
+        crossEncoderResult,
+        DEFAULT_CALIBRATION
+      );
+    } else {
+      // Use raw model outputs without calibration
+      calibrated = {
+        sentiment: sentimentResult,
+        emotions: emotionResult,
+        toneResults: toneResult,
+        sarcasmResult: sarcasmResult,
+        crossEncoderResults: crossEncoderResult,
+      };
+    }
 
     // Combine ML results (broad sentiment/emotion + fine-tuned tone categories + sarcasm)
     const mlCategories = combineCategories(
@@ -364,8 +404,15 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
       calibrated.sarcasmResult
     );
 
-    // Cross-encoder results now integrated
-    const allCategories = [...mlCategories, ...calibrated.crossEncoderResults, ...heuristicResult.categories];
+    // Cross-encoder results now integrated (weighted by A/B test experiment config)
+    const weightedCrossEncoderResults = crossEncoderWeight > 0
+      ? calibrated.crossEncoderResults.map(c => ({
+          ...c,
+          score: Math.min(1, c.score * crossEncoderWeight),
+        }))
+      : [];
+
+    const allCategories = [...mlCategories, ...weightedCrossEncoderResults, ...heuristicResult.categories];
 
     // Deduplicate categories by category key (keep highest score)
     let dedupedCategories = Object.values(
@@ -401,7 +448,8 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
     const severityProbability = applyMetaClassifier(metaFeatures, TRAINED_META_WEIGHTS);
 
     // Convert probability to severity level (1-5)
-    const metaSeverity = probabilityToSeverity(severityProbability);
+    // Uses custom thresholds from A/B test experiment config if provided
+    const metaSeverity = probabilityToSeverityWithThresholds(severityProbability, severityThresholds);
 
     // Apply audience severity adjustment
     const adjustedSeverityLevel = Math.max(1, Math.min(5, metaSeverity.level + Math.round(audienceModifiers.severityAdjustment * 4))) as SeverityResult["level"];
@@ -464,6 +512,9 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
         audienceName: audienceProfile.name,
         cacheHit,
         quantized: true, // All models are INT8 quantized
+        experiments: Object.fromEntries(
+          Object.entries(experimentAssignments).map(([expId, { variantId }]) => [expId, variantId])
+        ),
       },
     };
 
@@ -520,6 +571,9 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
         audienceName: audienceProfile.name,
         cacheHit: false,
         quantized: false,
+        experiments: Object.fromEntries(
+          Object.entries(experimentAssignments).map(([expId, { variantId }]) => [expId, variantId])
+        ),
       },
     };
   }
@@ -1133,6 +1187,27 @@ function determineVerdict(
   if (adjustedLevel >= 3) return "CAUTION";
   if (adjustedLevel === 2 && sentiment.label === "NEGATIVE") return "CAUTION";
   return "OK";
+}
+
+/**
+ * Convert meta-classifier probability to severity level (1-5) using custom thresholds.
+ * thresholds[0] = threshold for level 2, thresholds[1] = level 3, etc.
+ * Default: [0.15, 0.35, 0.6, 0.8]
+ */
+function probabilityToSeverityWithThresholds(
+  probability: number,
+  thresholds: number[] = [0.15, 0.35, 0.6, 0.8]
+): { level: 1 | 2 | 3 | 4 | 5; label: string } {
+  let level: 1 | 2 | 3 | 4 | 5;
+
+  if (probability >= (thresholds[3] ?? 0.8)) level = 5;
+  else if (probability >= (thresholds[2] ?? 0.6)) level = 4;
+  else if (probability >= (thresholds[1] ?? 0.35)) level = 3;
+  else if (probability >= (thresholds[0] ?? 0.15)) level = 2;
+  else level = 1;
+
+  const labels = { 1: "Minimal", 2: "Low", 3: "Moderate", 4: "High", 5: "Severe" };
+  return { level, label: labels[level] };
 }
 
 /**

@@ -45,6 +45,8 @@ model User {
   auditLogs              AuditLog[]
   devices                Device[]
   apiKeys                ApiKey[]
+  experimentAssignments  ExperimentAssignment[]
+  experimentResults      ExperimentResult[]
 }
 
 model Analysis {
@@ -257,5 +259,59 @@ model ApiKey {
 
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
+}
+
+model Experiment {
+  id            String     @id @default(cuid())
+  name          String
+  description   String
+  status        String     @default("draft") // draft, running, paused, completed
+  variants      Json       // Array of { id, name, weight, config }
+  targetMetric  String     // verdict_accuracy | user_satisfaction | engagement | severity_calibration
+  minimumSampleSize Int
+  confidenceLevel Float    // e.g. 0.95
+  startDate     DateTime?
+  endDate       DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  assignments   ExperimentAssignment[]
+  results       ExperimentResult[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model ExperimentAssignment {
+  id           String   @id @default(cuid())
+  experimentId String
+  userId       String?
+  sessionId    String?
+  variantId    String
+  assignedAt   DateTime @default(now())
+
+  experiment   Experiment @relation(fields: [experimentId], references: [id], onDelete: Cascade)
+  user         User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([experimentId])
+  @@index([userId])
+  @@index([sessionId])
+}
+
+model ExperimentResult {
+  id           String   @id @default(cuid())
+  experimentId String
+  variantId    String
+  userId       String?
+  timestamp    DateTime @default(now())
+  metrics      Json     // e.g. { verdict: 1, satisfaction: 0.8, ... }
+  metadata     Json?
+
+  experiment   Experiment @relation(fields: [experimentId], references: [id], onDelete: Cascade)
+  user         User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([experimentId])
+  @@index([variantId])
   @@index([userId])
 }
