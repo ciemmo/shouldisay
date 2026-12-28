@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/Label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
 import { Separator } from "@/components/ui/Separator";
 import { cn } from "@/lib/utils";
+import { useSafeTranslations } from "@/lib/useSafeTranslations";
 import { User, Lock, Shield, Moon, Sun, Monitor, Save, AlertTriangle, X, Eye, EyeOff } from "lucide-react";
 import { ActiveSessions } from "@/components/dashboard/ActiveSessions";
 import { AvatarUpload } from "@/components/ui/AvatarUpload";
@@ -46,6 +47,7 @@ interface UserData {
 }
 
 export default function SettingsPage() {
+  const t = useSafeTranslations();
   const { data: session, update } = useSession();
   const { theme, setTheme } = useTheme();
   const [isLoading, setIsLoading] = useState(false);
@@ -251,12 +253,12 @@ export default function SettingsPage() {
   ] as const;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div id="main-content" className="max-w-3xl mx-auto space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold">Settings</h1>
+        <h1 className="text-3xl font-bold">{t("settings.title")}</h1>
         <p className="text-muted-foreground mt-1">
-          Manage your profile, preferences, and account settings.
+          {t("settings.subtitle")}
         </p>
       </div>
 
@@ -292,7 +294,7 @@ export default function SettingsPage() {
             <User className="h-5 w-5 text-brand" />
             <CardTitle>Profile</CardTitle>
           </div>
-          <CardDescription>Manage your personal information and display name.</CardDescription>
+          <CardDescription>{t("settings.profileDesc")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-6">
@@ -304,7 +306,7 @@ export default function SettingsPage() {
             <form onSubmit={handleProfileUpdate} className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="name">Display Name</Label>
+                <Label htmlFor="name">{t("settings.displayName")}</Label>
                 <Input
                   id="name"
                   value={name ?? session?.user?.name ?? ""}
@@ -314,7 +316,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t("settings.email")}</Label>
                 <Input
                   id="email"
                   type="email"
@@ -329,7 +331,7 @@ export default function SettingsPage() {
             </div>
             <Button type="submit" disabled={isLoading} className="gap-2">
               <Save className="h-4 w-4" />
-              {isLoading ? "Saving..." : "Save Profile"}
+              {isLoading ? t("settings.saving") : t("settings.saveProfile")}
             </Button>
           </form>
           </div>
@@ -343,13 +345,13 @@ export default function SettingsPage() {
             <Lock className="h-5 w-5 text-brand" />
             <CardTitle>Security</CardTitle>
           </div>
-          <CardDescription>Change your password to keep your account secure.</CardDescription>
+          <CardDescription>{t("settings.securityDesc")}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handlePasswordChange} className="space-y-4">
             <div className="space-y-1.5">
               <div className="relative">
-                <Label htmlFor="currentPassword">Current Password</Label>
+                <Label htmlFor="currentPassword">{t("settings.currentPassword")}</Label>
                 <Input
                   id="currentPassword"
                   type={showCurrentPassword ? "text" : "password"}
@@ -375,7 +377,7 @@ export default function SettingsPage() {
             </div>
             <div className="space-y-1.5">
               <div className="relative">
-                <Label htmlFor="newPassword">New Password</Label>
+                <Label htmlFor="newPassword">{t("settings.newPassword")}</Label>
                 <Input
                   id="newPassword"
                   type={showNewPassword ? "text" : "password"}
@@ -402,7 +404,7 @@ export default function SettingsPage() {
             </div>
             <div className="space-y-1.5">
               <div className="relative">
-                <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                <Label htmlFor="confirmPassword">{t("settings.confirmPassword")}</Label>
                 <Input
                   id="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
@@ -428,7 +430,7 @@ export default function SettingsPage() {
             </div>
             <Button type="submit" disabled={isLoading || !currentPassword || !newPassword || !confirmPassword} className="gap-2">
               <Save className="h-4 w-4" />
-              {isLoading ? "Changing..." : "Change Password"}
+              {isLoading ? t("settings.changing") : t("settings.changePassword")}
             </Button>
           </form>
         </CardContent>
@@ -441,12 +443,12 @@ export default function SettingsPage() {
             <Shield className="h-5 w-5 text-brand" />
             <CardTitle>Preferences</CardTitle>
           </div>
-          <CardDescription>Customize your ShouldISay experience.</CardDescription>
+          <CardDescription>{t("settings.preferencesDesc")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Theme */}
           <div className="space-y-4">
-            <Label>Appearance</Label>
+            <Label>{t("settings.appearance")}</Label>
             <div className="grid grid-cols-3 gap-3">
               {themeOptions.map((option) => {
                 const Icon = option.icon;
@@ -463,6 +465,7 @@ export default function SettingsPage() {
                         ? "border-brand bg-brand-muted"
                         : "border-border hover:border-brand-border hover:bg-accent"
                     )}
+                    aria-label={t(`settings.theme${option.value.charAt(0).toUpperCase() + option.value.slice(1)}`)}
                   >
                     <Icon className="h-6 w-6" />
                     <span className="font-medium text-sm">{option.label}</span>
@@ -483,13 +486,13 @@ export default function SettingsPage() {
 
           {/* Notifications */}
           <div className="space-y-4">
-            <Label>Notifications</Label>
+            <Label>{t("settings.notifications")}</Label>
             <div className="space-y-3">
               <label className="flex items-center justify-between cursor-pointer">
                 <div className="space-y-0.5">
-                  <span className="font-medium">Email Notifications</span>
+                  <span className="font-medium">{t("settings.emailNotifications")}</span>
                   <p className="text-sm text-muted-foreground">
-                    Receive updates about your analyses and account
+                    {t("settings.emailNotificationsDesc")}
                   </p>
                 </div>
                 <input
@@ -501,9 +504,9 @@ export default function SettingsPage() {
               </label>
               <label className="flex items-center justify-between cursor-pointer">
                 <div className="space-y-0.5">
-                  <span className="font-medium">Auto-save Analyses</span>
+                  <span className="font-medium">{t("settings.autoSave")}</span>
                   <p className="text-sm text-muted-foreground">
-                    Automatically save analysis drafts as you type
+                    {t("settings.autoSaveDesc")}
                   </p>
                 </div>
                 <input
@@ -528,7 +531,7 @@ export default function SettingsPage() {
             variant="outline"
           >
             <Save className="h-4 w-4" />
-            {isLoading ? "Saving..." : "Save Preferences"}
+            {isLoading ? t("settings.saving") : t("settings.savePreferences")}
           </Button>
         </CardContent>
       </Card>
@@ -541,7 +544,7 @@ export default function SettingsPage() {
             <CardTitle>Active Sessions</CardTitle>
           </div>
           <CardDescription>
-            View and manage your active sessions across all devices.
+            {t("settings.activeSessionsDesc")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -554,21 +557,21 @@ export default function SettingsPage() {
         <CardHeader>
           <div className="flex items-center gap-2">
             <Shield className="h-5 w-5 text-destructive" />
-            <CardTitle className="text-destructive">Danger Zone</CardTitle>
+            <CardTitle className="text-destructive">{t("settings.dangerZone")}</CardTitle>
           </div>
-          <CardDescription>Irreversible actions. Proceed with caution.</CardDescription>
+          <CardDescription>{t("settings.dangerZoneDesc")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between p-4 border border-destructive/20 rounded-lg">
             <div>
-              <p className="font-medium">Delete Account</p>
+              <p className="font-medium">{t("settings.deleteAccount")}</p>
               <p className="text-sm text-muted-foreground">
-                Permanently delete your account and all associated data. This action cannot be undone.
+                {t("settings.deleteAccountDesc")}
               </p>
             </div>
             <Button variant="destructive" onClick={() => setShowDeleteModal(true)}>
               <AlertTriangle className="h-4 w-4 mr-2" />
-              Delete Account
+              {t("settings.deleteAccountButton")}
             </Button>
           </div>
         </CardContent>
@@ -583,24 +586,24 @@ export default function SettingsPage() {
                 <AlertTriangle className="h-6 w-6 text-destructive" />
               </div>
               <div>
-                <h2 className="text-xl font-bold">Delete Account</h2>
-                <p className="text-sm text-muted-foreground">This action is permanent and cannot be undone</p>
+                <h2 className="text-xl font-bold">{t("settings.confirmDeleteModal")}</h2>
+                <p className="text-sm text-muted-foreground">{t("settings.confirmDeleteModalDesc")}</p>
               </div>
             </div>
 
             <div className="space-y-3 text-sm text-muted-foreground mb-6">
-              <p>All your data will be permanently deleted:</p>
+              <p>{t("settings.dataWillBeDeleted")}:</p>
               <ul className="list-disc list-inside space-y-1 ml-4">
-                <li>Account profile and credentials</li>
-                <li>All analysis history and feedback</li>
-                <li>Subscription and usage data</li>
-                <li>Custom audience profiles</li>
+                <li>{t("settings.accountCredentials")}</li>
+                <li>{t("settings.analysisHistory")}</li>
+                <li>{t("settings.subscriptionData")}</li>
+                <li>{t("settings.customAudiences")}</li>
               </ul>
             </div>
 
             <form onSubmit={handleDeleteAccount} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="deletePassword">Enter your password to confirm</Label>
+                <Label htmlFor="deletePassword">{t("settings.deletePasswordLabel")}</Label>
                 <Input
                   id="deletePassword"
                   type="password"
@@ -619,10 +622,10 @@ export default function SettingsPage() {
                   disabled={isDeleting}
                 >
                   <X className="h-4 w-4 mr-1" />
-                  Cancel
+                  {t("common.cancel")}
                 </Button>
                 <Button type="submit" variant="destructive" disabled={isDeleting || !deletePassword}>
-                  {isDeleting ? "Deleting..." : "Delete Account Permanently"}
+                  {isDeleting ? t("settings.deleting") : t("settings.deleteAccountPermanently")}
                 </Button>
               </div>
             </form>

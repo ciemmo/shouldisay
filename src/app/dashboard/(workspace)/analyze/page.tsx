@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { useState, useEffect, useRef, FormEvent } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useSafeTranslations } from "@/lib/useSafeTranslations";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -17,6 +18,12 @@ import { cn } from "@/lib/utils";
 import { ConversationTimeline } from "@/components/analysis/ConversationTimeline";
 import { FeedbackButtons } from "@/components/analysis/FeedbackButtons";
 import { ExplainabilityPanel } from "@/components/analysis/ExplainabilityPanel";
+import {
+  AUDIENCE_MODES,
+  getAllAudienceModes,
+  type AudienceModeId,
+  type AudienceModeConfig,
+} from "@/lib/ml/audience";
 
 // Audience types (matching backend)
 interface AudienceProfile {
@@ -80,22 +87,23 @@ interface CategoryItem {
   label: string;
 }
 
-const verdictConfig = {
-  OK: { color: "bg-green-100 text-green-800", icon: CheckCircle, label: "Appropriate" },
-  CAUTION: { color: "bg-yellow-100 text-yellow-800", icon: AlertTriangle, label: "Review Recommended" },
-  NOT_OK: { color: "bg-red-100 text-red-800", icon: XCircle, label: "Inappropriate" },
-  UNCERTAIN: { color: "bg-gray-100 text-gray-800", icon: MinusCircle, label: "Uncertain" },
-};
-
-const flowConfig = {
-  positive: { color: "bg-green-100 text-green-800", label: "Positive" },
-  neutral: { color: "bg-gray-100 text-gray-800", label: "Neutral" },
-  negative: { color: "bg-orange-100 text-orange-800", label: "Negative" },
-  escalating: { color: "bg-red-100 text-red-800", label: "Escalating" },
-};
-
 function AnalyzeContent() {
+  const t = useSafeTranslations();
   const { data: session } = useSession();
+
+  const verdictConfig = {
+    OK: { color: "bg-green-100 text-green-800", icon: CheckCircle, label: t("history.verdicts.OK") },
+    CAUTION: { color: "bg-yellow-100 text-yellow-800", icon: AlertTriangle, label: t("history.verdicts.CAUTION") },
+    NOT_OK: { color: "bg-red-100 text-red-800", icon: XCircle, label: t("history.verdicts.NOT_OK") },
+    UNCERTAIN: { color: "bg-gray-100 text-gray-800", icon: MinusCircle, label: t("history.verdicts.UNCERTAIN") },
+  };
+
+  const flowConfig = {
+    positive: { color: "bg-green-100 text-green-800", label: t("analyze.contextAnalysis") + " - Positive" },
+    neutral: { color: "bg-gray-100 text-gray-800", label: t("analyze.contextAnalysis") + " - Neutral" },
+    negative: { color: "bg-orange-100 text-orange-800", label: t("analyze.contextAnalysis") + " - Negative" },
+    escalating: { color: "bg-red-100 text-red-800", label: t("analyze.contextAnalysis") + " - Escalating" },
+  };
   const router = useRouter();
   const searchParams = useSearchParams();
   const analysisId = searchParams.get("id");
@@ -118,6 +126,8 @@ function AnalyzeContent() {
   const [textHistory, setTextHistory] = useState<string[]>([""]);
   const [historyIndex, setHistoryIndex] = useState(0);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [selectedMode, setSelectedMode] = useState<AudienceModeId | null>(null);
+  const [userPreferredMode, setUserPreferredMode] = useState<AudienceModeId | null>(null);
   const isLoadingHistory = Boolean(analysisId && loadedAnalysisId !== analysisId);
 
   const isPro = session?.user?.subscriptionStatus !== "FREE" && session?.user?.subscriptionStatus !== "CANCELED" && session?.user?.subscriptionStatus !== "PAST_DUE";
@@ -138,6 +148,44 @@ function AnalyzeContent() {
         .catch(() => setCustomAudiences([]));
     }
   }, [isPro]);
+
+  // Load user's preferred audience mode from analysisDefaults
+  useEffect(() => {
+    fetch("/api/user")
+      .then((res) => res.ok ? res.json() : null)
+      .then((data: any) => {
+        const defaults = data?.analysisDefaults;
+        const preferredMode = defaults?.preferredAudienceMode as AudienceModeId | undefined;
+        if (preferredMode && AUDIENCE_MODES[preferredMode]) {
+          setUserPreferredMode(preferredMode);
+          setSelectedMode(preferredMode);
+          // Set the first preset audience from this mode
+          const firstPreset = AUDIENCE_MODES[preferredMode].presetIds[0];
+          setSelectedAudience(firstPreset);
+          setHasCustomizedAudience(true);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  // Persist mode preference when it changes
+  useEffect(() => {
+    if (!userPreferredMode) return; // Skip initial load
+    const defaults: Record<string, unknown> = {};
+    // Try to fetch existing defaults to merge
+    fetch("/api/user")
+      .then((res) => res.ok ? res.json() : null)
+      .then((data: any) => {
+        const existing = data?.analysisDefaults || {};
+        const updated = { ...existing, preferredAudienceMode: selectedMode };
+        return fetch("/api/user", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ analysisDefaults: updated }),
+        });
+      })
+      .catch(() => {});
+  }, [selectedMode]);
 
   // Reset customization flag when tier changes (so new users get the right default)
   const prevIsProRef = useRef(isPro);
@@ -299,13 +347,13 @@ function AnalyzeContent() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div id="main-content" className="max-w-3xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Analyze Your Message</h1>
+          <h1 className="text-3xl font-bold">{t("analyze.title")}</h1>
           <p className="text-muted-foreground mt-1">
-            Paste a message to check its tone, severity, and get suggestions for improvement.
+            {t("analyze.subtitle")}
           </p>
         </div>
         {result && (
@@ -326,12 +374,12 @@ function AnalyzeContent() {
               {shareCopied ? (
                 <>
                   <CheckCircle className="h-4 w-4" />
-                  Copied!
+                  {t("common.copied")}
                 </>
               ) : (
                 <>
                   <LinkIcon className="h-4 w-4" />
-                  Share Link
+                  {t("analyze.shareButton")}
                 </>
               )}
             </Button>
@@ -376,25 +424,63 @@ function AnalyzeContent() {
                 });
                 setHistoryIndex(prev => Math.min(prev + 1, 49));
               }}
-              placeholder="Paste your message here... (email, text, Slack message, tweet draft, etc.)"
+              placeholder={t("analyze.placeholder")}
               className="min-h-[150px] resize-y"
               disabled={isLoading || isLoadingHistory}
               maxLength={maxChars}
             />
 
-            {/* Audience Selection */}
+            {/* Audience Mode Selector */}
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <Label htmlFor="audience-select" className="text-sm font-medium">
-                  Analyze For
+                <Label htmlFor="audience-mode-select" className="text-sm font-medium">
+                  {t("analyze.analyzeFor")}
                 </Label>
                 <Badge variant="outline" className="text-xs">
                   <Target className="h-3 w-3 mr-1" />
-                  Audience-aware analysis
+                  {t("analyze.audienceAware")}
                 </Badge>
               </div>
 
-              {/* Preset Audiences Dropdown */}
+              {/* Mode selector - segmented control */}
+              <div className="flex gap-1" id="audience-mode-select">
+                <Button
+                  key="none"
+                  variant={selectedMode === null ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => {
+                    setSelectedMode(null);
+                    setHasCustomizedAudience(false);
+                  }}
+                  className="flex-1 text-xs md:text-sm"
+                >
+                  None
+                </Button>
+                {getAllAudienceModes().map((mode) => (
+                  <Button
+                    key={mode.id}
+                    variant={selectedMode === mode.id ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => {
+                      setSelectedMode(mode.id as AudienceModeId);
+                      // Auto-select first preset from this mode
+                      const firstPreset = mode.presetIds[0];
+                      setSelectedAudience(firstPreset);
+                      setHasCustomizedAudience(true);
+                    }}
+                    className="flex-1 text-xs md:text-sm"
+                  >
+                    {mode.name}
+                  </Button>
+                ))}
+              </div>
+
+              {/* Mode description */}
+              <div className="text-sm text-muted-foreground min-h-[20px]">
+                {selectedMode ? AUDIENCE_MODES[selectedMode].description : ""}
+              </div>
+
+              {/* Preset Audiences Dropdown (filtered by mode) */}
               <div className="relative">
                 <select
                   id="audience-select"
@@ -403,7 +489,6 @@ function AnalyzeContent() {
                     const value = e.target.value;
                     if (value === "__create_custom__") {
                       setShowCustomAudienceModal(true);
-                      // Reset to previous selection
                       setTimeout(() => {
                         const selectEl = document.getElementById("audience-select") as HTMLSelectElement;
                         if (selectEl) selectEl.value = effectiveAudience;
@@ -421,15 +506,28 @@ function AnalyzeContent() {
                   )}
                   disabled={isLoading || isLoadingHistory}
                 >
-                  <optgroup label="— Quick Select (Free) —">
-                    {PRESET_AUDIENCES.map((audience) => (
+                  {selectedMode && (
+                    <optgroup label={`— ${AUDIENCE_MODES[selectedMode]!.name} Mode —`}>
+                      {AUDIENCE_MODES[selectedMode]!.presetIds.map((presetId) => {
+                        const audience = PRESET_AUDIENCES.find(a => a.id === presetId);
+                        if (!audience) return null;
+                        return (
+                          <option key={audience.id} value={audience.id} title={audience.description}>
+                            {audience.name}
+                          </option>
+                        );
+                      })}
+                    </optgroup>
+                  )}
+                  <optgroup label="— Other Audiences —">
+                    {PRESET_AUDIENCES.filter(a => !selectedMode || !AUDIENCE_MODES[selectedMode]!.presetIds.includes(a.id)).map((audience) => (
                       <option key={audience.id} value={audience.id} title={audience.description}>
                         {audience.name}
                       </option>
                     ))}
                   </optgroup>
                   {isPro && customAudiences.length > 0 && (
-                    <optgroup label="— Your Custom Audiences (Pro) —">
+                    <optgroup label={t("analyze.customAudiences")}>
                       {customAudiences.map((audience) => (
                         <option key={audience.id} value={audience.id} title={audience.description}>
                           {audience.name} (custom)
@@ -444,8 +542,8 @@ function AnalyzeContent() {
                   )}
                   {isPro && (
                     <option value="__create_custom__">
-                      + Create New Custom Audience...
-                    </option>
+                    + {t("analyze.createCustomAudience")}
+                  </option>
                   )}
                 </select>
                 <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
@@ -475,7 +573,7 @@ function AnalyzeContent() {
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <Label htmlFor="conversation-history" className="text-sm font-medium">
-                  Conversation History (Pro)
+                  {t("analyze.conversationHistory")}
                 </Label>
                 {!isPro && (
                   <Badge variant="secondary" className="gap-1">
@@ -492,9 +590,8 @@ function AnalyzeContent() {
                   setConversationHistory(val.split("\n---\n").filter(m => m.trim()));
                 }}
                 placeholder={isPro
-                  ? "Paste previous messages in this conversation (separate with --- on a new line)\nExample:\nHi, how are you?\n---\nI'm frustrated with this project\n---\nCan you help me?"
-                  : "Upgrade to Pro to analyze conversation context and detect escalation patterns"
-                }
+                  ? t("analyze.conversationPlaceholder")
+                  : t("analyze.conversationLocked")}
                 className="min-h-[100px] resize-y"
                 disabled={!isPro || isLoading || isLoadingHistory}
                 maxLength={5000}
@@ -502,7 +599,7 @@ function AnalyzeContent() {
               {!isPro && (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <TrendingUp className="h-4 w-4 text-brand" />
-                  <span>Conversation context analysis detects escalation patterns and recurring issues. <a href="/dashboard/billing" className="underline hover:text-brand">Upgrade to Pro</a> to unlock.</span>
+                  <span>Conversation context analysis detects escalation patterns and recurring issues. <a href="/dashboard/billing" className="underline hover:text-brand">{t("analyze.upgradeToPro")}</a> to unlock.</span>
                 </div>
               )}
               {isPro && conversationHistory.length > 0 && (
@@ -539,16 +636,16 @@ function AnalyzeContent() {
               </div>
               <div className="flex gap-2">
                 <Button type="button" variant="outline" onClick={handleClear} disabled={isLoading || isLoadingHistory || !text}>
-                  Clear
+                  {t("common.clear")}
                 </Button>
                 <Button type="submit" disabled={isLoading || isLoadingHistory || !text.trim() || charCount > maxChars}>
                   {isLoading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Analyzing...
+                      {t("analyze.analyzing")}
                     </>
                   ) : (
-                    "Analyze Tone"
+                    t("analyze.analyzeButton")
                   )}
                 </Button>
               </div>
@@ -589,9 +686,12 @@ function AnalyzeContent() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-2xl font-bold">Analysis Result</h2>
+                  <h2 className="text-2xl font-bold">{t("analyze.resultTitle")}</h2>
                   <p className="text-muted-foreground mt-1">
-                    Processed in {result.metadata.processingTime}ms · {result.metadata.charCount} characters
+                    {t("analyze.processedIn", {
+                      time: result.metadata.processingTime,
+                      count: result.metadata.charCount,
+                    })}
                   </p>
                 </div>
                 {verdictConfig[result.verdict] && (

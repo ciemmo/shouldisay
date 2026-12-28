@@ -513,3 +513,258 @@ export function calculateAudienceModifiers(traits: AudienceTraits): AudienceModi
     verdictThresholdAdjustment,
   };
 }
+
+/**
+ * Audience/Context Modes (Phase 9.1)
+ * Higher-level categories that group existing preset audiences with
+ * mode-specific trait adjustments and suggestion templates.
+ */
+
+export type AudienceModeId = "casual" | "professional" | "dating" | "academic" | "support";
+
+export interface AudienceSuggestionTemplate {
+  pattern: string;       // Category pattern to match
+  template: string;      // Suggestion text template
+  severity: "low" | "medium" | "high";
+}
+
+export interface AudienceModeConfig {
+  id: AudienceModeId;
+  name: string;
+  description: string;
+  // Which preset audiences this mode maps to (in priority order)
+  presetIds: string[];
+  // Trait adjustments applied on top of the selected preset
+  traitAdjustments: Partial<AudienceTraits>;
+  // Mode-specific suggestion templates
+  suggestionTemplates: AudienceSuggestionTemplate[];
+}
+
+export const AUDIENCE_MODES: Record<AudienceModeId, AudienceModeConfig> = {
+  casual: {
+    id: "casual",
+    name: "Casual",
+    description: "Relaxed, everyday conversation with friends and peers",
+    presetIds: ["friend", "groupchat", "acquaintance"],
+    traitAdjustments: {
+      formality: "very_casual",
+      directness: "direct",
+      humorTolerance: "high",
+      vulnerabilityTolerance: "high",
+      sensitivity: {
+        sarcasm: 0.2,
+        criticism: 0.3,
+        abbreviations: 0.1,
+        caps: 0.2,
+        profanity: 0.1,
+        emotionalExpression: 0.1,
+        hedging: 0.2,
+        commands: 0.2,
+      },
+      appreciationFor: {
+        politeness: 0.2,
+        clarity: 0.6,
+        warmth: 0.9,
+        thoroughness: 0.4,
+        brevity: 0.7,
+        empathy: 0.8,
+      },
+      powerDynamic: "equal",
+      emotionalCloseness: "close_friend",
+    },
+    suggestionTemplates: [
+      { pattern: "sarcastic", template: "Consider dropping the sarcasm — it can come across as dismissive in casual conversation.", severity: "medium" },
+      { pattern: "shouting_caps", template: "ALL CAPS can feel like shouting. Try normal casing for a more relaxed tone.", severity: "medium" },
+      { pattern: "dismissive_abbreviation", template: "Short replies like 'k' or 'whatever' can seem dismissive. A fuller response shows you care.", severity: "low" },
+      { pattern: "passive_aggressive", template: "Phrases like 'fine' or 'whatever you want' can read as passive-aggressive. Be direct instead.", severity: "medium" },
+    ],
+  },
+  professional: {
+    id: "professional",
+    name: "Professional",
+    description: "Workplace communication — clear, respectful, solution-oriented",
+    presetIds: ["coworker", "boss", "client"],
+    traitAdjustments: {
+      formality: "neutral",
+      directness: "balanced",
+      humorTolerance: "low",
+      vulnerabilityTolerance: "low",
+      sensitivity: {
+        sarcasm: 0.7,
+        criticism: 0.5,
+        abbreviations: 0.5,
+        caps: 0.6,
+        profanity: 0.8,
+        emotionalExpression: 0.5,
+        hedging: 0.4,
+        commands: 0.5,
+      },
+      appreciationFor: {
+        politeness: 0.8,
+        clarity: 0.9,
+        warmth: 0.5,
+        thoroughness: 0.7,
+        brevity: 0.6,
+        empathy: 0.6,
+      },
+      powerDynamic: "equal",
+      emotionalCloseness: "colleague",
+    },
+    suggestionTemplates: [
+      { pattern: "sarcastic", template: "Sarcasm can undermine professionalism. Consider a more direct, neutral phrasing.", severity: "high" },
+      { pattern: "shouting_caps", template: "Avoid ALL CAPS in professional communication — it can appear aggressive.", severity: "high" },
+      { pattern: "dismissive_abbreviation", template: "Avoid overly casual abbreviations. Write complete sentences for clarity.", severity: "medium" },
+      { pattern: "commands", template: "Instead of direct commands, try framing as requests or suggestions.", severity: "medium" },
+    ],
+  },
+  dating: {
+    id: "dating",
+    name: "Dating",
+    description: "Romantic or flirtatious context — warm, engaging, emotionally aware",
+    presetIds: ["spouse", "partner"],
+    traitAdjustments: {
+      formality: "very_casual",
+      directness: "balanced",
+      humorTolerance: "high",
+      vulnerabilityTolerance: "high",
+      sensitivity: {
+        sarcasm: 0.3,
+        criticism: 0.4,
+        abbreviations: 0.2,
+        caps: 0.3,
+        profanity: 0.2,
+        emotionalExpression: 0.2,
+        hedging: 0.3,
+        commands: 0.3,
+      },
+      appreciationFor: {
+        politeness: 0.5,
+        clarity: 0.7,
+        warmth: 1.0,
+        thoroughness: 0.5,
+        brevity: 0.4,
+        empathy: 1.0,
+      },
+      powerDynamic: "equal",
+      emotionalCloseness: "partner",
+    },
+    suggestionTemplates: [
+      { pattern: "sarcastic", template: "Sarcasm can hurt in romantic contexts. Try expressing your feelings directly instead.", severity: "high" },
+      { pattern: "hedging", template: "Being unsure or vague can create uncertainty. Share your thoughts honestly.", severity: "medium" },
+      { pattern: "dismissive_abbreviation", template: "Short replies can seem disinterested. Take time to write a thoughtful response.", severity: "medium" },
+      { pattern: "emotional_blackmail", template: "Avoid guilt-tripping language. Express your needs clearly and kindly.", severity: "high" },
+    ],
+  },
+  academic: {
+    id: "academic",
+    name: "Academic",
+    description: "Scholarly or educational context — precise, thorough, objective",
+    presetIds: ["stranger", "client"],
+    traitAdjustments: {
+      formality: "formal",
+      directness: "balanced",
+      humorTolerance: "none",
+      vulnerabilityTolerance: "low",
+      sensitivity: {
+        sarcasm: 0.9,
+        criticism: 0.6,
+        abbreviations: 0.8,
+        caps: 0.8,
+        profanity: 0.9,
+        emotionalExpression: 0.6,
+        hedging: 0.3,
+        commands: 0.4,
+      },
+      appreciationFor: {
+        politeness: 0.9,
+        clarity: 1.0,
+        warmth: 0.3,
+        thoroughness: 0.9,
+        brevity: 0.4,
+        empathy: 0.4,
+      },
+      powerDynamic: "equal",
+      emotionalCloseness: "acquaintance",
+    },
+    suggestionTemplates: [
+      { pattern: "sarcastic", template: "Sarcasm has no place in academic discourse. Use objective, evidence-based language.", severity: "high" },
+      { pattern: "abbreviations", template: "Avoid casual abbreviations. Spell out terms fully for clarity and professionalism.", severity: "medium" },
+      { pattern: "hedging", template: "In academic writing, be precise. Avoid vague qualifiers unless truly uncertain.", severity: "medium" },
+      { pattern: "emotionalExpression", template: "Keep emotional language measured. Focus on facts and analysis.", severity: "low" },
+    ],
+  },
+  support: {
+    id: "support",
+    name: "Support",
+    description: "Customer service or help context — patient, empathetic, solution-focused",
+    presetIds: ["client", "stranger"],
+    traitAdjustments: {
+      formality: "neutral",
+      directness: "indirect",
+      humorTolerance: "low",
+      vulnerabilityTolerance: "moderate",
+      sensitivity: {
+        sarcasm: 0.95,
+        criticism: 0.7,
+        abbreviations: 0.8,
+        caps: 0.8,
+        profanity: 0.95,
+        emotionalExpression: 0.6,
+        hedging: 0.4,
+        commands: 0.6,
+      },
+      appreciationFor: {
+        politeness: 1.0,
+        clarity: 0.9,
+        warmth: 0.8,
+        thoroughness: 0.8,
+        brevity: 0.5,
+        empathy: 0.9,
+      },
+      powerDynamic: "they_senior",
+      emotionalCloseness: "stranger",
+    },
+    suggestionTemplates: [
+      { pattern: "sarcastic", template: "Never use sarcasm with customers or people seeking help. Stay patient and kind.", severity: "high" },
+      { pattern: "commands", template: "Frame instructions as helpful suggestions rather than commands.", severity: "medium" },
+      { pattern: "dismissive", template: "Avoid dismissive language. Acknowledge the person's concern before offering solutions.", severity: "high" },
+      { pattern: "threatening", template: "Never use threatening language. Focus on resolution and support.", severity: "high" },
+    ],
+  },
+};
+
+export function getAudienceMode(id: AudienceModeId): AudienceModeConfig | undefined {
+  return AUDIENCE_MODES[id];
+}
+
+export function getAllAudienceModes(): AudienceModeConfig[] {
+  return Object.values(AUDIENCE_MODES);
+}
+
+/**
+ * Applies mode-specific trait adjustments on top of a preset audience's traits.
+ * Mode adjustments override the preset's traits for the specified keys.
+ */
+export function applyModeToTraits(presetTraits: AudienceTraits, mode: AudienceModeConfig): AudienceTraits {
+  return {
+    ...presetTraits,
+    ...mode.traitAdjustments,
+    sensitivity: {
+      ...presetTraits.sensitivity,
+      ...mode.traitAdjustments.sensitivity,
+    },
+    appreciationFor: {
+      ...presetTraits.appreciationFor,
+      ...mode.traitAdjustments.appreciationFor,
+    },
+  };
+}
+
+/**
+ * Gets mode-specific suggestion templates for a given category.
+ */
+export function getModeSuggestionTemplates(mode: AudienceModeId, category: string): AudienceSuggestionTemplate[] {
+  const modeConfig = AUDIENCE_MODES[mode];
+  if (!modeConfig) return [];
+  return modeConfig.suggestionTemplates.filter(t => t.pattern === category);
+}

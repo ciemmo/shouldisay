@@ -72,6 +72,9 @@ export interface AnalysisResult {
       topicDriftScore: number;
       repetitionScore: number;
     };
+    deEscalationDetected: boolean;
+    powerShiftDetected: boolean;
+    topicShifts: Array<{ from: number; to: number; description: string }>;
   };
   metadata: {
     modelVersion: string;
@@ -251,6 +254,9 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
           topicDriftScore: 0.15,
           repetitionScore: 0.1,
         },
+        deEscalationDetected: verdict === "CAUTION",
+        powerShiftDetected: false,
+        topicShifts: [],
       } : undefined,
       metadata: {
         modelVersion: "mock-v2",
@@ -531,6 +537,16 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
         flow: ctx.flow,
         patterns: ctx.patterns,
         recommendations: ctx.recommendations,
+        metrics: {
+          avgSimilarity: ctx.metrics.avgSimilarity,
+          similarityTrend: ctx.metrics.similarityTrend,
+          sentimentTrend: ctx.metrics.sentimentTrend,
+          topicDriftScore: ctx.metrics.topicDriftScore,
+          repetitionScore: ctx.metrics.repetitionScore,
+        },
+        deEscalationDetected: ctx.deEscalationDetected,
+        powerShiftDetected: ctx.powerShiftDetected,
+        topicShifts: ctx.topicShifts,
       };
     } catch (ctxError) {
       // Fallback to simple pattern-based context analysis
@@ -589,7 +605,14 @@ async function analyzeContextFallback(
     patterns.push("Conversation appears constructive");
   }
 
-  return { flow, patterns, recommendations };
+  return {
+    flow,
+    patterns,
+    recommendations,
+    deEscalationDetected: false,
+    powerShiftDetected: false,
+    topicShifts: [],
+  };
 }
 
 /**
@@ -1404,5 +1427,12 @@ async function analyzeContext(
     patterns.push("Conversation appears constructive");
   }
 
-  return { flow, patterns, recommendations };
+  return {
+    flow,
+    patterns,
+    recommendations,
+    deEscalationDetected: false,
+    powerShiftDetected: false,
+    topicShifts: [],
+  };
 }

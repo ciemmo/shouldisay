@@ -8,8 +8,10 @@ import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
+import { useSafeTranslations } from "@/lib/useSafeTranslations";
 
 export default function LoginPage() {
+  const t = useSafeTranslations();
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/dashboard/analyze";
@@ -45,8 +47,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="bg-card border rounded-lg p-6 w-full max-w-md mx-auto">
-      <h1 className="text-2xl font-bold mb-6 text-center">Sign In</h1>
+    <div id="main-content" className="bg-card border rounded-lg p-6 w-full max-w-md mx-auto">
+      <h1 className="text-2xl font-bold mb-6 text-center">{t("auth.signIn")}</h1>
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
           <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md">
@@ -55,7 +57,7 @@ export default function LoginPage() {
         )}
         <div>
           <label htmlFor="email" className="block text-sm font-medium mb-1">
-            Email
+            {t("auth.emailLabel")}
           </label>
           <input
             id="email"
@@ -95,7 +97,7 @@ export default function LoginPage() {
           </div>
           <div className="flex items-center justify-between mb-1">
             <label htmlFor="password" className="block text-sm font-medium">
-              Password
+              {t("auth.passwordLabel")}
             </label>
             <Link
               href="/login/forgot-password"
@@ -113,20 +115,20 @@ export default function LoginPage() {
             onChange={(e) => setRememberMe(e.target.checked)}
             className="h-4 w-4 rounded border-input accent-brand focus:ring-brand"
           />
-          <span className="text-sm">Remember me</span>
+          <span className="text-sm">{t("auth.rememberMe")}</span>
         </label>
         <button
           type="submit"
           disabled={isLoading}
           className="w-full py-2 bg-primary text-primary-foreground rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {isLoading ? "Signing in..." : "Sign In"}
+          {isLoading ? t("auth.signingIn") : t("auth.signIn")}
         </button>
       </form>
       <p className="mt-4 text-center text-sm text-muted-foreground">
-        Don&apos;t have an account?{" "}
+        {t("auth.dontHaveAccount")}{" "}
         <Link href="/register" className="text-primary hover:underline">
-          Sign up
+          {t("auth.signUp")}
         </Link>
       </p>
       <div className="mt-4">
@@ -134,13 +136,13 @@ export default function LoginPage() {
           onClick={() => signIn("github", { callbackUrl })}
           className="w-full py-2 border border-input rounded-md text-sm hover:bg-accent"
         >
-          Continue with GitHub
+          {t("auth.signInWith", { provider: "GitHub" })}
         </button>
         <button
           onClick={() => signIn("google", { callbackUrl })}
           className="w-full py-2 border border-input rounded-md text-sm mt-2 hover:bg-accent"
         >
-          Continue with Google
+          {t("auth.signInWith", { provider: "Google" })}
         </button>
       </div>
     </div>

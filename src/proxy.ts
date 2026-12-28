@@ -1,14 +1,29 @@
 // src/proxy.ts
-// Next.js proxy for auth protection and rate limiting (replaces middleware in Next.js 16)
+// Next.js proxy for auth protection, rate limiting, and i18n locale handling
 
+import createMiddleware from "next-intl/middleware";
 import { auth } from "@/lib/auth";
 import { NextRequest, NextResponse } from "next/server";
+import { locales, defaultLocale } from "@/i18n";
+
+const intlMiddleware = createMiddleware({
+  locales,
+  defaultLocale,
+  localeDetection: true,
+  localePrefix: "never",
+});
 
 const protectedRoutes = ["/dashboard"];
 const authRoutes = ["/login", "/register"];
 const unverifiedAllowedRoutes = ["/verify-email"];
 
 export default async function middleware(req: NextRequest) {
+  // Run next-intl middleware first for locale handling
+  const intlResponse = intlMiddleware(req);
+  if (intlResponse.status !== 200) {
+    return intlResponse;
+  }
+
   const session = await auth();
   const { nextUrl } = req;
   const isLoggedIn = !!session;

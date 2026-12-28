@@ -11,8 +11,10 @@ import { cn } from "@/lib/utils";
 import { BrandMark } from "./BrandMark";
 import { Menu, X, User, Settings, CreditCard, LogOut, ChevronDown } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
+import { useSafeTranslations } from "@/lib/useSafeTranslations";
 
 export function Header() {
+  const t = useSafeTranslations();
   const { data: session, status } = useSession();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -93,7 +95,7 @@ export function Header() {
               "hover:underline"
             )}
           >
-            Analyze
+            {t("nav.analyze")}
           </Link>
           <Link
             href="/dashboard/history"
@@ -102,7 +104,7 @@ export function Header() {
               "hover:underline"
             )}
           >
-            History
+            {t("nav.history")}
           </Link>
           <Link
             href="/dashboard/billing"
@@ -111,7 +113,7 @@ export function Header() {
               "hover:underline"
             )}
           >
-            Billing
+            {t("nav.billing")}
           </Link>
         </nav>
 
@@ -144,7 +146,7 @@ export function Header() {
             </Button>
 
             {userMenuOpen && (
-              <div className="absolute right-0 mt-2 w-48 bg-popover border border-border rounded-md shadow-lg py-1 z-[100]">
+              <div className="absolute right-0 mt-4 w-48 bg-background/95 border border-border rounded-md shadow-lg py-1 z-[200] overflow-visible">
                 <div className="px-4 py-2 border-b border-border">
                   <p className="text-sm font-medium">{session.user?.name}</p>
                   <p className="text-xs text-muted-foreground truncate">{session.user?.email}</p>
@@ -155,7 +157,7 @@ export function Header() {
                   onClick={() => setUserMenuOpen(false)}
                 >
                   <User className="h-4 w-4" />
-                  Profile
+                  {t("common.profile")}
                 </Link>
                 <Link
                   href="/dashboard/settings"
@@ -163,7 +165,7 @@ export function Header() {
                   onClick={() => setUserMenuOpen(false)}
                 >
                   <Settings className="h-4 w-4" />
-                  Settings
+                  {t("common.settings")}
                 </Link>
                 <Link
                   href="/dashboard/billing"
@@ -171,14 +173,14 @@ export function Header() {
                   onClick={() => setUserMenuOpen(false)}
                 >
                   <CreditCard className="h-4 w-4" />
-                  Billing
+                  {t("common.billing")}
                 </Link>
                 <button
                   onClick={() => signOut({ callbackUrl: "/about" })}
                   className="flex items-center gap-2 w-full px-4 py-2 text-sm text-foreground hover:bg-accent text-left"
                 >
                   <LogOut className="h-4 w-4" />
-                  Sign Out
+                  {t("common.signOut")}
                 </button>
               </div>
             )}
@@ -206,41 +208,41 @@ export function Header() {
                 className="px-4 py-3 text-lg font-medium hover:bg-accent rounded-md"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Analyze
+                {t("nav.analyze")}
               </Link>
               <Link
                 href="/dashboard/history"
                 className="px-4 py-3 text-lg font-medium hover:bg-accent rounded-md"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                History
+                {t("nav.history")}
               </Link>
               <Link
                 href="/dashboard/billing"
                 className="px-4 py-3 text-lg font-medium hover:bg-accent rounded-md"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Billing
+                {t("nav.billing")}
               </Link>
               <Link
                 href="/dashboard/profile"
                 className="px-4 py-3 text-lg font-medium hover:bg-accent rounded-md"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Profile
+                {t("common.profile")}
               </Link>
               <Link
                 href="/dashboard/settings"
                 className="px-4 py-3 text-lg font-medium hover:bg-accent rounded-md"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Settings
+                {t("common.settings")}
               </Link>
               <button
                 onClick={() => signOut({ callbackUrl: "/about" })}
                 className="px-4 py-3 text-lg font-medium hover:bg-accent rounded-md text-left w-full"
               >
-                Sign Out
+                {t("common.signOut")}
               </button>
             </nav>
           </div>

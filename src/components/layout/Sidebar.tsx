@@ -39,7 +39,7 @@ export function Sidebar() {
       <div className="flex grow flex-col gap-y-5 overflow-y-auto border-r border-border bg-background px-6 pb-4">
         <nav className="flex flex-1 flex-col">
           <ul role="list" className="flex flex-col gap-y-7">
-            <li>
+            <li className="mt-4">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Main
               </p>

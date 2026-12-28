@@ -1,0 +1,38 @@
+npm notice run shouldisay@0.1.0 npx
+npm notice run ^"next^" build
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env.local, .env
+⚠ Warning: Next.js ignored package-lock.json in C:\Users\eogun because it is outside the current Git repository (C:\Users\eogun\Coding\My Code\projects\shouldisay).
+ To use this directory, set `turbopack.root` in your Next.js config.
+
+✓ Running next.config.ts took 315ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 14.1s
+  Running TypeScript ...
+  Finished TypeScript in 16.3s ...
+  Collecting page data using 15 workers ...
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+[ML] Local model path set to: C:\Users\eogun\Coding\My Code\projects\shouldisay\models\
+[ML] Local model path set to: C:\Users\eogun\Coding\My Code\projects\shouldisay\models\
+  Generating static pages using 15 workers (0/37) ...
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+  Generating static pages using 15 workers (9/37) 
+[ML] Local model path set to: C:\Users\eogun\Coding\My Code\projects\shouldisay\models\
+Error occurred prerendering page "/_not-found". Read more: https://nextjs.org/docs/messages/prerender-error
+Error occurred prerendering page "/dashboard". Read more: https://nextjs.org/docs/messages/prerender-error
+Error: 
+    at <unknown> (src\components\providers\SessionProvider.tsx:10:18)
+   8 |
+   9 | export function Providers({ children }: { children: ReactNode }) {
+> 10 |   const locale = useLocale();
+     |                  ^
+  11 |   return (
+  12 |     <NextIntlClientProvider locale={locale}>
+  13 |       <ThemeProvider> {
+  digest: '1617716067'
+}
+Export encountered an error on /_not-found/page: /_not-found, exiting the build.
+⨯ Next.js build worker exited with code: 1 and signal: null

@@ -16,6 +16,10 @@ export interface ContextAnalysisResult {
     topicDriftScore: number; // 0-1, higher = more drift
     repetitionScore: number; // 0-1, higher = more repetition
   };
+  // Conversation-level insights
+  deEscalationDetected: boolean;
+  powerShiftDetected: boolean;
+  topicShifts: Array<{ from: number; to: number; description: string }>;
 }
 
 /**
@@ -41,8 +45,6 @@ function cosineSimilarity(a: Float32Array, b: Float32Array): number {
  * For all-MiniLM-L6-v2, we use mean pooling over the last hidden state
  */
 function meanPool(embeddings: Float32Array, attentionMask?: Float32Array): Float32Array {
-  // For sentence embeddings from feature extraction, the output shape is [1, seq_len, hidden_size]
-  // We need to mean pool over seq_len
   const hiddenSize = 384; // all-MiniLM-L6-v2 hidden size
   const seqLen = embeddings.length / hiddenSize;
 
@@ -64,7 +66,6 @@ function meanPool(embeddings: Float32Array, attentionMask?: Float32Array): Float
       }
     }
   } else {
-    // Simple mean pool over all tokens
     for (let i = 0; i < seqLen; i++) {
       for (let j = 0; j < hiddenSize; j++) {
         pooled[j] += embeddings[i * hiddenSize + j];
@@ -80,22 +81,16 @@ function meanPool(embeddings: Float32Array, attentionMask?: Float32Array): Float
 
 /**
  * Extract normalized sentence embedding from FeatureExtractionPipeline result
- * Handles both pooled (mean/cls) and non-pooled outputs
  */
 function extractSentenceEmbedding(result: Tensor): Float32Array {
-  // When pooling is 'mean' or 'cls', result.dims is [1, hidden_size]
-  // When pooling is 'none', result.dims is [1, seq_len, hidden_size]
-
   const data = result.data as Float32Array;
   const dims = result.dims;
 
   if (dims.length === 2 && dims[0] === 1) {
-    // Already pooled: [1, hidden_size] -> just return the data
     return data.slice(0, dims[1]);
   }
 
   if (dims.length === 3 && dims[0] === 1) {
-    // Not pooled: [1, seq_len, hidden_size] -> mean pool
     const hiddenSize = dims[2];
     const seqLen = dims[1];
 
@@ -109,7 +104,6 @@ function extractSentenceEmbedding(result: Tensor): Float32Array {
       pooled[j] /= seqLen;
     }
 
-    // Normalize
     let norm = 0;
     for (const v of pooled) norm += v * v;
     norm = Math.sqrt(norm);
@@ -120,13 +114,11 @@ function extractSentenceEmbedding(result: Tensor): Float32Array {
     return pooled;
   }
 
-  // Fallback
   return new Float32Array(384);
 }
 
 /**
- * Analyze sentiment trend using a simple keyword-based approach
- * Could be enhanced with a proper sentiment model
+ * Analyze sentiment trend using keyword-based approach
  */
 function analyzeSentimentTrend(messages: string[]): number[] {
   const negativeKeywords = [
@@ -154,9 +146,8 @@ function analyzeSentimentTrend(messages: string[]): number[] {
       if (lower.includes(word)) positiveScore += 1;
     }
 
-    // Normalize to 0-1 range (negative sentiment)
     const total = negativeScore + positiveScore;
-    if (total === 0) return 0.5; // neutral
+    if (total === 0) return 0.5;
     return negativeScore / total;
   });
 }
@@ -167,7 +158,6 @@ function analyzeSentimentTrend(messages: string[]): number[] {
 function calculateRepetitionScore(messages: string[]): number {
   if (messages.length < 2) return 0;
 
-  // Check for n-gram repetition across messages
   const allWords = messages.flatMap(m => m.toLowerCase().split(/\s+/).filter(w => w.length > 2));
   const wordCounts = new Map<string, number>();
 
@@ -182,36 +172,97 @@ function calculateRepetitionScore(messages: string[]): number {
 }
 
 /**
- * Calculate topic drift by measuring similarity between first and last messages
- * and overall coherence
+ * Calculate topic drift between first and last messages, plus overall coherence
  */
 function calculateTopicDrift(embeddings: Float32Array[]): number {
   if (embeddings.length < 2) return 0;
 
-  // Compare first and last message similarity
   const firstLastSim = cosineSimilarity(embeddings[0], embeddings[embeddings.length - 1]);
 
-  // Also check average adjacent similarity
   let adjSum = 0;
   for (let i = 1; i < embeddings.length; i++) {
     adjSum += cosineSimilarity(embeddings[i - 1], embeddings[i]);
   }
   const avgAdjSim = adjSum / (embeddings.length - 1);
 
-  // Topic drift = 1 - similarity (higher = more drift)
-  // Weight both first-last and average adjacent
   const drift = 1 - (firstLastSim * 0.5 + avgAdjSim * 0.5);
   return Math.max(0, Math.min(1, drift));
 }
 
 /**
+ * Detect topic shifts between consecutive messages where similarity drops below threshold
+ */
+function detectTopicShifts(
+  messages: string[],
+  embeddings: Float32Array[],
+  threshold: number = 0.35
+): Array<{ from: number; to: number; description: string }> {
+  const shifts: Array<{ from: number; to: number; description: string }> = [];
+
+  for (let i = 1; i < embeddings.length; i++) {
+    const sim = cosineSimilarity(embeddings[i - 1], embeddings[i]);
+    if (sim < threshold) {
+      shifts.push({
+        from: i - 1,
+        to: i,
+        description: `Topic shift between message ${i} and ${i + 1}`,
+      });
+    }
+  }
+
+  return shifts;
+}
+
+/**
+ * Detect de-escalation (negative sentiment decreasing over recent messages)
+ */
+function detectDeEscalation(sentimentTrend: number[]): boolean {
+  if (sentimentTrend.length < 3) return false;
+
+  const recent = sentimentTrend.slice(-3);
+  const decreasing = recent.every((v, i) => i === 0 || v <= recent[i - 1]);
+  const stillSomewhatNegative = recent[recent.length - 1] > 0.4;
+
+  return decreasing && stillSomewhatNegative;
+}
+
+/**
+ * Detect power shift (who's driving the conversation - based on message length and directness)
+ */
+function detectPowerShift(messages: string[]): boolean {
+  if (messages.length < 4) return false;
+
+  // Compare message lengths in first half vs second half
+  const mid = Math.floor(messages.length / 2);
+  const firstHalf = messages.slice(0, mid);
+  const secondHalf = messages.slice(mid);
+
+  const avgFirstLen = firstHalf.reduce((sum, m) => sum + m.length, 0) / firstHalf.length;
+  const avgSecondLen = secondHalf.reduce((sum, m) => sum + m.length, 0) / secondHalf.length;
+
+  // Significant change in message length = power shift
+  return Math.abs(avgSecondLen - avgFirstLen) / Math.max(avgFirstLen, 1) > 0.5;
+}
+
+/**
+ * Apply sliding window - keep most recent messages but prioritize relevant ones
+ * Returns messages within maxCount, dropping older ones if exceeding limit
+ */
+function applySlidingWindow(messages: string[], maxCount: number = 10): string[] {
+  if (messages.length <= maxCount) return messages;
+  return messages.slice(-maxCount);
+}
+
+/**
  * Main context analysis function
- * Uses sentence embeddings to analyze conversation flow patterns
  */
 export async function analyzeContext(messages: string[]): Promise<ContextAnalysisResult> {
   const breaker = getCircuitBreaker("embedding");
 
-  if (messages.length < 2) {
+  // Apply sliding window for long conversations
+  const windowedMessages = applySlidingWindow(messages, 10);
+
+  if (windowedMessages.length < 2) {
     return {
       flow: "neutral",
       patterns: ["Insufficient messages for context analysis"],
@@ -223,32 +274,28 @@ export async function analyzeContext(messages: string[]): Promise<ContextAnalysi
         topicDriftScore: 0,
         repetitionScore: 0,
       },
+      deEscalationDetected: false,
+      powerShiftDetected: false,
+      topicShifts: [],
     };
   }
 
-  // Load embedding model
   const embeddingPipe = await getPipeline("embedding") as FeatureExtractionPipeline;
   if (!embeddingPipe) {
     breaker.recordFailure("Embedding model not available");
     throw new Error("Embedding model not available");
   }
 
-  // Get embeddings for all messages
   const embeddings: Float32Array[] = [];
 
-  for (const message of messages) {
-    // The feature extraction pipeline returns a Tensor
-    // With pooling: 'mean', normalize: true, we get [1, hidden_size]
+  for (const message of windowedMessages) {
     const result = await embeddingPipe(message, { pooling: "mean", normalize: true });
-
-    // Extract sentence embedding from tensor
     const embedding = extractSentenceEmbedding(result);
     embeddings.push(embedding);
   }
 
   breaker.recordSuccess();
 
-  // Compute similarity trend (cosine similarity between consecutive messages)
   const similarityTrend: number[] = [];
   for (let i = 1; i < embeddings.length; i++) {
     const sim = cosineSimilarity(embeddings[i - 1], embeddings[i]);
@@ -259,16 +306,19 @@ export async function analyzeContext(messages: string[]): Promise<ContextAnalysi
     ? similarityTrend.reduce((a, b) => a + b, 0) / similarityTrend.length
     : 0;
 
-  // Analyze sentiment trend
-  const sentimentTrend = analyzeSentimentTrend(messages);
-
-  // Calculate topic drift
+  const sentimentTrend = analyzeSentimentTrend(windowedMessages);
   const topicDriftScore = calculateTopicDrift(embeddings);
+  const repetitionScore = calculateRepetitionScore(windowedMessages);
 
-  // Calculate repetition
-  const repetitionScore = calculateRepetitionScore(messages);
+  // Detect de-escalation
+  const deEscalationDetected = detectDeEscalation(sentimentTrend);
 
-  // Detect patterns
+  // Detect power shift
+  const powerShiftDetected = detectPowerShift(windowedMessages);
+
+  // Detect topic shifts
+  const topicShifts = detectTopicShifts(windowedMessages, embeddings);
+
   const patterns: string[] = [];
   const recommendations: string[] = [];
 
@@ -285,6 +335,24 @@ export async function analyzeContext(messages: string[]): Promise<ContextAnalysi
       recommendations.push("Consider pausing the conversation to de-escalate");
       recommendations.push("Try acknowledging the other person's feelings before responding");
     }
+  }
+
+  // Check for de-escalation
+  if (deEscalationDetected) {
+    patterns.push("De-escalation detected - tension is decreasing");
+    recommendations.push("Good progress - maintain the constructive tone to keep de-escalating");
+  }
+
+  // Check for power shift
+  if (powerShiftDetected) {
+    patterns.push("Power dynamic shift detected in conversation");
+    recommendations.push("Be aware of changing dynamics - adjust your tone accordingly");
+  }
+
+  // Check for topic shifts
+  if (topicShifts.length > 0) {
+    patterns.push(`${topicShifts.length} topic shift(s) detected`);
+    recommendations.push("Consider acknowledging topic changes explicitly to avoid confusion");
   }
 
   // Check for consistently negative sentiment
@@ -304,7 +372,7 @@ export async function analyzeContext(messages: string[]): Promise<ContextAnalysi
   }
 
   // Check for low similarity (disconnected messages)
-  if (avgSimilarity < 0.3 && messages.length > 2) {
+  if (avgSimilarity < 0.3 && windowedMessages.length > 2) {
     patterns.push("Low semantic coherence between messages");
     recommendations.push("Messages appear disconnected - consider clarifying the topic");
   }
@@ -320,18 +388,18 @@ export async function analyzeContext(messages: string[]): Promise<ContextAnalysi
 
   if (isEscalating) {
     flow = "escalating";
+  } else if (deEscalationDetected) {
+    flow = "positive"; // De-escalation is a positive sign
   } else if (isNegative) {
     flow = "negative";
   } else if (avgSimilarity > 0.5 && avgNegativeSentiment < 0.4) {
     flow = "positive";
   }
 
-  // Add positive pattern if no issues
   if (patterns.length === 0) {
     patterns.push("Conversation appears constructive and on-topic");
   }
 
-  // General recommendations based on flow
   if (flow === "positive") {
     recommendations.push("Conversation is flowing well - maintain this tone");
   } else if (flow === "neutral" && recommendations.length === 0) {
@@ -349,5 +417,8 @@ export async function analyzeContext(messages: string[]): Promise<ContextAnalysi
       topicDriftScore: Math.round(topicDriftScore * 100) / 100,
       repetitionScore: Math.round(repetitionScore * 100) / 100,
     },
+    deEscalationDetected,
+    powerShiftDetected,
+    topicShifts,
   };
 }

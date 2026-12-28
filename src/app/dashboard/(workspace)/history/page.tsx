@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useSafeTranslations } from "@/lib/useSafeTranslations";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -55,6 +56,7 @@ const verdictConfig = {
 };
 
 export default function HistoryPage() {
+  const t = useSafeTranslations();
   const router = useRouter();
   const [analyses, setAnalyses] = useState<Analysis[]>([]);
   const [pagination, setPagination] = useState<Pagination>({
@@ -154,18 +156,18 @@ export default function HistoryPage() {
   const filteredAnalyses = analyses;
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <div id="main-content" className="max-w-5xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Analysis History</h1>
+          <h1 className="text-3xl font-bold">{t("history.title")}</h1>
           <p className="text-muted-foreground mt-1">
-            Review your past tone analyses and start new sessions.
+            {t("history.subtitle")}
           </p>
         </div>
         <Button onClick={handleNewAnalysis} className="gap-2">
           <Plus className="h-4 w-4" />
-          New Analysis
+          {t("history.newAnalysis")}
         </Button>
       </div>
 
@@ -177,7 +179,7 @@ export default function HistoryPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
                 type="text"
-                placeholder="Search analyses..."
+                placeholder={t("history.searchPlaceholder")}
                 value={searchQuery}
                 onChange={(e) => {
                   setIsLoading(true);
@@ -196,7 +198,7 @@ export default function HistoryPage() {
                 }}
                 className="pl-10 pr-8 py-2 border border-input bg-background rounded-md text-sm appearance-none"
               >
-                <option value="all">All Verdicts</option>
+                <option value="all">{t("history.allVerdicts")}</option>
                 <option value="GOOD">Good</option>
                 <option value="OK">OK</option>
                 <option value="CAUTION">Caution</option>
@@ -235,13 +237,13 @@ export default function HistoryPage() {
           ) : filteredAnalyses.length === 0 ? (
             <div className="py-12 text-center">
               <MessageSquare className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
-              <h3 className="text-lg font-medium mb-2">No analyses yet</h3>
+              <h3 className="text-lg font-medium mb-2">{t("history.noAnalyses")}</h3>
               <p className="text-muted-foreground mb-6">
-                Start analyzing your messages to build your history.
+                {t("history.noAnalysesDesc")}
               </p>
               <Button onClick={handleNewAnalysis} className="gap-2">
                 <Plus className="h-4 w-4" />
-                Create First Analysis
+                {t("history.createFirstAnalysis")}
               </Button>
             </div>
           ) : (
@@ -342,7 +344,11 @@ export default function HistoryPage() {
               {pagination.totalPages > 1 && (
                 <div className="flex items-center justify-between p-4 border-t border-border">
                   <p className="text-sm text-muted-foreground">
-                    Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
+                    {t("history.page", {
+                      page: pagination.page,
+                      totalPages: pagination.totalPages,
+                      total: pagination.total,
+                    })}
                   </p>
                   <div className="flex items-center gap-2">
                     <Button

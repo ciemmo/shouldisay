@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { defaultLocale } from "@/i18n";
 import { Providers } from "@/components/providers/SessionProvider";
+import { SkipLink } from "@/components/ui/SkipLink";
+import { DirProvider } from "@/components/ui/DirProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -19,14 +22,19 @@ export const metadata: Metadata = {
   description: "Tone analysis to help you communicate more thoughtfully",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang={defaultLocale} dir="ltr" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <Providers>{children}</Providers>
+        <DirProvider />
+        <Providers locale={defaultLocale}>
+          <SkipLink />
+          {children}
+        </Providers>
       </body>
     </html>
   );
