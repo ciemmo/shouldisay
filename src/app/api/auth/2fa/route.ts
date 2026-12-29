@@ -76,7 +76,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     // Rate limiting: 10 2FA setup attempts per 15 minutes per IP
-    const rateLimit = rateLimitMiddleware(request, RATE_LIMITS.TWO_FA_VERIFY, "ip");
+    const rateLimit = await rateLimitMiddleware(request, RATE_LIMITS.TWO_FA_VERIFY, "ip");
     if (!rateLimit.allowed) {
       return NextResponse.json(
         { error: "Too many 2FA requests. Please try again later." },
@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   try {
     // Rate limiting: 10 2FA verification attempts per 15 minutes per IP
-    const rateLimit = rateLimitMiddleware(request, RATE_LIMITS.TWO_FA_VERIFY, "ip");
+    const rateLimit = await rateLimitMiddleware(request, RATE_LIMITS.TWO_FA_VERIFY, "ip");
     if (!rateLimit.allowed) {
       return NextResponse.json(
         { error: "Too many 2FA verification attempts. Please try again later." },

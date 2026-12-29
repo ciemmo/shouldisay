@@ -1,6 +1,10 @@
 // src/lib/rate-limit.ts
 // Rate limiting utilities for auth endpoints and brute force protection
-// Uses in-memory store (Map-based). For production, swap for Redis.
+// Primary: Redis distributed store (shared across instances)
+// Fallback: in-memory Map (single-instance dev)
+// Set REDIS_URL in .env to enable Redis; otherwise falls back to in-memory.
+
+import { redisIncr, isRedisAvailable } from "@/lib/redis";
 
 interface RateLimitEntry {
   count: number;
@@ -14,7 +18,7 @@ interface RateLimitOptions {
 }
 
 // In-memory store for rate limit counters
-// In production, this should be replaced with Redis for distributed rate limiting
+// In production, this is replaced by Redis via checkRateLimit.
 const rateLimitStore = new Map<string, RateLimitEntry>();
 
 // Cleanup interval: remove expired entries every 5 minutes
@@ -36,16 +40,38 @@ function ensureCleanup() {
 /**
  * Check if a request is allowed based on rate limits.
  * Returns { allowed, remaining, resetTime }.
+ * Uses Redis when available, otherwise in-memory.
  */
-export function checkRateLimit(
+export async function checkRateLimit(
   identifier: string,
   options: RateLimitOptions
-): { allowed: boolean; remaining: number; resetTime: number } {
-  ensureCleanup();
-
+): Promise<{ allowed: boolean; remaining: number; resetTime: number }> {
   const { windowMs, maxRequests, keyGenerator } = options;
   const key = keyGenerator ? keyGenerator(identifier) : identifier;
   const now = Date.now();
+
+  // Redis path: distributed counter using INCR + EXPIRE
+  if (isRedisAvailable()) {
+    try {
+      const ttlSeconds = Math.ceil(windowMs / 1000);
+      const count = await redisIncr(key, ttlSeconds);
+      if (count === -1) {
+        // Redis failed mid-operation; fall through to in-memory
+      } else {
+        const resetTime = now + windowMs;
+        const remaining = Math.max(0, maxRequests - count);
+        return {
+          allowed: count <= maxRequests,
+          remaining,
+          resetTime,
+        };
+      }
+    } catch {
+      // Fall through to in-memory
+    }
+  }
+
+  ensureCleanup();
 
   let entry = rateLimitStore.get(key);
 
@@ -154,7 +180,6 @@ export const RATE_LIMITS = {
 export function getClientIP(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
-    // X-Forwarded-For can contain a chain of IPs; the first is the client
     return forwarded.split(",")[0].trim();
   }
   const realIp = request.headers.get("x-real-ip");
@@ -173,12 +198,12 @@ export function getClientIP(request: Request): string {
  *     // ... handle request
  *   }
  */
-export function rateLimitMiddleware(
+export async function rateLimitMiddleware(
   request: Request,
   config: RateLimitOptions,
   identifierType: "ip" | "email" | "custom" = "ip",
   customIdentifier?: string
-): { allowed: boolean; remaining: number; resetTime: number; identifier: string } {
+): Promise<{ allowed: boolean; remaining: number; resetTime: number; identifier: string }> {
   let identifier: string;
 
   if (identifierType === "custom" && customIdentifier) {
@@ -189,7 +214,7 @@ export function rateLimitMiddleware(
     identifier = `ip:${getClientIP(request)}`;
   }
 
-  const result = checkRateLimit(identifier, config);
+  const result = await checkRateLimit(identifier, config);
   return { ...result, identifier };
 }
 

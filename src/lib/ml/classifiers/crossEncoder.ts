@@ -5,7 +5,7 @@
 
 import { getPipeline } from "../models/registry";
 import type { TextClassificationOutput } from "@xenova/transformers";
-import { getCachedModelOutput, setCachedModelOutput } from "../cache";
+import { getCachedModelOutputAsync, setCachedModelOutput } from "../cache";
 import { getCircuitBreaker } from "../health";
 
 const MOCK_MODE = process.env.ML_MOCK_MODE === "true";
@@ -333,10 +333,10 @@ export async function runCrossEncoderScoring(
     // Check cache first
     const cacheKey = `crossEncoder:${text}`;
     if (useCache) {
-      const cached = getCachedModelOutput("crossEncoder", text) as CrossEncoderScore[] | null;
+      const cached = await getCachedModelOutputAsync("crossEncoder", text);
       if (cached) {
         console.log("[ML] Cross-encoder cache hit");
-        return cached.slice(0, topK);
+        return (cached as CrossEncoderScore[]).slice(0, topK);
       }
     }
 

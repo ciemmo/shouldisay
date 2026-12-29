@@ -19,7 +19,7 @@ const verifyBackupSchema = z.object({
 export async function POST(request: NextRequest) {
   try {
     // Rate limiting: 10 backup code verification attempts per 15 minutes per IP
-    const rateLimit = rateLimitMiddleware(request, RATE_LIMITS.TWO_FA_VERIFY, "ip");
+    const rateLimit = await rateLimitMiddleware(request, RATE_LIMITS.TWO_FA_VERIFY, "ip");
     if (!rateLimit.allowed) {
       return NextResponse.json(
         { error: "Too many backup code attempts. Please try again later." },

@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
 
     // Rate limit per user (API key or session user)
     const identifier = `batch:user:${sessionUserId}`;
-    const rateLimit = rateLimitMiddleware(request, RATE_LIMITS.GENERAL_API, "custom", identifier);
+    const rateLimit = await rateLimitMiddleware(request, RATE_LIMITS.GENERAL_API, "custom", identifier);
     if (!rateLimit.allowed) {
       return NextResponse.json(
         { error: "Too many requests", retryAfter: Math.ceil((rateLimit.resetTime - Date.now()) / 1000) },

@@ -15,7 +15,7 @@ const registerSchema = z.object({
 export async function POST(request: NextRequest) {
   try {
     // Rate limiting: 3 registration attempts per 15 minutes per IP
-    const rateLimit = rateLimitMiddleware(request, RATE_LIMITS.REGISTER, "ip");
+    const rateLimit = await rateLimitMiddleware(request, RATE_LIMITS.REGISTER, "ip");
     if (!rateLimit.allowed) {
       return NextResponse.json(
         { error: "Too many registration attempts. Please try again later." },

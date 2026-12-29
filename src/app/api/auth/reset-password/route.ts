@@ -15,7 +15,7 @@ const resetPasswordSchema = z.object({
 export async function POST(request: NextRequest) {
   try {
     // Rate limiting: 3 password reset attempts per 15 minutes per IP
-    const rateLimit = rateLimitMiddleware(request, RATE_LIMITS.PASSWORD_RESET, "ip");
+    const rateLimit = await rateLimitMiddleware(request, RATE_LIMITS.PASSWORD_RESET, "ip");
     if (!rateLimit.allowed) {
       return NextResponse.json(
         { error: "Too many password reset attempts. Please try again later." },

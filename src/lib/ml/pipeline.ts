@@ -11,7 +11,7 @@ import { calibrateAllModelOutputs, DEFAULT_CALIBRATION } from "./calibration";
 import { extractMetaFeatures, applyMetaClassifier, probabilityToSeverity, TRAINED_META_WEIGHTS } from "./metaClassifier";
 import { getPersonalizedAudienceModifiers } from "./feedback";
 import { generateExplanation, calculateConfidenceInterval, checkUncertainVerdict } from "./explainability";
-import { getCachedAnalysis, setCachedAnalysis, getQuantizationInfo } from "./cache";
+import { getCachedAnalysisAsync, setCachedAnalysis, getQuantizationInfo } from "./cache";
 import { extractMessageContext, generateDynamicExplanation, generateDynamicSuggestions } from "./rules/dynamicFeedback";
 import { AudienceProfile, calculateAudienceModifiers, DEFAULT_AUDIENCE, getPresetAudience } from "./audience";
 import { getCircuitBreaker, CircuitState, initializeAnalysisQueue, getAnalysisQueue, healthChecker } from "./health";
@@ -19,6 +19,21 @@ import { getExperimentConfig, getExperimentAssignments } from "./abTesting";
 
 // Mock mode for testing - returns instant fake results
 const MOCK_MODE = process.env.ML_MOCK_MODE === "true";
+
+// Request deduplication: in-flight analysis requests keyed by input hash
+// When multiple identical requests arrive concurrently, only the first runs the ML pipeline;
+// others wait for and reuse the result.
+const inFlightAnalysis = new Map<string, Promise<AnalysisResult>>();
+
+function hashAnalysisInput(text: string, audience?: AudienceProfile | string): string {
+  let hash = 0;
+  const str = text + JSON.stringify(audience);
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash |= 0;
+  }
+  return `analysis_${Math.abs(hash).toString(36)}`;
+}
 
 export interface AnalysisInput {
   text: string;
@@ -328,7 +343,7 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
 
   // Check cache first
   const cacheOptions = { audience: audienceProfile.id, userId };
-  const cachedResult = getCachedAnalysis(text, cacheOptions);
+  const cachedResult = await getCachedAnalysisAsync(text, cacheOptions);
   if (cachedResult) {
     cacheHit = true;
     console.log("[ML] Cache hit for analysis");
@@ -341,6 +356,19 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
       },
     };
   }
+
+  // Request deduplication: register a promise before slow ML work so concurrent
+  // identical requests reuse the same in-flight result instead of duplicating inference.
+  const dedupKey = hashAnalysisInput(text, audience);
+  let dedupResolve: (val: AnalysisResult) => void;
+  const dedupPromise = new Promise<AnalysisResult>((res) => {
+    dedupResolve = res;
+  });
+  const existing = inFlightAnalysis.get(dedupKey);
+  if (existing) {
+    return existing;
+  }
+  inFlightAnalysis.set(dedupKey, dedupPromise);
 
   // Check circuit breakers before attempting ML analysis
   const circuitBreakers = {
@@ -356,6 +384,7 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
   if (isAnyCircuitOpen) {
     console.warn("[ML] One or more circuit breakers open, falling back to heuristics");
     // Skip ML analysis and go directly to fallback
+    inFlightAnalysis.delete(dedupKey);
     throw new Error("Circuit breaker open - using fallback");
   }
 
@@ -521,6 +550,7 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
     // Cache the result
     setCachedAnalysis(text, analysisResult, cacheOptions);
   } catch (mlError) {
+    inFlightAnalysis.delete(dedupKey);
     // Fallback to rule-based analysis only
     console.warn("[ML] Transformers.js failed, falling back to heuristics:", mlError);
     modelVersion = "heuristics-fallback-v1";
@@ -609,10 +639,12 @@ export async function analyzeText(input: AnalysisInput): Promise<AnalysisResult>
     }
   }
 
-  return {
+  const result = {
     ...analysisResult,
     contextAnalysis,
   };
+  dedupResolve!(result);
+  return result;
 }
 
 /**

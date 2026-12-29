@@ -11,7 +11,7 @@ import { rateLimitMiddleware, RATE_LIMITS } from "@/lib/rate-limit";
 export async function POST(request: NextRequest) {
   try {
     // Rate limiting: 3 resend attempts per 15 minutes per IP
-    const rateLimit = rateLimitMiddleware(request, RATE_LIMITS.FORGOT_PASSWORD, "ip");
+    const rateLimit = await rateLimitMiddleware(request, RATE_LIMITS.FORGOT_PASSWORD, "ip");
     if (!rateLimit.allowed) {
       return NextResponse.json(
         { error: "Too many resend requests. Please try again later." },

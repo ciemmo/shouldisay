@@ -9,7 +9,7 @@ export const GET = handlers.GET;
 
 export async function POST(request: NextRequest) {
   // Rate limiting: 5 login attempts per 15 minutes per IP
-  const rateLimit = rateLimitMiddleware(request, RATE_LIMITS.LOGIN, "ip");
+  const rateLimit = await rateLimitMiddleware(request, RATE_LIMITS.LOGIN, "ip");
   if (!rateLimit.allowed) {
     return NextResponse.json(
       { error: "Too many login attempts. Please try again later." },

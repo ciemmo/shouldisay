@@ -20,7 +20,7 @@ const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "ShouldISay <noreply@shouldi
 export async function POST(request: NextRequest) {
   try {
     // Rate limiting: 3 password reset requests per 15 minutes per IP
-    const rateLimit = rateLimitMiddleware(request, RATE_LIMITS.FORGOT_PASSWORD, "ip");
+    const rateLimit = await rateLimitMiddleware(request, RATE_LIMITS.FORGOT_PASSWORD, "ip");
     if (!rateLimit.allowed) {
       return NextResponse.json(
         { error: "Too many password reset requests. Please try again later." },
