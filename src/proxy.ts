@@ -1,10 +1,13 @@
 // src/proxy.ts
-// Next.js proxy for auth protection, rate limiting, and i18n locale handling
+// Next.js proxy for auth protection, rate limiting, i18n locale handling,
+// distributed tracing, and request logging
 
 import createMiddleware from "next-intl/middleware";
 import { auth } from "@/lib/auth";
 import { NextRequest, NextResponse } from "next/server";
 import { locales, defaultLocale } from "@/i18n";
+import { logger, logRequest } from "@/lib/logger";
+import { incrementCounter, observeHistogram } from "@/lib/monitoring";
 
 const intlMiddleware = createMiddleware({
   locales,
@@ -17,7 +20,37 @@ const protectedRoutes = ["/dashboard"];
 const authRoutes = ["/login", "/register"];
 const unverifiedAllowedRoutes = ["/verify-email"];
 
+// Paths to skip detailed logging for
+const SKIP_LOG_PATHS = ["/api/health", "/api/analytics", "/_next/static", "/favicon.ico"];
+
 export default async function middleware(req: NextRequest) {
+  const startTime = Date.now();
+
+  // Generate trace ID for distributed tracing
+  const traceId = req.headers.get("x-trace-id") || crypto.randomUUID();
+  const { pathname } = req.nextUrl;
+
+  // Create child logger with request context
+  const requestLogger = logger.child({
+    requestId: traceId,
+    path: pathname,
+    method: req.method,
+  });
+
+  // Attach trace ID to request headers for downstream services
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-trace-id", traceId);
+
+  const shouldSkip = SKIP_LOG_PATHS.some(p => pathname.startsWith(p));
+
+  if (!shouldSkip) {
+    requestLogger.debug("Request started", {
+      type: "request_start",
+      userAgent: req.headers.get("user-agent"),
+      ip: req.headers.get("x-forwarded-for") || "unknown",
+    });
+  }
+
   // Run next-intl middleware first for locale handling
   const intlResponse = intlMiddleware(req);
   if (intlResponse.status !== 200) {
@@ -65,7 +98,39 @@ export default async function middleware(req: NextRequest) {
     }
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  });
+
+  // Attach trace ID to response headers
+  response.headers.set("x-trace-id", traceId);
+  response.headers.set("access-control-expose-headers", "x-trace-id");
+
+  // Log request completion
+  const duration = Date.now() - startTime;
+  const statusCode = response.status;
+
+  if (!shouldSkip) {
+    logRequest(req.method, pathname, statusCode, duration, {
+      requestId: traceId,
+      type: "http_request_complete",
+    });
+
+    // Record metrics
+    incrementCounter("http_requests_total", 1, {
+      method: req.method,
+      path: pathname,
+      status: String(statusCode),
+    });
+    observeHistogram("http_request_duration_ms", duration, {
+      method: req.method,
+      path: pathname,
+    });
+  }
+
+  return response;
 }
 
 export const config = {
