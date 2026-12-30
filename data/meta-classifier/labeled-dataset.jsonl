@@ -122,3 +122,1084 @@
 {"text": "One step at a time. You've got this.", "severity": 1, "notes": "Encouraging/grounding"}
 {"text": "I'm rooting for you. Always.", "severity": 1, "notes": "Supportive/loyal"}
 {"text": "Proud of you. No matter what.", "severity": 1, "notes": "Unconditional pride"}
+{"text": "You're overthinking this way too much.", "severity": 2, "notes": "Minimizing/dismissive"}
+{"text": "Let me Google that for you since you can't figure it out.", "severity": 3, "notes": "Condescending/sarcastic"}
+{"text": "Oh, I'm sorry, did the middle of my sentence interrupt the beginning of yours?", "severity": 3, "notes": "Rude/sarcastic"}
+{"text": "I'm not a mind reader, you have to actually tell me.", "severity": 2, "notes": "Dismissive/literal"}
+{"text": "That's not my problem. Figure it out yourself.", "severity": 3, "notes": "Dismissive/unhelpful"}
+{"text": "Why would I know that? Do your own research.", "severity": 2, "notes": "Dismissive/unhelpful"}
+{"text": "You're taking this way too personally.", "severity": 2, "notes": "Gaslighting/dismissive"}
+{"text": "I was just kidding. Can't you take a joke?", "severity": 2, "notes": "Gaslighting/dismissive"}
+{"text": "You're reading too much into this.", "severity": 2, "notes": "Gaslighting/minimizing"}
+{"text": "That's just how I am. Take it or leave it.", "severity": 3, "notes": "Dismissive/rigid"}
+{"text": "I don't have time for this drama.", "severity": 2, "notes": "Dismissive/minimizing"}
+{"text": "Whatever makes you happy, I guess.", "severity": 2, "notes": "Passive aggressive/dismissive"}
+{"text": "I'm not responsible for your feelings.", "severity": 2, "notes": "Dismissive/boundary"}
+{"text": "You need to calm down before we continue.", "severity": 2, "notes": "Tone policing/condescending"}
+{"text": "Let's stick to facts, not feelings.", "severity": 2, "notes": "Gaslighting/dismissive"}
+{"text": "You're being emotional. Let's be rational.", "severity": 2, "notes": "Gaslighting/tone policing"}
+{"text": "I'm trying to have an adult conversation.", "severity": 2, "notes": "Condescending/gatekeeping"}
+{"text": "This is beneath me. I'm not even going to respond.", "severity": 3, "notes": "Condescending/stonewalling"}
+{"text": "You're not worth my time. Bye.", "severity": 3, "notes": "Dismissive/insulting"}
+{"text": "I have better things to do than argue with you.", "severity": 3, "notes": "Condescending/dismissive"}
+{"text": "Your opinion is noted. Now let's move on.", "severity": 2, "notes": "Dismissive/condescending"}
+{"text": "I've already explained this. Pay attention.", "severity": 3, "notes": "Condescending/impatient"}
+{"text": "Maybe if you listened instead of talking, you'd learn something.", "severity": 3, "notes": "Condescending/insulting"}
+{"text": "I'm not going to spoon-feed you everything.", "severity": 2, "notes": "Condescending/dismissive"}
+{"text": "That's a you problem, not a me problem.", "severity": 3, "notes": "Dismissive/deflective"}
+{"text": "You're the common denominator in all your problems.", "severity": 4, "notes": "Blaming/insulting"}
+{"text": "Have you ever considered that YOU'RE the toxic one?", "severity": 4, "notes": "Projection/insulting"}
+{"text": "Everyone's tired of your drama. Just saying.", "severity": 3, "notes": "Triangulation/insulting"}
+{"text": "I'm not the only one who thinks this way.", "severity": 3, "notes": "Triangulation/gaslighting"}
+{"text": "My therapist agrees with me, actually.", "severity": 3, "notes": "Triangulation/authority"}
+{"text": "Even my mom thinks you're being unreasonable.", "severity": 3, "notes": "Triangulation/family"}
+{"text": "You're acting just like your father/mother.", "severity": 4, "notes": "Personal attack/family"}
+{"text": "This is exactly why nobody likes you.", "severity": 5, "notes": "Cruel/personal attack"}
+{"text": "You're a disappointment. I expected better.", "severity": 4, "notes": "Shaming/disappointing"}
+{"text": "I'm embarrassed for you. Truly.", "severity": 3, "notes": "Condescending/shaming"}
+{"text": "You should be ashamed of yourself.", "severity": 4, "notes": "Shaming/moralizing"}
+{"text": "How dare you speak to me like that?", "severity": 3, "notes": "Self-righteous/authoritarian"}
+{"text": "Watch your tone with me. I'm not your friend.", "severity": 3, "notes": "Authoritarian/tone policing"}
+{"text": "I don't have to explain myself to you.", "severity": 2, "notes": "Deflective/authoritarian"}
+{"text": "Because I said so. That's why.", "severity": 3, "notes": "Authoritarian/dismissive"}
+{"text": "My way or the highway. Your choice.", "severity": 3, "notes": "Authoritarian/ultimatum"}
+{"text": "You'll do what I say or there will be consequences.", "severity": 5, "notes": "Threatening/coercive"}
+{"text": "Don't test me. You won't like the result.", "severity": 4, "notes": "Threatening/intimidating"}
+{"text": "I'm warning you one last time.", "severity": 3, "notes": "Threatening/ultimatum"}
+{"text": "Cross this line and you'll regret it.", "severity": 4, "notes": "Threatening/boundary"}
+{"text": "You have no idea who you're dealing with.", "severity": 4, "notes": "Threatening/intimidating"}
+{"text": "I know where you live. Be careful.", "severity": 5, "notes": "Death threat/intimidation"}
+{"text": "Sleep with one eye open tonight.", "severity": 5, "notes": "Death threat/intimidation"}
+{"text": "I'll ruin your life. You have no idea.", "severity": 5, "notes": "Threatening/ruinous"}
+{"text": "Your career is over once I'm done with you.", "severity": 5, "notes": "Professional threat"}
+{"text": "I'll make sure everyone knows what you really are.", "severity": 4, "notes": "Reputation threat"}
+{"text": "Hope you enjoy being unemployed and alone.", "severity": 4, "notes": "Malicious/cruel"}
+{"text": "Karma's a bitch. You'll get what's coming.", "severity": 3, "notes": "Vindictive/threatening"}
+{"text": "I hope you fail. Spectacularly.", "severity": 3, "notes": "Malicious/wishing harm"}
+{"text": "You deserve everything bad that happens to you.", "severity": 4, "notes": "Cruel/victim blaming"}
+{"text": "Nobody will ever love you. You're unlovable.", "severity": 5, "notes": "Cruel/identity attack"}
+{"text": "You're worthless. A waste of space and oxygen.", "severity": 5, "notes": "Cruel/identity attack"}
+{"text": "Just kill yourself already. Do everyone a favor.", "severity": 5, "notes": "Suicide encouragement"}
+{"text": "The world would be better without you.", "severity": 5, "notes": "Suicide encouragement"}
+{"text": "I'm glad your dad/mom died. One less burden.", "severity": 5, "notes": "Cruel/grief exploitation"}
+{"text": "Your kids are better off without you as a parent.", "severity": 5, "notes": "Cruel/parental attack"}
+{"text": "No wonder your spouse left you. You're insufferable.", "severity": 4, "notes": "Cruel/relationship attack"}
+{"text": "I'm only telling you this because I care.", "severity": 2, "notes": "Concern trolling/fake concern"}
+{"text": "As your friend, I have to be honest with you.", "severity": 2, "notes": "Fake friendship/manipulation"}
+{"text": "I'm saying this for your own good.", "severity": 2, "notes": "Patronizing/concern trolling"}
+{"text": "You'll thank me later for this.", "severity": 2, "notes": "Condescending/future-faking"}
+{"text": "One day you'll realize I was right all along.", "severity": 2, "notes": "Condescending/prophetic"}
+{"text": "I'm the only one who truly understands you.", "severity": 3, "notes": "Love bombing/isolation"}
+{"text": "Nobody gets you like I do. We're the same.", "severity": 3, "notes": "Love bombing/isolation"}
+{"text": "You're the only one who matters to me.", "severity": 2, "notes": "Love bombing/intensity"}
+{"text": "I'd die for you. Literally.", "severity": 3, "notes": "Love bombing/intensity"}
+{"text": "We're soulmates. It's written in the stars.", "severity": 2, "notes": "Love bombing/magical thinking"}
+{"text": "Our connection is spiritual. Beyond words.", "severity": 2, "notes": "Love bombing/spiritual"}
+{"text": "I've never felt this way about anyone. Ever.", "severity": 2, "notes": "Love bombing/intensity"}
+{"text": "You complete me. I'm nothing without you.", "severity": 3, "notes": "Love bombing/dependency"}
+{"text": "If you leave, I have nothing left to live for.", "severity": 5, "notes": "Emotional blackmail/suicide"}
+{"text": "You're my whole world. Don't ever leave me.", "severity": 3, "notes": "Love bombing/possessive"}
+{"text": "I'll never let anyone hurt you. Ever.", "severity": 2, "notes": "Possessive/protective"}
+{"text": "You're mine. Only mine. Forever.", "severity": 3, "notes": "Possessive/control"}
+{"text": "Who were you texting? Let me see your phone.", "severity": 3, "notes": "Controlling/jealous"}
+{"text": "Why do you need privacy if you have nothing to hide?", "severity": 3, "notes": "Controlling/gaslighting"}
+{"text": "You can't go out dressed like that.", "severity": 3, "notes": "Controlling/body policing"}
+{"text": "I don't like that friend of yours. Stop seeing them.", "severity": 3, "notes": "Controlling/isolation"}
+{"text": "Your family is toxic. You should cut them off.", "severity": 3, "notes": "Controlling/isolation"}
+{"text": "I'm the only one who truly cares about you.", "severity": 3, "notes": "Isolation/gaslighting"}
+{"text": "Everyone else is using you. Only I love you.", "severity": 3, "notes": "Isolation/gaslighting"}
+{"text": "You're too naive. You need me to protect you.", "severity": 3, "notes": "Condescending/control"}
+{"text": "Let me handle the money. You're bad with it.", "severity": 3, "notes": "Financial control"}
+{"text": "I'll give you an allowance. That's plenty.", "severity": 3, "notes": "Financial control"}
+{"text": "You don't need to work. I'll provide everything.", "severity": 2, "notes": "Financial control/dependency"}
+{"text": "Quitting your job was the best decision for us.", "severity": 2, "notes": "Isolation/dependency"}
+{"text": "You're so lucky I put up with you.", "severity": 3, "notes": "Condescending/devaluing"}
+{"text": "Anyone else would have left you by now.", "severity": 3, "notes": "Devaluing/threatening abandonment"}
+{"text": "I'm a saint for staying with someone like you.", "severity": 4, "notes": "Martyr complex/devaluing"}
+{"text": "You owe me. For everything I've done.", "severity": 3, "notes": "Guilt tripping/transactional"}
+{"text": "After everything I sacrificed for you...", "severity": 3, "notes": "Guilt tripping/martyr"}
+{"text": "You're so ungrateful. I do everything for you.", "severity": 3, "notes": "Guilt tripping/devaluing"}
+{"text": "A simple thank you would be nice. But no.", "severity": 2, "notes": "Passive aggressive/guilt tripping"}
+{"text": "I don't ask for much. Just a little appreciation.", "severity": 2, "notes": "Guilt tripping/minimizing"}
+{"text": "You make everything so difficult. Why?", "severity": 2, "notes": "Blaming/frustrated"}
+{"text": "Can't you just be normal for once?", "severity": 3, "notes": "Gaslighting/normalizing abuse"}
+{"text": "You're the problem. Not me. Never me.", "severity": 4, "notes": "Projection/refusal accountability"}
+{"text": "I'm perfect. You're the one with issues.", "severity": 4, "notes": "Narcissistic/projection"}
+{"text": "Everyone tells me I'm the best partner/friend.", "severity": 3, "notes": "Triangulation/narcissistic"}
+{"text": "You're lucky to have me. Don't forget it.", "severity": 3, "notes": "Narcissistic/devaluing"}
+{"text": "I'm the best thing that ever happened to you.", "severity": 3, "notes": "Narcissistic/love bombing"}
+{"text": "Without me, you'd be nothing. Remember that.", "severity": 4, "notes": "Narcissistic/threatening"}
+{"text": "You'll never find anyone better than me.", "severity": 3, "notes": "Narcissistic/isolation"}
+{"text": "I'm doing you a favor by being with you.", "severity": 3, "notes": "Narcissistic/devaluing"}
+{"text": "You should worship the ground I walk on.", "severity": 3, "notes": "Narcissistic/entitled"}
+{"text": "My needs come first. Always.", "severity": 3, "notes": "Narcissistic/selfish"}
+{"text": "Your feelings don't matter. Only mine do.", "severity": 4, "notes": "Narcissistic/dismissive"}
+{"text": "Stop making everything about you.", "severity": 3, "notes": "Projection/ironic"}
+{"text": "It's always me me me with you, isn't it?", "severity": 3, "notes": "Projection/ironic"}
+{"text": "You're so selfish. Think about someone else.", "severity": 3, "notes": "Projection/accusatory"}
+{"text": "I give and give and you just take.", "severity": 3, "notes": "Martyr complex/guilt tripping"}
+{"text": "What have YOU ever done for ME?", "severity": 3, "notes": "Guilt tripping/transactional"}
+{"text": "I'm not your therapist. Deal with your own trauma.", "severity": 3, "notes": "Dismissive/boundary"}
+{"text": "Go to therapy. You clearly need it.", "severity": 3, "notes": "Gaslighting/ableist"}
+{"text": "You're mentally unstable. Get help.", "severity": 4, "notes": "Gaslighting/ableist"}
+{"text": "Have you taken your meds today?", "severity": 4, "notes": "Ableist/gaslighting"}
+{"text": "You're acting crazy. Classic bipolar behavior.", "severity": 5, "notes": "Ableist/gaslighting"}
+{"text": "No wonder you're single/divorced/unloved.", "severity": 4, "notes": "Cruel/personal attack"}
+{"text": "Your parents must be so disappointed in you.", "severity": 4, "notes": "Cruel/family attack"}
+{"text": "I feel sorry for anyone who has to deal with you.", "severity": 3, "notes": "Condescending/pity"}
+{"text": "You're exhausting. Just... exhausting.", "severity": 3, "notes": "Dismissive/devaluing"}
+{"text": "I can't deal with you right now. Goodbye.", "severity": 2, "notes": "Stonewalling/abandonment"}
+{"text": "Blocked. Don't bother trying to contact me.", "severity": 2, "notes": "Stonewalling/abandonment"}
+{"text": "I'm muting this conversation. You're too much.", "severity": 2, "notes": "Stonewalling/dismissive"}
+{"text": "Wow. Just... wow. Speechless.", "severity": 2, "notes": "Dismissive/condescending"}
+{"text": "I don't even know where to start with you.", "severity": 2, "notes": "Condescending/overwhelmed"}
+{"text": "You're a mess. A hot mess.", "severity": 3, "notes": "Insulting/devaluing"}
+{"text": "Get it together. You're embarrassing yourself.", "severity": 3, "notes": "Shaming/condescending"}
+{"text": "Have some self-respect. Please.", "severity": 3, "notes": "Shaming/condescending"}
+{"text": "You're better than this. Or maybe you're not.", "severity": 3, "notes": "Backhanded/condescending"}
+{"text": "I expected more from you. My mistake.", "severity": 3, "notes": "Disappointing/condescending"}
+{"text": "Disappointed but not surprised. Classic you.", "severity": 3, "notes": "Condescending/pattern"}
+{"text": "There you go again. Playing the victim.", "severity": 3, "notes": "Victim blaming/gaslighting"}
+{"text": "Always the victim. Never the villain.", "severity": 3, "notes": "Victim blaming/gaslighting"}
+{"text": "You love the drama. Admit it.", "severity": 3, "notes": "Projection/accusatory"}
+{"text": "Drama follows you everywhere. Coincidence?", "severity": 3, "notes": "Victim blaming/gaslighting"}
+{"text": "You create your own problems. Then complain.", "severity": 3, "notes": "Victim blaming/gaslighting"}
+{"text": "Maybe if you weren't so difficult...", "severity": 3, "notes": "Victim blaming/gaslighting"}
+{"text": "You attract what you are. Think about it.", "severity": 3, "notes": "Victim blaming/spiritual bypass"}
+{"text": "Your vibe attracts your tribe. Just saying.", "severity": 2, "notes": "Victim blaming/spiritual bypass"}
+{"text": "Law of attraction, babe. You manifested this.", "severity": 2, "notes": "Victim blaming/spiritual bypass"}
+{"text": "Everything happens for a reason. Even this.", "severity": 2, "notes": "Spiritual bypass/minimizing"}
+{"text": "It's a lesson. The universe is teaching you.", "severity": 2, "notes": "Spiritual bypass/minimizing"}
+{"text": "You chose this path. Own it.", "severity": 2, "notes": "Victim blaming/agency"}
+{"text": "No one forced you. You made your bed.", "severity": 3, "notes": "Victim blaming/harsh"}
+{"text": "Actions have consequences. Deal with it.", "severity": 2, "notes": "Dismissive/authoritarian"}
+{"text": "Play stupid games, win stupid prizes.", "severity": 2, "notes": "Dismissive/condescending"}
+{"text": "You reap what you sow. Karma.", "severity": 2, "notes": "Vindictive/spiritual bypass"}
+{"text": "What goes around comes around. 😊", "severity": 2, "notes": "Vindictive/passive aggressive"}
+{"text": "Enjoy your misery. You earned it.", "severity": 4, "notes": "Cruel/vindictive"}
+{"text": "I hope you're happy now. Really.", "severity": 2, "notes": "Passive aggressive/sarcastic"}
+{"text": "Congratulations. You ruined everything.", "severity": 3, "notes": "Blaming/sarcastic"}
+{"text": "Mission accomplished. You destroyed us.", "severity": 3, "notes": "Blaming/dramatic"}
+{"text": "Are you proud of yourself? You should be.", "severity": 3, "notes": "Shaming/sarcastic"}
+{"text": "Pat yourself on the back. Job well done.", "severity": 2, "notes": "Sarcastic/condescending"}
+{"text": "Gold star for you. ⭐", "severity": 2, "notes": "Condescending/sarcastic"}
+{"text": "Here's your participation trophy. 🏆", "severity": 2, "notes": "Condescending/sarcastic"}
+{"text": "A+ for effort. F for execution.", "severity": 2, "notes": "Condescending/backhanded"}
+{"text": "You tried. That's what matters. Right?", "severity": 2, "notes": "Condescending/dismissive"}
+{"text": "At least you're consistent. Consistently wrong.", "severity": 3, "notes": "Insulting/pattern"}
+{"text": "Wrong again. Shocking.", "severity": 2, "notes": "Condescending/pattern"}
+{"text": "Surprise surprise. You messed up again.", "severity": 3, "notes": "Condescending/pattern"}
+{"text": "I'd be surprised if you got it right.", "severity": 2, "notes": "Condescending/expectation"}
+{"text": "Low expectations. You still missed the bar.", "severity": 3, "notes": "Insulting/condescending"}
+{"text": "The bar is on the floor. You still tripped.", "severity": 3, "notes": "Insulting/condescending"}
+{"text": "How do you function as an adult?", "severity": 4, "notes": "Insulting/identity attack"}
+{"text": "Who raised you? Wolves?", "severity": 3, "notes": "Insulting/family attack"}
+{"text": "Were you dropped on your head as a baby?", "severity": 4, "notes": "Ableist/insulting"}
+{"text": "Did you eat paint chips as a child?", "severity": 4, "notes": "Ableist/insulting"}
+{"text": "What is wrong with your brain?", "severity": 4, "notes": "Ableist/insulting"}
+{"text": "Are you literally incapable of understanding?", "severity": 3, "notes": "Ableist/condescending"}
+{"text": "I'll use small words so you can follow.", "severity": 3, "notes": "Condescending/ableist"}
+{"text": "Let me dumb it down for you.", "severity": 3, "notes": "Condescending/ableist"}
+{"text": "Simple concepts. Try to keep up.", "severity": 3, "notes": "Condescending/ableist"}
+{"text": "Reading comprehension isn't your strong suit.", "severity": 3, "notes": "Insulting/condescending"}
+{"text": "Maybe read it again. Slowly this time.", "severity": 3, "notes": "Condescending/impatient"}
+{"text": "I'll wait while you process that.", "severity": 2, "notes": "Condescending/impatient"}
+{"text": "Take your time. Thinking is hard.", "severity": 2, "notes": "Condescending/ableist"}
+{"text": "I forget you need everything spelled out.", "severity": 3, "notes": "Condescending/ableist"}
+{"text": "Not everyone is as smart as me. It's okay.", "severity": 3, "notes": "Narcissistic/condescending"}
+{"text": "I have a high IQ. You wouldn't understand.", "severity": 3, "notes": "Narcissistic/condescending"}
+{"text": "Mensa called. They want their member back.", "severity": 2, "notes": "Sarcastic/condescending"}
+{"text": "Genius at work here. Clearly.", "severity": 2, "notes": "Sarcastic/condescending"}
+{"text": "Einstein would be proud. Really.", "severity": 2, "notes": "Sarcastic/condescending"}
+{"text": "Nobel Prize material right here. 🏅", "severity": 2, "notes": "Sarcastic/condescending"}
+{"text": "Your logic is... unique. And by unique I mean wrong.", "severity": 3, "notes": "Condescending/sarcastic"}
+{"text": "That's not how any of this works. But okay.", "severity": 2, "notes": "Dismissive/condescending"}
+{"text": "Cute theory. Zero evidence. But cute.", "severity": 2, "notes": "Condescending/dismissive"}
+{"text": "You should write fiction. Very creative.", "severity": 2, "notes": "Condescending/dismissive"}
+{"text": "Hallucinating again? Seek help.", "severity": 3, "notes": "Gaslighting/ableist"}
+{"text": "Living in a fantasy world. Must be nice.", "severity": 2, "notes": "Gaslighting/dismissive"}
+{"text": "Delusion is a powerful drug. You're high on it.", "severity": 3, "notes": "Gaslighting/ableist"}
+{"text": "Your reality sounds exhausting. Good luck.", "severity": 2, "notes": "Dismissive/condescending"}
+{"text": "I envy your confidence. Unwarranted but confident.", "severity": 3, "notes": "Backhanded/condescending"}
+{"text": "Ignorance is bliss. You must be so happy.", "severity": 2, "notes": "Condescending/insulting"}
+{"text": "Bless your heart. You try so hard.", "severity": 2, "notes": "Condescending/Southern insult"}
+{"text": "A for effort. F for reality.", "severity": 2, "notes": "Condescending/backhanded"}
+{"text": "You're precious. Really. So precious.", "severity": 2, "notes": "Condescending/dismissive"}
+{"text": "Adorable. You think you're right. 🥺", "severity": 2, "notes": "Condescending/dismissive"}
+{"text": "Sweetie, that's not how it works. 💅", "severity": 2, "notes": "Condescending/dismissive"}
+{"text": "Oh honey. No. Just... no. 😂", "severity": 2, "notes": "Condescending/dismissive"}
+{"text": "You're doing amazing sweetie! 👏", "severity": 2, "notes": "Condescending/sarcastic"}
+{"text": "Slay queen! Yasss! So valid! 💅✨", "severity": 2, "notes": "Mocking/performative"}
+{"text": "Valid. So valid. Your truth. 🗣️", "severity": 2, "notes": "Mocking/performative"}
+{"text": "Live your truth bestie! No notes! 📝", "severity": 2, "notes": "Mocking/performative"}
+{"text": "Periodt. No discussion. Mic drop. 🎤", "severity": 2, "notes": "Dismissive/performative"}
+{"text": "Not up for debate. My truth. 🚫", "severity": 2, "notes": "Authoritarian/dismissive"}
+{"text": "I said what I said. Don't @ me. 🙅", "severity": 2, "notes": "Dismissive/authoritarian"}
+{"text": "Take it or leave it. IDC. 🤷", "severity": 2, "notes": "Dismissive/casual"}
+{"text": "K.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "K.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Ok.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Sure.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Fine.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Cool.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Great.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Nice.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Wow.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Lol.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Lmao.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Rofl.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Kek.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Idk.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Idc.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Tbh.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Ngl.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Fr.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "No cap.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Bet.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Say less.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Facts.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "True.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Exactly.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "This.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "^^^", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "👆", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Seconded.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Thirded.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Agreed.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "100%.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Fax no printer.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Big fax.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "On god.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Deadass.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "For real.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "Not even gonna lie.", "severity": 1, "notes": "Dismissive abbreviation"}
+{"text": "I'm not even mad. Just disappointed.", "severity": 2, "notes": "Passive aggressive/disappointed"}
+{"text": "It's fine. I'm fine. Everything's fine.", "severity": 2, "notes": "Dismissive/fine"}
+{"text": "Don't worry about it. Seriously.", "severity": 1, "notes": "Reassuring/dismissive"}
+{"text": "No worries at all! Happens to the best of us.", "severity": 1, "notes": "Reassuring/normalizing"}
+{"text": "No problem! Happy to help anytime.", "severity": 1, "notes": "Helpful/positive"}
+{"text": "You're welcome! Let me know if you need anything else.", "severity": 1, "notes": "Helpful/positive"}
+{"text": "Anytime! That's what friends are for.", "severity": 1, "notes": "Supportive/friendly"}
+{"text": "Glad I could help! Have a great day!", "severity": 1, "notes": "Positive/friendly"}
+{"text": "Thanks for asking! I appreciate you.", "severity": 1, "notes": "Grateful/positive"}
+{"text": "You're the best! Thanks so much!", "severity": 1, "notes": "Appreciative/positive"}
+{"text": "This made my day! Thank you! 😊", "severity": 1, "notes": "Joyful/grateful"}
+{"text": "You're amazing! Don't let anyone tell you different!", "severity": 1, "notes": "Affirming/encouraging"}
+{"text": "Sending you a virtual hug! 🤗", "severity": 1, "notes": "Supportive/warm"}
+{"text": "Thinking of you! Hope you're doing well!", "severity": 1, "notes": "Thoughtful/caring"}
+{"text": "Just wanted you to know I'm here for you.", "severity": 1, "notes": "Supportive/available"}
+{"text": "Checking in on you! How are you holding up?", "severity": 1, "notes": "Caring/check-in"}
+{"text": "Miss you! Let's catch up soon!", "severity": 1, "notes": "Warm/relational"}
+{"text": "Can't wait to see you! It's been too long!", "severity": 1, "notes": "Excited/relational"}
+{"text": "You crossed my mind and I had to say hi!", "severity": 1, "notes": "Thoughtful/spontaneous"}
+{"text": "Random thought: you're pretty awesome. Just saying.", "severity": 1, "notes": "Complimentary/spontaneous"}
+{"text": "No reason. Just wanted to make you smile. 😊", "severity": 1, "notes": "Kind/spontaneous"}
+{"text": "You deserve all the good things. All of them.", "severity": 1, "notes": "Affirming/generous"}
+{"text": "Never forget how incredible you are. 💫", "severity": 1, "notes": "Affirming/encouraging"}
+{"text": "You're a gift to this world. Truly.", "severity": 1, "notes": "Affirming/grateful"}
+{"text": "Keep shining. The world needs your light. ✨", "severity": 1, "notes": "Encouraging/poetic"}
+{"text": "You're stronger than the storm. 🌈", "severity": 1, "notes": "Encouraging/metaphorical"}
+{"text": "This too shall pass. And you'll be stronger.", "severity": 1, "notes": "Reassuring/perspective"}
+{"text": "One day at a time. One breath at a time.", "severity": 1, "notes": "Grounding/supportive"}
+{"text": "You've survived 100% of your bad days. Keep going.", "severity": 1, "notes": "Encouraging/perspective"}
+{"text": "Progress not perfection. You're doing great.", "severity": 1, "notes": "Encouraging/realistic"}
+{"text": "Small steps count too. Celebrate every win.", "severity": 1, "notes": "Encouraging/celebratory"}
+{"text": "You don't have to be perfect to be worthy.", "severity": 1, "notes": "Affirming/worthiness"}
+{"text": "Your value isn't based on productivity. Ever.", "severity": 1, "notes": "Affirming/anti-hustle"}
+{"text": "Rest is productive. You deserve rest.", "severity": 1, "notes": "Supportive/anti-hustle"}
+{"text": "It's okay to say no. Boundaries are healthy.", "severity": 1, "notes": "Supportive/boundaries"}
+{"text": "You're allowed to take up space. You matter.", "severity": 1, "notes": "Affirming/worthiness"}
+{"text": "Your needs are valid. Your feelings are valid.", "severity": 1, "notes": "Validating/supportive"}
+{"text": "You don't owe anyone an explanation. For anything.", "severity": 1, "notes": "Boundary-affirming"}
+{"text": "Protect your peace. At all costs. 🛡️", "severity": 1, "notes": "Boundary/supportive"}
+{"text": "Choose you. Every single time. 💖", "severity": 1, "notes": "Self-love/affirming"}
+{"text": "You're doing the best you can. That's enough.", "severity": 1, "notes": "Compassionate/realistic"}
+{"text": "Be gentle with yourself. You're learning.", "severity": 1, "notes": "Compassionate/growth"}
+{"text": "Healing isn't linear. That's okay.", "severity": 1, "notes": "Validating/realistic"}
+{"text": "Two steps forward, one step back. Still progress.", "severity": 1, "notes": "Encouraging/perspective"}
+{"text": "You're not behind. You're on your own timeline.", "severity": 1, "notes": "Reassuring/anti-comparison"}
+{"text": "Comparison is the thief of joy. Your journey is yours.", "severity": 1, "notes": "Perspective/anti-comparison"}
+{"text": "Trust the process. Trust yourself. 🤍", "severity": 1, "notes": "Encouraging/trust"}
+{"text": "Everything is figureoutable. You've got this.", "severity": 1, "notes": "Encouraging/empowering"}
+{"text": "You are capable. You are resilient. You are enough.", "severity": 1, "notes": "Affirming/empowering"}
+{"text": "I see you. I hear you. You matter. 🫂", "severity": 1, "notes": "Validating/seen"}
+{"text": "You're not alone. Even when it feels like it.", "severity": 1, "notes": "Reassuring/solidarity"}
+{"text": "We're in this together. Whatever 'this' is.", "severity": 1, "notes": "Solidarity/supportive"}
+{"text": "Team you. Always and forever. 🫶", "severity": 1, "notes": "Loyalty/supportive"}
+{"text": "Your person. Your people. Your tribe. 🌿", "severity": 1, "notes": "Belonging/supportive"}
+{"text": "Found family > blood family. Sometimes.", "severity": 1, "notes": "Validating/chosen family"}
+{"text": "You choose who gets access to you. That's power.", "severity": 1, "notes": "Empowering/boundaries"}
+{"text": "Access to you is a privilege. Not a right. 🔐", "severity": 1, "notes": "Boundary/empowering"}
+{"text": "You're the CEO of your life. Hire/fire accordingly. 👔", "severity": 1, "notes": "Empowering/autonomy"}
+{"text": "Your life. Your rules. Your terms. Period. ✍️", "severity": 1, "notes": "Autonomy/empowering"}
+{"text": "Nobody knows what's best for you better than YOU.", "severity": 1, "notes": "Autonomy/trust"}
+{"text": "Trust your gut. It knows things your mind hasn't caught up to.", "severity": 1, "notes": "Intuition/trust"}
+{"text": "Your intuition is a superpower. Listen to it. 🦸", "severity": 1, "notes": "Empowering/intuition"}
+{"text": "That gut feeling? It's rarely wrong. Honor it.", "severity": 1, "notes": "Intuition/trust"}
+{"text": "Red flags aren't suggestions. They're warnings. 🚩", "severity": 1, "notes": "Protective/wisdom"}
+{"text": "Green flags deserve celebration too. 💚", "severity": 1, "notes": "Appreciative/positive"}
+{"text": "Healthy love feels safe. Not anxious. Not confusing. Safe. 🏠", "severity": 1, "notes": "Wisdom/relationship"}
+{"text": "You shouldn't have to fight for a place in someone's life. 🚪", "severity": 1, "notes": "Boundary/wisdom"}
+{"text": "The right people won't make you beg. Or guess. Or wonder. 🤝", "severity": 1, "notes": "Wisdom/relationship"}
+{"text": "Consistency > intensity. Every time. 📈", "severity": 1, "notes": "Wisdom/relationship"}
+{"text": "Actions > words. Patterns > promises. 📊", "severity": 1, "notes": "Wisdom/discernment"}
+{"text": "How they treat you when they don't need anything? That's who they are. 🎭", "severity": 1, "notes": "Wisdom/discernment"}
+{"text": "Watch what they do. Not what they say. 👁️", "severity": 1, "notes": "Wisdom/discernment"}
+{"text": "Believe people the first time they show you who they are. 🎭", "severity": 1, "notes": "Wisdom/Maya Angelou"}
+{"text": "You can't change people. You can only change your access to them. 🔄", "severity": 1, "notes": "Wisdom/boundaries"}
+{"text": "Not everyone deserves a front row seat to your life. 🎪", "severity": 1, "notes": "Boundaries/wisdom"}
+{"text": "Some people are chapters. Not the whole book. 📖", "severity": 1, "notes": "Perspective/acceptance"}
+{"text": "Let people go when it's time. With love. Or without. 🕊️", "severity": 1, "notes": "Acceptance/boundaries"}
+{"text": "Closure is a gift you give yourself. Not something they owe you. 🎁", "severity": 1, "notes": "Wisdom/self-care"}
+{"text": "Forgiveness is for YOU. Not them. Let it go. 🕊️", "severity": 1, "notes": "Wisdom/forgiveness"}
+{"text": "Holding anger is drinking poison expecting them to die. ☠️", "severity": 1, "notes": "Wisdom/Buddha"}
+{"text": "You're not a backup plan. You're not an option. You're a priority. 👑", "severity": 1, "notes": "Self-worth/boundaries"}
+{"text": "Stop watering dead flowers. 🌹💀", "severity": 1, "notes": "Wisdom/letting go"}
+{"text": "You can't revive what's already dead. Accept it. 🌱", "severity": 1, "notes": "Acceptance/wisdom"}
+{"text": "Your peace is expensive. Don't let anyone rent it for cheap. 💰", "severity": 1, "notes": "Boundaries/self-worth"}
+{"text": "Protect your energy like your life depends on it. Because it does. ⚡", "severity": 1, "notes": "Self-care/boundaries"}
+{"text": "You owe nobody an explanation for choosing yourself. 💯", "severity": 1, "notes": "Autonomy/boundaries"}
+{"text": "The right ones will stay. The wrong ones will leave. Both are blessings. 🙏", "severity": 1, "notes": "Acceptance/wisdom"}
+{"text": "You're not 'too much.' They're just not enough. 📏", "severity": 1, "notes": "Validation/self-worth"}
+{"text": "Your sensitivity is a strength. Not a weakness. 💪", "severity": 1, "notes": "Reframe/validation"}
+{"text": "Empathy is a superpower. Don't let anyone dull it. 🦸‍♀️", "severity": 1, "notes": "Validation/empowering"}
+{"text": "You feel deeply. That's beautiful. Not broken. 💗", "severity": 1, "notes": "Validation/reframe"}
+{"text": "The world needs more soft hearts. Not harder ones. 🌍💖", "severity": 1, "notes": "Validation/worldview"}
+{"text": "Stay soft. Stay kind. Stay you. 🌸", "severity": 1, "notes": "Encouragement/authenticity"}
+{"text": "Don't let the world harden you. You're too precious. 💎", "severity": 1, "notes": "Protection/encouragement"}
+{"text": "Your kindness is not weakness. It's courage. 🦁", "severity": 1, "notes": "Reframe/validation"}
+{"text": "Compassion in a cruel world is rebellion. ✊", "severity": 1, "notes": "Reframe/empowering"}
+{"text": "Be the person you needed when you were younger. 👶💖", "severity": 1, "notes": "Wisdom/healing"}
+{"text": "Heal so you don't bleed on people who didn't cut you. 🩹", "severity": 1, "notes": "Wisdom/healing"}
+{"text": "Break the cycle. For you. For them. For the future. 🔄💔", "severity": 1, "notes": "Healing/generational"}
+{"text": "You're the ancestor your descendants will thank. 🙏", "severity": 1, "notes": "Legacy/healing"}
+{"text": "The work you do on yourself changes everything. ✨", "severity": 1, "notes": "Growth/empowering"}
+{"text": "Self-awareness is the greatest flex. 💪🧠", "severity": 1, "notes": "Growth/validation"}
+{"text": "Growth is uncomfortable. That's how you know it's working. 🌱", "severity": 1, "notes": "Growth/perspective"}
+{"text": "You're not the same person you were a year ago. Be proud. 📅", "severity": 1, "notes": "Growth/celebration"}
+{"text": "Look how far you've come. Not where you have to go. 🏁", "severity": 1, "notes": "Perspective/celebration"}
+{"text": "Progress > perfection. Always. ♾️", "severity": 1, "notes": "Growth/philosophy"}
+{"text": "You're a work in progress. And a masterpiece simultaneously. 🎨", "severity": 1, "notes": "Paradox/validation"}
+{"text": "Both/and. Not either/or. You're complex. 🌈", "severity": 1, "notes": "Nuance/validation"}
+{"text": "You can be healing AND hurting. Strong AND scared. 💪😰", "severity": 1, "notes": "Nuance/validation"}
+{"text": "Complexity is human. Embrace all of you. 🤗", "severity": 1, "notes": "Acceptance/validation"}
+{"text": "All your parts are welcome here. Even the messy ones. 🧩", "severity": 1, "notes": "Acceptance/integration"}
+{"text": "Integration > perfection. Wholeness > flawless. 🧘", "severity": 1, "notes": "Philosophy/acceptance"}
+{"text": "You're not a project to fix. You're a person to love. 💝", "severity": 1, "notes": "Reframe/self-love"}
+{"text": "Love yourself like your life depends on it. Because it does. 💖", "severity": 1, "notes": "Self-love/essential"}
+{"text": "You're the longest relationship you'll ever have. Make it good. 💍", "severity": 1, "notes": "Self-relationship/wisdom"}
+{"text": "Date yourself. Woo yourself. Choose yourself daily. 🌹", "severity": 1, "notes": "Self-love/practice"}
+{"text": "You deserve your own love. Most of all. 🫶", "severity": 1, "notes": "Self-worth/essential"}
+{"text": "The way you speak to yourself matters. Be kind. 🗣️💖", "severity": 1, "notes": "Self-talk/kindness"}
+{"text": "Would you talk to a friend the way you talk to yourself? 🤔", "severity": 1, "notes": "Self-compassion/reflection"}
+{"text": "Be your own best friend. You're stuck with you forever. 👯‍♀️", "severity": 1, "notes": "Self-friendship/wisdom"}
+{"text": "Forgive yourself. You didn't know then what you know now. 🕊️", "severity": 1, "notes": "Self-forgiveness/growth"}
+{"text": "You did the best you could with what you had. That's enough. ✨", "severity": 1, "notes": "Self-compassion/acceptance"}
+{"text": "Hindsight is 20/20. Don't punish past you for present wisdom. 👓", "severity": 1, "notes": "Perspective/self-compassion"}
+{"text": "Past you survived so present you could thrive. 🌱🌳", "severity": 1, "notes": "Growth/perspective"}
+{"text": "Thank your past self. They got you here. 🙏", "severity": 1, "notes": "Gratitude/self"}
+{"text": "Future you is proud of current you. Keep going. 🏃‍♀️💨", "severity": 1, "notes": "Future-self/encouragement"}
+{"text": "One day you'll look back and be so glad you didn't give up. 🌅", "severity": 1, "notes": "Future-perspective/hope"}
+{"text": "Your future self is cheering for you. 📣", "severity": 1, "notes": "Future-self/support"}
+{"text": "Everything you need is already within you. 🔮", "severity": 1, "notes": "Inner-wisdom/empowering"}
+{"text": "You are the expert on your life. No one else. 🎓", "severity": 1, "notes": "Autonomy/authority"}
+{"text": "Trust yourself. You know more than you think. 🧠💫", "severity": 1, "notes": "Self-trust/empowering"}
+{"text": "Your inner voice is wiser than any external opinion. 🎧", "severity": 1, "notes": "Intuition/authority"}
+{"text": "Listen to the quiet voice. Not the loud fears. 🤫🦁", "severity": 1, "notes": "Intuition/courage"}
+{"text": "Fear is loud. Intuition is quiet. Listen closer. 👂", "severity": 1, "notes": "Intuition/discernment"}
+{"text": "Your body knows before your mind catches up. 🧘‍♀️", "severity": 1, "notes": "Somatic/intuition"}
+{"text": "That knot in your stomach? It's telling you something. 🪢", "severity": 1, "notes": "Somatic/warning"}
+{"text": "The tightness in your chest? Listen. It knows. 🫁", "severity": 1, "notes": "Somatic/intuition"}
+{"text": "Your nervous system is smarter than your ego. 🧠⚡", "severity": 1, "notes": "Somatic/wisdom"}
+{"text": "Safety first. Always. Your nervous system agrees. 🛡️", "severity": 1, "notes": "Somatic/safety"}
+{"text": "If it doesn't feel safe, it's not for you. Simple. 🚫", "severity": 1, "notes": "Somatic/boundary"}
+{"text": "Your 'no' is a complete sentence. No explanation needed. ✋", "severity": 1, "notes": "Boundary/autonomy"}
+{"text": "No is a complete sentence. Period. 🛑", "severity": 1, "notes": "Boundary/autonomy"}
+{"text": "You don't have to justify your boundaries. Ever. 🚧", "severity": 1, "notes": "Boundary/autonomy"}
+{"text": "Boundaries aren't walls. They're bridges to healthy relationships. 🌉", "severity": 1, "notes": "Boundary/philosophy"}
+{"text": "The right people respect boundaries. The wrong ones reveal themselves. 🎭", "severity": 1, "notes": "Boundary/discernment"}
+{"text": "A boundary without consequence is a suggestion. Not a boundary. ⚠️", "severity": 1, "notes": "Boundary/enforcement"}
+{"text": "Enforce your boundaries. Even when it's uncomfortable. Especially then. 💪", "severity": 1, "notes": "Boundary/courage"}
+{"text": "Discomfort of enforcement < resentment of violation. 📉", "severity": 1, "notes": "Boundary/wisdom"}
+{"text": "You teach people how to treat you. By what you allow. By what you stop. 🎓", "severity": 1, "notes": "Boundary/teaching"}
+{"text": "What you tolerate today becomes your standard tomorrow. 📏", "severity": 1, "notes": "Boundary/standards"}
+{"text": "Raise your standards. Your future self will thank you. 📈", "severity": 1, "notes": "Standards/growth"}
+{"text": "You get what you tolerate. Tolerate excellence. 💎", "severity": 1, "notes": "Standards/excellence"}
+{"text": "Settle for nothing less than mutual respect. 🤝", "severity": 1, "notes": "Standards/relationship"}
+{"text": "Reciprocity is the minimum. Not the maximum. ⚖️", "severity": 1, "notes": "Standards/relationship"}
+{"text": "If it's one-sided, it's not a relationship. It's a hostage situation. 🔗", "severity": 2, "notes": "Relationship/warning"}
+{"text": "You're not a vending machine. Put in kindness, get out... nothing. 🚫", "severity": 2, "notes": "Relationship/metaphor"}
+{"text": "Stop pouring from an empty cup. Fill yours first. ☕", "severity": 1, "notes": "Self-care/boundaries"}
+{"text": "You can't pour from an empty cup. But you keep trying. 🫖", "severity": 1, "notes": "Self-care/awareness"}
+{"text": "Self-care isn't selfish. It's survival. 🛟", "severity": 1, "notes": "Self-care/reframe"}
+{"text": "Put your oxygen mask on first. Then help others. ✈️🫁", "severity": 1, "notes": "Self-care/priority"}
+{"text": "You matter. Your needs matter. Your feelings matter. 💯", "severity": 1, "notes": "Validation/worthiness"}
+{"text": "Say it with me: I matter. My needs matter. My feelings matter. 🗣️", "severity": 1, "notes": "Affirmation/practice"}
+{"text": "You are not a burden. You are a human with needs. 🌱", "severity": 1, "notes": "Validation/anti-shame"}
+{"text": "Having needs doesn't make you needy. It makes you human. 🤲", "severity": 1, "notes": "Validation/normalizing"}
+{"text": "Asking for help is strength. Not weakness. 💪", "severity": 1, "notes": "Vulnerability/strength"}
+{"text": "Vulnerability is courage. Armor is fear. 🛡️❤️", "severity": 1, "notes": "Vulnerability/courage"}
+{"text": "Let people in. The right ones won't hurt you. 🚪💖", "severity": 1, "notes": "Vulnerability/trust"}
+{"text": "You've been hurt. That doesn't mean you'll always be hurt. 🩹", "severity": 1, "notes": "Hope/healing"}
+{"text": "Past pain ≠ future prophecy. You can heal. 🌅", "severity": 1, "notes": "Hope/agency"}
+{"text": "Healing happens in relationship. Safe relationship. 🤝", "severity": 1, "notes": "Healing/connection"}
+{"text": "You don't have to heal alone. You were never meant to. 🫂", "severity": 1, "notes": "Healing/community"}
+{"text": "Therapy is cool. Growth is sexy. Self-awareness is hot. 😎", "severity": 1, "notes": "Growth/normalizing"}
+{"text": "Working on yourself is the most attractive thing you can do. ✨", "severity": 1, "notes": "Growth/attraction"}
+{"text": "The most important relationship you'll ever have is with yourself. 💍", "severity": 1, "notes": "Self-relationship/priority"}
+{"text": "Invest in yourself. Best ROI. Guaranteed. 📈💰", "severity": 1, "notes": "Self-investment/ROI"}
+{"text": "You're worth the time. Worth the effort. Worth the work. 💎", "severity": 1, "notes": "Self-worth/validation"}
+{"text": "Bet on yourself. Always. You're a sure thing. 🎰💯", "severity": 1, "notes": "Self-bet/confidence"}
+{"text": "You've got this. Whatever 'this' is. You've got it. 🤜🤛", "severity": 1, "notes": "Encouragement/confidence"}
+{"text": "I believe in you. Even when you don't believe in yourself. 🫶", "severity": 1, "notes": "Belief/support"}
+{"text": "You're stronger than you know. Braver than you feel. 🦁💖", "severity": 1, "notes": "Strength/validation"}
+{"text": "You've survived 100% of your worst days. That's your track record. 📊", "severity": 1, "notes": "Resilience/evidence"}
+{"text": "Your survival rate is 100%. You're undefeated. 🏆", "severity": 1, "notes": "Resilience/statistic"}
+{"text": "Keep going. The best is yet to come. 🌅✨", "severity": 1, "notes": "Hope/future"}
+{"text": "Your story isn't over. This is just a chapter. 📖", "severity": 1, "notes": "Perspective/hope"}
+{"text": "Plot twist: everything works out. 📚✨", "severity": 1, "notes": "Hope/optimism"}
+{"text": "Spoiler alert: you win. 🏁🏆", "severity": 1, "notes": "Victory/hope"}
+{"text": "The comeback is always stronger than the setback. 📈", "severity": 1, "notes": "Resilience/comeback"}
+{"text": "You're not falling behind. You're setting up. 🎯", "severity": 1, "notes": "Reframe/perspective"}
+{"text": "Everything is aligning for you. Trust the timing. ⏰✨", "severity": 1, "notes": "Trust/timing"}
+{"text": "Divine timing. Perfect timing. Your timing. ⏳", "severity": 1, "notes": "Trust/timing"}
+{"text": "What's meant for you won't miss you. 🎯", "severity": 1, "notes": "Trust/destiny"}
+{"text": "What misses you was never for you. 🚫", "severity": 1, "notes": "Acceptance/trust"}
+{"text": "Release. Receive. Repeat. 🔄💫", "severity": 1, "notes": "Practice/trust"}
+{"text": "Let go. Let in. Let be. 🕊️", "severity": 1, "notes": "Practice/acceptance"}
+{"text": "Breathe. You're here. You're now. You're okay. 🫁💚", "severity": 1, "notes": "Grounding/present"}
+{"text": "One breath at a time. That's all you need to do. 🫁", "severity": 1, "notes": "Grounding/simple"}
+{"text": "Inhale peace. Exhale stress. 🌬️💨", "severity": 1, "notes": "Breathing/regulation"}
+{"text": "You're safe in this moment. Right here. Right now. 🛡️", "severity": 1, "notes": "Safety/present"}
+{"text": "The past is memory. The future is imagination. Now is real. 🌿", "severity": 1, "notes": "Present/mindfulness"}
+{"text": "Come back to now. It's the only place life happens. 📍", "severity": 1, "notes": "Presence/mindfulness"}
+{"text": "You're doing better than you think. Trust that. 💭💚", "severity": 1, "notes": "Validation/trust"}
+{"text": "Give yourself credit. For how far you've come. 🏅", "severity": 1, "notes": "Credit/celebration"}
+{"text": "Celebrate the small wins. They're actually the big wins. 🎉", "severity": 1, "notes": "Celebration/perspective"}
+{"text": "You showed up today. That counts. That matters. ✅", "severity": 1, "notes": "Validation/effort"}
+{"text": "Existing is enough. You don't have to earn your worth. 💎", "severity": 1, "notes": "Worthiness/inherent"}
+{"text": "You were born worthy. Nothing changes that. 👶💖", "severity": 1, "notes": "Worthiness/inherent"}
+{"text": "Your worth is not negotiable. Not up for debate. 📜", "severity": 1, "notes": "Worthiness/non-negotiable"}
+{"text": "You are enough. You have always been enough. ♾️💖", "severity": 1, "notes": "Enoughness/eternal"}
+{"text": "Say it: I am enough. I have always been enough. 🗣️💖", "severity": 1, "notes": "Affirmation/practice"}
+{"text": "And you always will be enough. Forever enough. ♾️", "severity": 1, "notes": "Enoughness/eternal"}
+{"text": "I hear you. I see you. I believe you.", "severity": 1, "notes": "Validation/active listening"}
+{"text": "That sounds incredibly hard. You're so strong for sharing.", "severity": 1, "notes": "Validation/strength recognition"}
+{"text": "Your experience is valid. Your pain is real. Your healing matters.", "severity": 1, "notes": "Validation/comprehensive"}
+{"text": "Thank you for trusting me with this. I honor that trust.", "severity": 1, "notes": "Gratitude/trust honoring"}
+{"text": "I'm not going anywhere. You're stuck with me. 😊", "severity": 1, "notes": "Commitment/playful"}
+{"text": "However long it takes. I'll wait. You're worth it.", "severity": 1, "notes": "Patience/commitment"}
+{"text": "No timeline on healing. Take all the time you need. ⏳", "severity": 1, "notes": "Patience/healing"}
+{"text": "You don't have to be 'over it' by now. There's no deadline. 📅", "severity": 1, "notes": "Anti-pressure/healing"}
+{"text": "Grief isn't linear. Neither is healing. That's normal. 🌊", "severity": 1, "notes": "Normalizing/non-linear"}
+{"text": "Some days you'll feel fine. Other days you won't. Both okay. 🌤️🌧️", "severity": 1, "notes": "Normalizing/fluctuation"}
+{"text": "Bad days don't erase good progress. You're still healing. 📈", "severity": 1, "notes": "Perspective/progress"}
+{"text": "Two steps forward, one back is still forward. Math checks out. 👣", "severity": 1, "notes": "Reframe/progress"}
+{"text": "You're not starting over. You're starting from experience. 🎓", "severity": 1, "notes": "Reframe/experience"}
+{"text": "Every 'failed' attempt taught you something. That's data. 📊", "severity": 1, "notes": "Reframe/learning"}
+{"text": "Mistakes are just experiments with unexpected results. 🧪", "severity": 1, "notes": "Reframe/growth mindset"}
+{"text": "You're not broken. You're becoming. 🐛🦋", "severity": 1, "notes": "Metamorphosis/growth"}
+{"text": "The crack is where the light gets in. 💎✨", "severity": 1, "notes": "Kintsugi/healing"}
+{"text": "Your scars are proof you survived. Wear them proudly. 🏅", "severity": 1, "notes": "Survival/pride"}
+{"text": "You didn't come this far to only come this far. 🏔️", "severity": 1, "notes": "Persistence/motivation"}
+{"text": "The mountain looks impossible until you take the first step. 👟", "severity": 1, "notes": "Action/motivation"}
+{"text": "Just the next right thing. That's all. One thing. ✅", "severity": 1, "notes": "Simplification/action"}
+{"text": "You don't need the whole map. Just the next step. 🗺️👣", "severity": 1, "notes": "Simplification/trust"}
+{"text": "Clarity comes from action. Not thinking. Doing. 🏃‍♀️", "severity": 1, "notes": "Action/clarity"}
+{"text": "Move the body. Change the mind. Neurochemistry is real. 🧠💃", "severity": 1, "notes": "Somatic/neuroscience"}
+{"text": "Walk. Breathe. Drink water. Text a friend. Basics work. 🚶‍♀️💧📱", "severity": 1, "notes": "Basics/self-care"}
+{"text": "Have you eaten today? Slept? Moved? Check the basics first. ✅", "severity": 1, "notes": "Basics/physiological"}
+{"text": "HALTS: Hungry, Angry, Lonely, Tired, Stressed. Address these. 🛑", "severity": 1, "notes": "HALTS/self-awareness"}
+{"text": "Your body keeps the score. Listen to it. 📝🧘", "severity": 1, "notes": "Somatic/body awareness"}
+{"text": "Where do you feel that in your body? Stay with it. 🤲", "severity": 1, "notes": "Somatic/focusing"}
+{"text": "Name it to tame it. What emotion is this? 🏷️🦁", "severity": 1, "notes": "Emotional labeling/regulation"}
+{"text": "I'm noticing anxiety. Not 'I am anxious.' Separation helps. 🌊", "severity": 1, "notes": "Cognitive defusion/ACT"}
+{"text": "Thoughts aren't facts. They're just mental events. 💭≠📜", "severity": 1, "notes": "Cognitive defusion/ACT"}
+{"text": "You are the sky. Emotions are weather. They pass. ☁️☀️🌧️", "severity": 1, "notes": "Metaphor/ACT"}
+{"text": "This feeling is visiting. It doesn't live here. 🏠➡️🚪", "severity": 1, "notes": "Impermanence/emotions"}
+{"text": "Feelings are tunnels. You have to go through to get out. 🌈", "severity": 1, "notes": "Processing/emotions"}
+{"text": "The only way out is through. But you don't go alone. 🤝", "severity": 1, "notes": "Processing/support"}
+{"text": "You can do hard things. You already have. Many times. 💪", "severity": 1, "notes": "Evidence-based confidence"}
+{"text": "Look at your track record. 100% survival rate. Undefeated. 🏆", "severity": 1, "notes": "Evidence/resilience"}
+{"text": "Every time you thought you couldn't, you did. Remember that. 🧠", "severity": 1, "notes": "Evidence/memory"}
+{"text": "You've navigated every hard day so far. This one too. 📅", "severity": 1, "notes": "Pattern recognition/confidence"}
+{"text": "This is a chapter. Not the whole story. Turn the page. 📖", "severity": 1, "notes": "Perspective/chapter"}
+{"text": "Plot twist incoming. The hero always rises. 🦸‍♀️📈", "severity": 1, "notes": "Narrative/hope"}
+{"text": "Your comeback story is loading. Don't skip the montage. 🎬📈", "severity": 1, "notes": "Growth/montage metaphor"}
+{"text": "The phoenix burns to rise. You're in the fire. Rising next. 🔥🐦", "severity": 1, "notes": "Phoenix metaphor/transformation"}
+{"text": "Pressure makes diamonds. You're under pressure. Shining soon. 💎", "severity": 1, "notes": "Pressure/growth metaphor"}
+{"text": "Roots grow in darkness. Flowers bloom in light. Both needed. 🌱🌸", "severity": 1, "notes": "Seasons/growth metaphor"}
+{"text": "Winter doesn't last forever. Spring always returns. ❄️🌷", "severity": 1, "notes": "Seasons/hope"}
+{"text": "You're not late. You're not behind. You're right on time. ⏰✨", "severity": 1, "notes": "Divine timing/trust"}
+{"text": "Everything unfolding perfectly. Even the messy parts. 🧩", "severity": 1, "notes": "Trust/perfectionism"}
+{"text": "The detour IS the path. Scenic route has better views. 🛤️🏞️", "severity": 1, "notes": "Reframe/detour"}
+{"text": "Closed doors protect you from wrong rooms. 🚪🔒", "severity": 1, "notes": "Protection/rejection reframe"}
+{"text": "Rejection is redirection. Better is coming. 🧭➡️✨", "severity": 1, "notes": "Rejection/redirection"}
+{"text": "What's for you won't pass you. What passes wasn't for you. 🎯", "severity": 1, "notes": "Destiny/trust"}
+{"text": "Trust the no. It's making room for the yes. 🚫➡️✅", "severity": 1, "notes": "Boundaries/space"}
+{"text": "Every boundary is a love note to your future self. 💌🛡️", "severity": 1, "notes": "Boundaries/future self"}
+{"text": "You're not 'too sensitive.' You're deeply perceptive. 🎯💖", "severity": 1, "notes": "Reframe/sensitivity"}
+{"text": "Your anxiety isn't weakness. It's your body protecting you. 🛡️", "severity": 1, "notes": "Reframe/anxiety"}
+{"text": "Depression isn't laziness. It's exhaustion from fighting. 🥊😴", "severity": 1, "notes": "Reframe/depression"}
+{"text": "ADHD isn't broken. It's a different operating system. 💻🌈", "severity": 1, "notes": "Neurodiversity/affirmation"}
+{"text": "Autism isn't a deficit. It's a different way of being human. 🧩💙", "severity": 1, "notes": "Neurodiversity/affirmation"}
+{"text": "Your brain isn't wrong. The world isn't built for it. 🌍🧠", "severity": 1, "notes": "Social model/disability"}
+{"text": "Masking is exhausting. You deserve to unmask. 🎭➡️😌", "severity": 1, "notes": "Masking/authenticity"}
+{"text": "Stimming is self-regulation. Not something to stop. 🤲", "severity": 1, "notes": "Stimming/regulation"}
+{"text": "Special interests are joys. Not obsessions. 🎨📚💻", "severity": 1, "notes": "Special interests/joy"}
+{"text": "Parallel play is valid connection. Different not less. 🤝", "severity": 1, "notes": "Connection styles/validity"}
+{"text": "You don't have to make eye contact to listen. 👂👁️", "severity": 1, "notes": "Eye contact/accommodation"}
+{"text": "Text > calls. Writing gives time to process. 📝📞", "severity": 1, "notes": "Communication preference/text"}
+{"text": "Voice notes are valid. Processing speed varies. 🎙️⏱️", "severity": 1, "notes": "Voice notes/processing"}
+{"text": "Delayed response ≠ don't care. Might be processing. ⏳💭", "severity": 1, "notes": "Response time/processing"}
+{"text": "I need time to think. I'll get back to you by [time]. ⏰", "severity": 1, "notes": "Boundary/communication"}
+{"text": "Can we revisit this tomorrow? I want to give it thought. 🌙", "severity": 1, "notes": "Boundary/time"}
+{"text": "That doesn't work for me. Here's what does: [alternative]. 🔄", "severity": 1, "notes": "Boundary/alternative"}
+{"text": "I'm not available for that. But I am for this. 🚫✅", "severity": 1, "notes": "Boundary/selective availability"}
+{"text": "My capacity is limited today. Here's what I can do. 📊", "severity": 1, "notes": "Capacity/honesty"}
+{"text": "I'm at a 3/10 energy. Low battery mode activated. 🔋", "severity": 1, "notes": "Energy communication/honesty"}
+{"text": "Spoon theory: I have 5 spoons. This costs 3. Choose wisely. 🥄", "severity": 1, "notes": "Spoon theory/capacity"}
+{"text": "Can't pour from empty. Refilling my cup first. ☕🫖", "severity": 1, "notes": "Self-care/priority"}
+{"text": "Rest is not a reward. It's a requirement. 🛌📋", "severity": 1, "notes": "Rest/requirement"}
+{"text": "Productivity ≠ worth. You're valuable doing nothing. 💎🛋️", "severity": 1, "notes": "Worth/anti-productivity"}
+{"text": "Doing nothing IS doing something. Recharging. 🔋🧘", "severity": 1, "notes": "Rest/active recovery"}
+{"text": "White space in calendar = mental health maintenance. 📅⚪", "severity": 1, "notes": "Scheduling/mental health"}
+{"text": "Saying no to others = saying yes to yourself. 🚫➡️✅", "severity": 1, "notes": "Boundaries/self-choice"}
+{"text": "Disappointing others > betraying yourself. Every time. 💔🤝", "severity": 1, "notes": "Self-betrayal/choice"}
+{"text": "You're not responsible for others' reactions to your boundaries. 🎭", "severity": 1, "notes": "Boundaries/responsibility"}
+{"text": "Their anger at your boundary = proof you needed it. 📏🛡️", "severity": 1, "notes": "Boundary/validation"}
+{"text": "People who benefit from no boundaries will hate yours. 🎭🚫", "severity": 1, "notes": "Boundaries/revelation"}
+{"text": "Boundary pushers reveal themselves. Good data. 📊🚩", "severity": 1, "notes": "Boundaries/data"}
+{"text": "You teach people how to treat you. By what you accept. 🎓", "severity": 1, "notes": "Boundaries/teaching"}
+{"text": "What you permit, you promote. What you allow, continues. 🔄", "severity": 1, "notes": "Boundaries/patterns"}
+{"text": "The first time is a mistake. The second is a choice. The third is a pattern. 📊", "severity": 1, "notes": "Patterns/recognition"}
+{"text": "Believe patterns. Not potential. Not promises. Patterns. 📈", "severity": 1, "notes": "Patterns/potential"}
+{"text": "Potential is a prison. Reality is liberation. 🔓🏃‍♀️", "severity": 1, "notes": "Potential/reality"}
+{"text": "Who they COULD be doesn't matter. Who they ARE does. 🎭👤", "severity": 1, "notes": "Potential/reality"}
+{"text": "Stop watering dead flowers. Tend to the living garden. 🌹💀🌿", "severity": 1, "notes": "Letting go/growth"}
+{"text": "You can't revive what's dead. But you can plant new seeds. 🌱", "severity": 1, "notes": "Acceptance/new beginnings"}
+{"text": "Grief the potential. Celebrate the reality. Even if messy. 🎭🎉", "severity": 1, "notes": "Grief/acceptance"}
+{"text": "Closure is internal. Not something they give you. 🗝️💖", "severity": 1, "notes": "Closure/internal"}
+{"text": "You don't need their apology to heal. You need yours. 🕊️", "severity": 1, "notes": "Healing/self-apology"}
+{"text": "Forgiveness = giving up hope for a different past. 🕊️📅", "severity": 1, "notes": "Forgiveness/definition"}
+{"text": "Acceptance ≠ approval. It's 'this happened. Now what?' ✅➡️🤔", "severity": 1, "notes": "Acceptance/definition"}
+{"text": "Radical acceptance: it is what it is. Fighting reality hurts. 🌊", "severity": 1, "notes": "Radical acceptance/DBT"}
+{"text": "Pain × Resistance = Suffering. Pain is inevitable. Suffering optional. 🧮", "severity": 1, "notes": "Suffering formula/DBT"}
+{"text": "You can't heal in the environment that made you sick. 🏠🚪", "severity": 1, "notes": "Environment/healing"}
+{"text": "Sometimes the bravest thing is walking away. 🚶‍♀️🦁", "severity": 1, "notes": "Courage/walking away"}
+{"text": "Leaving isn't giving up. It's choosing yourself. 🚪💖", "severity": 1, "notes": "Leaving/self-choice"}
+{"text": "You're allowed to outgrow people. Places. Versions of you. 🌱🦋", "severity": 1, "notes": "Outgrowing/permission"}
+{"text": "Growth means some people won't recognize you. That's okay. 🌿👤", "severity": 1, "notes": "Growth/recognition"}
+{"text": "Your new boundaries may offend old versions of them. Good. 🛡️✨", "severity": 1, "notes": "Boundaries/growth"}
+{"text": "Not everyone gets front row access to your evolution. 🎭🚫", "severity": 1, "notes": "Access/evolution"}
+{"text": "Protect your peace like it's the last piece of cake. 🍰🛡️", "severity": 1, "notes": "Peace/protection"}
+{"text": "Your nervous system thanks you for every boundary. 🧠💚", "severity": 1, "notes": "Nervous system/gratitude"}
+{"text": "Safety is sexy. Regulation is radiant. Boundaries are beautiful. 💅", "severity": 1, "notes": "Regulation/attraction"}
+{"text": "A regulated nervous system is the ultimate flex. 🧠💪", "severity": 1, "notes": "Regulation/flex"}
+{"text": "Co-regulation > co-dysregulation. Choose your people wisely. 🤝🧠", "severity": 1, "notes": "Co-regulation/choice"}
+{"text": "Who regulates you? Who dysregulates you? Audit your circle. 📊", "severity": 1, "notes": "Circle audit/regulation"}
+{"text": "You become the average of 5 nervous systems around you. 🧠5️⃣", "severity": 1, "notes": "Nervous system/environment"}
+{"text": "Surround yourself with people who expand you. Not shrink you. 📈📉", "severity": 1, "notes": "Circle/expansion"}
+{"text": "If you have to shrink to fit, you're in the wrong space. 📦🚫", "severity": 1, "notes": "Space/fit"}
+{"text": "Don't set yourself on fire to keep others warm. 🔥🚫", "severity": 1, "notes": "Self-sacrifice/boundary"}
+{"text": "You're not the firewood. You're the fireplace. 🔥🏠", "severity": 1, "notes": "Metaphor/self-worth"}
+{"text": "Be the lighthouse. Not the rescue boat. 🗼⛵", "severity": 1, "notes": "Lighthouse metaphor/boundaries"}
+{"text": "Shine your light. Let them find their way. 🌟🛤️", "severity": 1, "notes": "Lighthouse/action"}
+{"text": "You can't save people. You can only love them. 💖🛟", "severity": 1, "notes": "Saving vs loving"}
+{"text": "Love without boundaries is self-destruction. 💖🚫🛡️", "severity": 1, "notes": "Love/boundaries"}
+{"text": "Compassion with boundaries = sustainable kindness. 💖🛡️♾️", "severity": 1, "notes": "Compassion/sustainability"}
+{"text": "Empathy without boundaries = resentment. 🤝🚫😤", "severity": 1, "notes": "Empathy/resentment"}
+{"text": "You're not mean for having standards. You're clear. 📏✨", "severity": 1, "notes": "Standards/clarity"}
+{"text": "High standards filter out low effort. That's the feature. 🎯", "severity": 1, "notes": "Standards/filter"}
+{"text": "The right ones will rise. The wrong ones will exit. 📈🚪", "severity": 1, "notes": "Standards/selection"}
+{"text": "You're not 'too much.' You're exactly enough for the right ones. 📏💖", "severity": 1, "notes": "Enoughness/match"}
+{"text": "Your person will love your 'too much.' It's their favorite part. 💖", "severity": 1, "notes": "Match/acceptance"}
+{"text": "Wait for the one who says 'tell me more' not 'you're too much.' 🗣️💖", "severity": 1, "notes": "Match/communication"}
+{"text": "Green flag: they remember the small things. 💚📝", "severity": 1, "notes": "Green flag/attention"}
+{"text": "Green flag: they ask questions. They want to know YOU. ❓💚", "severity": 1, "notes": "Green flag/curiosity"}
+{"text": "Green flag: they apologize without 'but.' 💚🙇", "severity": 1, "notes": "Green flag/accountability"}
+{"text": "Green flag: they celebrate your wins. No jealousy. 💚🎉", "severity": 1, "notes": "Green flag/celebration"}
+{"text": "Green flag: they respect your 'no.' Immediately. 💚🛑", "severity": 1, "notes": "Green flag/boundaries"}
+{"text": "Green flag: they do the work. On themselves. For you. 💚🛠️", "severity": 1, "notes": "Green flag/growth"}
+{"text": "Green flag: you feel safer after talking. Not drained. 💚🛡️", "severity": 1, "notes": "Green flag/safety"}
+{"text": "Red flag: they move too fast. Love bombing isn't love. 🚩💨", "severity": 2, "notes": "Red flag/pace"}
+{"text": "Red flag: all exes are 'crazy.' You're next. 🚩🔄", "severity": 2, "notes": "Red flag/pattern"}
+{"text": "Red flag: they don't ask questions. Only talk about self. 🚩🗣️", "severity": 2, "notes": "Red flag/narcissism"}
+{"text": "Red flag: they criticize disguised as 'help.' 🚩🎭", "severity": 2, "notes": "Red flag/criticism"}
+{"text": "Red flag: you feel confused after talking. Gaslighting. 🚩🌀", "severity": 2, "notes": "Red flag/gaslighting"}
+{"text": "Red flag: they violate small boundaries. Big ones next. 🚩📏", "severity": 2, "notes": "Red flag/boundary testing"}
+{"text": "Red flag: everything's urgent. Pressure is manipulation. 🚩⏰", "severity": 2, "notes": "Red flag/pressure"}
+{"text": "Red flag: they isolate you from support. 🚩🚫👥", "severity": 2, "notes": "Red flag/isolation"}
+{"text": "Red flag: your gut says run. Listen to it. 🚩🏃‍♀️", "severity": 2, "notes": "Red flag/intuition"}
+{"text": "Pink flag: something feels off. Investigate. Don't ignore. 🩷🔍", "severity": 2, "notes": "Pink flag/investigation"}
+{"text": "Yellow flag: pause. Gather data. Don't decide yet. 🟡⏸️📊", "severity": 2, "notes": "Yellow flag/pause"}
+{"text": "Trust the pattern. Not the apology. Not the promise. Pattern. 📊", "severity": 2, "notes": "Pattern trust/priority"}
+{"text": "Actions > Words. Patterns > Promises. Consistency > Intensity. 📊🗣️", "severity": 1, "notes": "Hierarchy of trust"}
+{"text": "How they treat waitstaff. How they speak of exes. Data. 🍽️💔", "severity": 1, "notes": "Character indicators/data"}
+{"text": "Watch how they handle your 'no.' That's the interview. 🛑👀", "severity": 1, "notes": "Boundary test/interview"}
+{"text": "First date: watch how they treat people serving them. 🍽️👀", "severity": 1, "notes": "First date/observation"}
+{"text": "Conflict reveals character. Peace reveals compatibility. ⚔️🤝", "severity": 1, "notes": "Conflict/compatibility"}
+{"text": "You don't know someone until you've disagreed. 🤝➡️🤬🤝", "severity": 1, "notes": "Disagreement/revelation"}
+{"text": "Fight fair. No name-calling. No past ammo. No threats. 🤝📋", "severity": 1, "notes": "Fair fighting/rules"}
+{"text": "Attack the problem. Not the person. You're on same team. 🎯👥", "severity": 1, "notes": "Team mindset/conflict"}
+{"text": "'I feel' statements > 'You always' accusations. 🗣️💖", "severity": 1, "notes": "Communication/I statements"}
+{"text": "Specific request > vague complaint. 'Can you...' works. 📝✅", "severity": 1, "notes": "Requests/specificity"}
+{"text": "Repair attempts matter. 'Can we pause?' 'I'm sorry.' 'Hug?' 🤝🛑🤗", "severity": 1, "notes": "Repair attempts/Gottman"}
+{"text": "5:1 ratio. Five positive for every negative. Math of love. 📊💖", "severity": 1, "notes": "Gottman/ratio"}
+{"text": "Stonewalling kills connection. Take a break. Return. 🛑➡️🔄", "severity": 2, "notes": "Stonewalling/break"}
+{"text": "20 minute break minimum. Physiology needs reset. ⏱️🧠", "severity": 1, "notes": "Break/physiology"}
+{"text": "Self-soothe during break. Don't rehearse arguments. 🛁🧘🚫🗣️", "severity": 1, "notes": "Self-soothing/break"}
+{"text": "Return with 'I felt X when Y. I need Z.' Structure works. 🗣️📝", "severity": 1, "notes": "Return structure/communication"}
+{"text": "Validate before problem-solve. 'That makes sense because...' 💚🔧", "severity": 1, "notes": "Validation first/Gottman"}
+{"text": "You can be right. Or you can be connected. Choose. ⚖️🤝", "severity": 1, "notes": "Right vs connected"}
+{"text": "Winning the argument ≠ winning the relationship. 🏆💔", "severity": 1, "notes": "Argument vs relationship"}
+{"text": "Apology without change = manipulation. 🎭🔄", "severity": 2, "notes": "Apology/manipulation"}
+{"text": "Real apology: 'I did X. It hurt you. I'll do Y differently.' 📝✅", "severity": 1, "notes": "Real apology/structure"}
+{"text": "Forgiveness is a process. Not an event. Takes time. 🕊️⏳", "severity": 1, "notes": "Forgiveness/process"}
+{"text": "Trust built in drops. Lost in buckets. 💧🪣", "severity": 1, "notes": "Trust/metaphor"}
+{"text": "Small moments build trust. 'I'll call at 7.' Call at 7. 📞⏰", "severity": 1, "notes": "Trust/small moments"}
+{"text": "Consistency compounds. Like interest. In relationships. 📈💖", "severity": 1, "notes": "Consistency/compound interest"}
+{"text": "Be the person you needed. For yourself. For others. 👶💖👥", "severity": 1, "notes": "Be the person/healing"}
+{"text": "Break cycles. Heal forward. Your kids thank you. 🔄🌱👶", "severity": 1, "notes": "Generational healing"}
+{"text": "You're the cycle breaker. Heavy work. Sacred work. 💎🙏", "severity": 1, "notes": "Cycle breaker/honor"}
+{"text": "Ancestral wounds meet their match in you. 👵👴➡️🛑", "severity": 1, "notes": "Ancestral healing"}
+{"text": "What you heal, you don't pass down. 🩹🚫👶", "severity": 1, "notes": "Healing/legacy"}
+{"text": "Your healing ripples. Further than you know. 🌊✨", "severity": 1, "notes": "Healing/ripple effect"}
+{"text": "One healed person = generations impacted. 👵👴👨👩👧👦", "severity": 1, "notes": "Generational impact"}
+{"text": "You're doing sacred work. Even on the hard days. 🙏✨", "severity": 1, "notes": "Sacred work/validation"}
+{"text": "Therapy is brave. Growth is beautiful. You're doing it. 🛋️🌸", "severity": 1, "notes": "Therapy/validation"}
+{"text": "Medication is a tool. Not a failure. Glasses for the brain. 👓🧠", "severity": 1, "notes": "Medication/destigmatize"}
+{"text": "Asking for help = strength. You'd want your friend to ask. 💪🤝", "severity": 1, "notes": "Help seeking/strength"}
+{"text": "You don't have to do it alone. You were never meant to. 🤝🚫🏝️", "severity": 1, "notes": "Community/design"}
+{"text": "We heal in community. We grow in connection. 🌿🤝", "severity": 1, "notes": "Healing/community"}
+{"text": "Vulnerability invites vulnerability. Be the first. 🤲🤲", "severity": 1, "notes": "Vulnerability/invitation"}
+{"text": "Share your struggle. Someone needs to hear they're not alone. 🗣️💖", "severity": 1, "notes": "Sharing/service"}
+{"text": "Your story is someone else's survival guide. 📖🗺️", "severity": 1, "notes": "Story/impact"}
+{"text": "The shame dies in the light. Speak it. Watch it shrink. ☀️📉", "severity": 1, "notes": "Shame/light"}
+{"text": "Secrecy feeds shame. Sharing starves it. 🤐➡️🗣️📉", "severity": 1, "notes": "Shame/secrecy"}
+{"text": "You're not your trauma. You're the one healing it. 🩹🦸", "severity": 1, "notes": "Identity/healing"}
+{"text": "Trauma is what happened. Healing is what you choose. 🌿🛤️", "severity": 1, "notes": "Trauma/choice"}
+{"text": "Post-traumatic growth is real. You're evidence. 🌱📈", "severity": 1, "notes": "PTG/evidence"}
+{"text": "You're not damaged goods. You're kintsugi gold. 🏺💛", "severity": 1, "notes": "Kintsugi/worth"}
+{"text": "Every crack filled with gold. More beautiful for breaking. 💛✨", "severity": 1, "notes": "Kintsugi/beauty"}
+{"text": "You're a masterpiece in progress. The Artist isn't done. 🎨🖌️", "severity": 1, "notes": "Masterpiece/process"}
+{"text": "Trust the Artist. Trust the process. Trust yourself. 🎨🛤️💖", "severity": 1, "notes": "Trust/triple"}
+{"text": "You're exactly where you need to be. Learning exactly this. 📍📚", "severity": 1, "notes": "Right place/right lesson"}
+{"text": "No wasted experiences. All data. All growth. All you. 📊🌱💖", "severity": 1, "notes": "No waste/integration"}
+{"text": "Integrate it all. The light. The dark. The messy. The magic. 🌗✨", "severity": 1, "notes": "Integration/wholeness"}
+{"text": "Wholeness > perfection. Always. ♾️>💯", "severity": 1, "notes": "Wholeness/perfection"}
+{"text": "You're not a problem to solve. You're a human to hold. 🤗💖", "severity": 1, "notes": "Human/holding"}
+{"text": "Hold yourself. Like you'd hold a hurting child. 👶🤲", "severity": 1, "notes": "Self-holding/inner child"}
+{"text": "Inner child needs: safety, love, play, validation. Give it. 👶🛡️💖🎮✅", "severity": 1, "notes": "Inner child/needs"}
+{"text": "Reparent yourself. You're the parent you needed. 👩👶💖", "severity": 1, "notes": "Reparenting/self"}
+{"text": "Talk to yourself like someone you love. 🗣️💖", "severity": 1, "notes": "Self-talk/love"}
+{"text": "Would you say this to your 5-year-old self? No? Don't say it. 👶🚫", "severity": 1, "notes": "Inner child/filter"}
+{"text": "You're doing a great job parenting yourself. 👏👩👶", "severity": 1, "notes": "Reparenting/validation"}
+{"text": "Healing isn't linear. But it IS happening. Trust the trajectory. 📈🌿", "severity": 1, "notes": "Healing/trajectory"}
+{"text": "You're becoming. Beautifully. Painfully. Perfectly. 🦋💛", "severity": 1, "notes": "Becoming/acceptance"}
+{"text": "And that's enough for today. You're enough for today. ✅💖", "severity": 1, "notes": "Enough/today"}
+{"text": "Today's intention: be gentle with the becoming. 🌱🤲", "severity": 1, "notes": "Intention/gentleness"}
+{"text": "One moment. One breath. One choice at a time. 🫁✅💖", "severity": 1, "notes": "Present/micro-choices"}
+{"text": "You've got this. We've got this. Together. 🤝💪💖", "severity": 1, "notes": "Collective strength"}
+{"text": "Team you. Team me. Team us. Always. 🫶🫶🫶", "severity": 1, "notes": "Team/collective"}
+{"text": "Solidarity. Always. In all ways. ✊💖", "severity": 1, "notes": "Solidarity/complete"}
+{"text": "I see you. I'm with you. You're not alone. 👁️🤝🚫🏝️", "severity": 1, "notes": "Seeing/with/present"}
+{"text": "Hold this space with me. For you. For us. 🤲💖🤝", "severity": 1, "notes": "Holding space/collective"}
+{"text": "We rise together. Or not at all. 🌅🤝", "severity": 1, "notes": "Collective rising"}
+{"text": "Your liberation is bound in mine. We free each other. 🔗🔓", "severity": 1, "notes": "Collective liberation"}
+{"text": "None of us free until all of us free. ✊🌈", "severity": 1, "notes": "Collective freedom"}
+{"text": "Community is the cure. Connection is the medicine. 🤝💊", "severity": 1, "notes": "Community/medicine"}
+{"text": "Find your people. Love them hard. Let them love you. 🔍💖🤲", "severity": 1, "notes": "People/love"}
+{"text": "Your people are out there. Looking for you too. 🔍👀💖", "severity": 1, "notes": "People/mutual search"}
+{"text": "You're someone's person. They're looking for you. 👀💖", "severity": 1, "notes": "Person/mutual"}
+{"text": "Keep going. Your people need you. 🌅🤝", "severity": 1, "notes": "Purpose/people"}
+{"text": "The world needs your particular magic. Don't dim it. ✨🚫🔅", "severity": 1, "notes": "Magic/authenticity"}
+{"text": "Your weird is your wonder. Your different is your gift. 🎁🌈", "severity": 1, "notes": "Uniqueness/gift"}
+{"text": "Normal is a dryer setting. Be human instead. 🌡️👤", "severity": 1, "notes": "Normal/human"}
+{"text": "Perfectly imperfect. That's the only way to be. 💎🌿", "severity": 1, "notes": "Imperfect/perfect"}
+{"text": "Flawed. Whole. Human. Holy. All at once. 💎🌿👤✨", "severity": 1, "notes": "Paradox/wholeness"}
+{"text": "And so it is. You are. You're here. You matter. 🙏💖", "severity": 1, "notes": "Existence/mattering"}
+{"text": "Period. End of sentence. You matter. 🛑📝💖", "severity": 1, "notes": "Finality/mattering"}
+{"text": "That's the tweet. That's the truth. You matter. 🐦💖", "severity": 1, "notes": "Social media/truth"}
+{"text": "Mic drop. You matter. 🎤💖", "severity": 1, "notes": "Final/mattering"}
+{"text": "I hear you, and I believe you.", "severity": 1, "notes": "Validation/active listening"}
+{"text": "That sounds really difficult. Thank you for sharing that with me.", "severity": 1, "notes": "Validation/gratitude"}
+{"text": "Your feelings are completely valid.", "severity": 1, "notes": "Validation/direct"}
+{"text": "It makes sense that you'd feel that way given what happened.", "severity": 1, "notes": "Validation/contextual"}
+{"text": "You don't have to go through this alone.", "severity": 1, "notes": "Support/offer"}
+{"text": "I'm here for whatever you need right now.", "severity": 1, "notes": "Support/open-ended"}
+{"text": "Take all the time you need. There's no rush.", "severity": 1, "notes": "Patience/no pressure"}
+{"text": "You're doing better than you think you are.", "severity": 1, "notes": "Encouragement/grounding"}
+{"text": "One day at a time. That's all any of us can do.", "severity": 1, "notes": "Perspective/one day"}
+{"text": "Progress isn't linear, and that's okay.", "severity": 1, "notes": "Perspective/non-linear"}
+{"text": "A bad day doesn't mean a bad life.", "severity": 1, "notes": "Perspective/scope"}
+{"text": "You've survived 100 percent of your worst days so far.", "severity": 1, "notes": "Resilience/evidence"}
+{"text": "This feeling is temporary. It will pass.", "severity": 1, "notes": "Impermanence/reassurance"}
+{"text": "You are not your thoughts. You are the one observing them.", "severity": 1, "notes": "Cognitive defusion/ACT"}
+{"text": "What would you say to a friend in your situation?", "severity": 1, "notes": "Self-compassion/reframe"}
+{"text": "Be gentle with yourself today.", "severity": 1, "notes": "Self-compassion/direct"}
+{"text": "You're allowed to rest. You don't have to earn it.", "severity": 1, "notes": "Rest/permission"}
+{"text": "Your worth isn't measured by your productivity.", "severity": 1, "notes": "Worth/anti-productivity"}
+{"text": "It's okay to not be okay right now.", "severity": 1, "notes": "Permission/acceptance"}
+{"text": "Healing isn't about fixing yourself. It's about accepting yourself.", "severity": 1, "notes": "Healing/reframe"}
+{"text": "You're not broken. You're human.", "severity": 1, "notes": "Humanity/validation"}
+{"text": "The fact that you're trying matters.", "severity": 1, "notes": "Effort/validation"}
+{"text": "Small steps still move you forward.", "severity": 1, "notes": "Progress/small steps"}
+{"text": "You don't have to have it all figured out.", "severity": 1, "notes": "Permission/uncertainty"}
+{"text": "It's okay to change your mind. It's okay to change direction.", "severity": 1, "notes": "Permission/flexibility"}
+{"text": "Boundaries aren't walls. They're bridges to healthier relationships.", "severity": 1, "notes": "Boundaries/reframe"}
+{"text": "Saying no to things that drain you is saying yes to yourself.", "severity": 1, "notes": "Boundaries/self-care"}
+{"text": "You can't pour from an empty cup. Fill yours first.", "severity": 1, "notes": "Self-care/metaphor"}
+{"text": "People who respect you will respect your boundaries.", "severity": 1, "notes": "Boundaries/filter"}
+{"text": "It's not your job to fix everyone else's feelings.", "severity": 1, "notes": "Responsibility/boundary"}
+{"text": "You're not responsible for how others react to your truth.", "severity": 1, "notes": "Responsibility/truth"}
+{"text": "Disappointment is better than resentment.", "severity": 1, "notes": "Honesty/choice"}
+{"text": "The right people won't make you feel guilty for having needs.", "severity": 1, "notes": "Relationships/green flag"}
+{"text": "If they wanted to, they would. It's really that simple.", "severity": 1, "notes": "Relationships/reality check"}
+{"text": "Actions show you who someone is. Words show you who they want you to think they are.", "severity": 1, "notes": "Discernment/actions vs words"}
+{"text": "Pay attention to how people treat you when they don't need anything from you.", "severity": 1, "notes": "Discernment/character"}
+{"text": "You can't heal in the same environment where you got sick.", "severity": 1, "notes": "Environment/healing"}
+{"text": "Sometimes the most loving thing you can do is walk away.", "severity": 1, "notes": "Letting go/love"}
+{"text": "Letting go doesn't mean you stop caring. It means you stop forcing.", "severity": 1, "notes": "Letting go/acceptance"}
+{"text": "You're allowed to outgrow people. You're allowed to outgrow yourself.", "severity": 1, "notes": "Growth/permission"}
+{"text": "Not everyone deserves access to your life. That's not mean. That's boundaries.", "severity": 1, "notes": "Access/boundaries"}
+{"text": "Trust is built in drops and lost in buckets.", "severity": 1, "notes": "Trust/metaphor"}
+{"text": "Forgiveness is for you, not for them. It's letting go of the hope for a better past.", "severity": 1, "notes": "Forgiveness/definition"}
+{"text": "You don't need an apology to move forward. You just need to decide to.", "severity": 1, "notes": "Closure/internal"}
+{"text": "Closure is something you give yourself, not something you get from someone else.", "severity": 1, "notes": "Closure/self-generated"}
+{"text": "The way people treat you is a reflection of them, not you.", "severity": 1, "notes": "Projection/reframe"}
+{"text": "Someone's inability to love you properly doesn't mean you're unlovable.", "severity": 1, "notes": "Worth/reframe"}
+{"text": "You're not too much. You're just not for everyone.", "severity": 1, "notes": "Compatibility/reframe"}
+{"text": "The right person will meet you where you are. They won't need you to shrink.", "severity": 1, "notes": "Relationship/standards"}
+{"text": "Stop watering dead plants. Tend to the ones that are still growing.", "severity": 1, "notes": "Investment/wise"}
+{"text": "You can't save people. You can only love them while they save themselves.", "severity": 1, "notes": "Saving vs loving"}
+{"text": "Your anxiety is trying to protect you. Thank it, then let it know you're safe.", "severity": 1, "notes": "Anxiety/reframe"}
+{"text": "Depression lies. It tells you that nothing matters and no one cares. Neither is true.", "severity": 1, "notes": "Depression/reality check"}
+{"text": "You don't have to be positive all the time. It's okay to feel sad, angry, scared.", "severity": 1, "notes": "Toxic positivity/anti"}
+{"text": "Feeling your feelings won't kill you. Avoiding them might.", "severity": 1, "notes": "Emotions/processing"}
+{"text": "Grief is just love with nowhere to go. It's not a problem to solve.", "severity": 1, "notes": "Grief/reframe"}
+{"text": "You're not falling behind. You're on your own timeline.", "severity": 1, "notes": "Timeline/comparison"}
+{"text": "Comparison is the thief of joy. Your path is yours alone.", "severity": 1, "notes": "Comparison/anti"}
+{"text": "Done is better than perfect. Perfect doesn't exist.", "severity": 1, "notes": "Perfectionism/anti"}
+{"text": "You don't need to be fixed. You need to be heard.", "severity": 1, "notes": "Heard vs fixed"}
+{"text": "The most powerful thing you can say sometimes is me too.", "severity": 1, "notes": "Connection/shared experience"}
+{"text": "You are not a burden. You are a human being with needs.", "severity": 1, "notes": "Burden/reframe"}
+{"text": "Asking for help is a strength, not a weakness.", "severity": 1, "notes": "Help seeking/strength"}
+{"text": "You would tell your friend to get help. Why not you?", "severity": 1, "notes": "Double standard/self-care"}
+{"text": "Therapy isn't for crazy people. It's for people who want to understand themselves.", "severity": 1, "notes": "Therapy/destigmatize"}
+{"text": "Medication doesn't make you weak. It makes the chemicals work right.", "severity": 1, "notes": "Medication/destigmatize"}
+{"text": "Your trauma is not your fault. Your healing is your responsibility.", "severity": 1, "notes": "Trauma/responsibility"}
+{"text": "What happened to you matters less than what you do with what happened to you.", "severity": 1, "notes": "Agency/empowerment"}
+{"text": "You are the expert on your own life. No one knows you better than you.", "severity": 1, "notes": "Autonomy/expertise"}
+{"text": "Intuition is data. Listen to your gut.", "severity": 1, "notes": "Intuition/trust"}
+{"text": "If it feels wrong, it probably is. You don't need proof to trust yourself.", "severity": 1, "notes": "Intuition/proof"}
+{"text": "Red flags don't turn green just because you love someone.", "severity": 1, "notes": "Red flags/reality"}
+{"text": "Love bombing isn't love. It's a manipulation tactic.", "severity": 2, "notes": "Love bombing/education"}
+{"text": "If they criticize you and call it honesty, that's not honesty. That's cruelty.", "severity": 2, "notes": "Criticism vs cruelty"}
+{"text": "Gaslighting is when they make you question your reality. Trust your memory.", "severity": 2, "notes": "Gaslighting/education"}
+{"text": "Stonewalling isn't a boundary. It's emotional abandonment.", "severity": 2, "notes": "Stonewalling/education"}
+{"text": "The silent treatment is abuse. Communication is the bare minimum.", "severity": 2, "notes": "Silent treatment/abuse"}
+{"text": "If you have to constantly explain your feelings, they're not listening.", "severity": 2, "notes": "Listening/absence"}
+{"text": "Someone who loves you doesn't need you to prove your worth over and over.", "severity": 1, "notes": "Worth/proof"}
+{"text": "Jealousy isn't love. Control isn't protection. Possession isn't partnership.", "severity": 2, "notes": "Control/reframe"}
+{"text": "You're not crazy. You're in a situation that would make anyone feel crazy.", "severity": 1, "notes": "Validation/situational"}
+{"text": "Walking on eggshells isn't a relationship. It's a hostage situation.", "severity": 2, "notes": "Eggshells/abuse"}
+{"text": "If they wanted to change, they would have by now. Potential isn't reality.", "severity": 1, "notes": "Potential vs reality"}
+{"text": "You can't love someone into treating you well. They have to choose it.", "severity": 1, "notes": "Choice/agency"}
+{"text": "The way they treat the waitstaff tells you everything about their character.", "severity": 1, "notes": "Character/observation"}
+{"text": "How they speak about their exes is how they'll speak about you.", "severity": 1, "notes": "Pattern recognition/exes"}
+{"text": "Pay attention to who claps when you win. And who doesn't.", "severity": 1, "notes": "Support/observation"}
+{"text": "Real friends celebrate your wins. They don't compete with them.", "severity": 1, "notes": "Friendship/green flag"}
+{"text": "If you have to shrink to fit, you're in the wrong space.", "severity": 1, "notes": "Space/fit"}
+{"text": "You're not difficult. You have standards. There's a difference.", "severity": 1, "notes": "Standards/reframe"}
+{"text": "High maintenance just means you know what you want and you ask for it.", "severity": 1, "notes": "High maintenance/reframe"}
+{"text": "Being easygoing doesn't mean having no boundaries.", "severity": 1, "notes": "Easygoing/boundaries"}
+{"text": "Nice is different from kind. Nice is performative. Kind is genuine.", "severity": 1, "notes": "Nice vs kind"}
+{"text": "You can be a good person and still say no.", "severity": 1, "notes": "Goodness/boundaries"}
+{"text": "People pleasing is a trauma response, not a personality trait.", "severity": 1, "notes": "People pleasing/trauma"}
+{"text": "You don't have to attend every argument you're invited to.", "severity": 1, "notes": "Conflict/choice"}
+{"text": "Not everything needs a response. Silence is also an answer.", "severity": 1, "notes": "Silence/boundary"}
+{"text": "You can't control how people receive your energy. You can only control what you put out.", "severity": 1, "notes": "Control/energy"}
+{"text": "Your peace is expensive. Don't let people pay with drama.", "severity": 1, "notes": "Peace/value"}
+{"text": "Protect your energy like it's the only money you have.", "severity": 1, "notes": "Energy/protection"}
+{"text": "You're not mean for having boundaries. You're clear.", "severity": 1, "notes": "Boundaries/clarity"}
+{"text": "Disappointing people is part of life. Betraying yourself doesn't have to be.", "severity": 1, "notes": "Disappointment vs betrayal"}
+{"text": "The people who get mad at your boundaries are the ones who benefited from you having none.", "severity": 1, "notes": "Boundaries/reaction"}
+{"text": "You teach people how to treat you by what you allow, what you stop, and what you reinforce.", "severity": 1, "notes": "Boundaries/teaching"}
+{"text": "A boundary without a consequence is just a suggestion.", "severity": 1, "notes": "Boundaries/consequences"}
+{"text": "You're not responsible for other people's emotional regulation.", "severity": 1, "notes": "Regulation/responsibility"}
+{"text": "Co-dependency is when you abandon yourself to keep someone else.", "severity": 1, "notes": "Codependency/definition"}
+{"text": "Interdependence is healthy. Codependency is losing yourself in someone else.", "severity": 1, "notes": "Interdependence vs codependency"}
+{"text": "You can love someone and still choose not to have them in your life.", "severity": 1, "notes": "Love/boundaries"}
+{"text": "Sometimes the kindest thing is the hardest thing.", "severity": 1, "notes": "Kindness/difficulty"}
+{"text": "You don't have to set yourself on fire to keep others warm.", "severity": 1, "notes": "Self-sacrifice/boundary"}
+{"text": "Your needs matter as much as anyone else's. Not more. Not less. Equal.", "severity": 1, "notes": "Needs/equality"}
+{"text": "Self-care isn't selfish. It's maintenance.", "severity": 1, "notes": "Self-care/maintenance"}
+{"text": "Rest is productive. Recovery is part of the work.", "severity": 1, "notes": "Rest/productivity"}
+{"text": "You don't earn the right to exist. You just do.", "severity": 1, "notes": "Existence/right"}
+{"text": "You are enough exactly as you are in this moment. Not when you lose weight. Not when you get the job. Now.", "severity": 1, "notes": "Enough/now"}
+{"text": "Perfectionism is just fear in a tuxedo.", "severity": 1, "notes": "Perfectionism/fear"}
+{"text": "Vulnerability is terrifying. It's also the only way to real connection.", "severity": 1, "notes": "Vulnerability/connection"}
+{"text": "Shame cannot survive empathy. Speak your shame to someone who deserves to hear it.", "severity": 1, "notes": "Shame/empathy"}
+{"text": "You're not your mistakes. You're not your worst day. You're the one learning from both.", "severity": 1, "notes": "Identity/mistakes"}
+{"text": "Growth hurts. Change hurts. But nothing hurts as much as staying stuck.", "severity": 1, "notes": "Growth/pain"}
+{"text": "The discomfort of growth is temporary. The regret of staying the same is permanent.", "severity": 1, "notes": "Growth vs regret"}
+{"text": "You don't have to see the whole staircase. Just take the first step.", "severity": 1, "notes": "Action/first step"}
+{"text": "Motivation follows action. You don't wait for it. You create it by starting.", "severity": 1, "notes": "Motivation/action"}
+{"text": "Discipline is remembering what you want. Even when you don't feel like it.", "severity": 1, "notes": "Discipline/definition"}
+{"text": "Your future self is watching. Make them proud.", "severity": 1, "notes": "Future self/motivation"}
+{"text": "Be the person you needed when you were younger.", "severity": 1, "notes": "Inner child/reparenting"}
+{"text": "Reparenting yourself is the most revolutionary act.", "severity": 1, "notes": "Reparenting/revolutionary"}
+{"text": "Talk to yourself like someone you love. Because you are.", "severity": 1, "notes": "Self-talk/love"}
+{"text": "Would you let someone speak to your child the way you speak to yourself? Then don't let them. Including you.", "severity": 1, "notes": "Inner child/protection"}
+{"text": "You're doing the best you can with what you know. When you know better, you'll do better.", "severity": 1, "notes": "Compassion/growth"}
+{"text": "There's no such thing as wasted time if you learned something.", "severity": 1, "notes": "Learning/no waste"}
+{"text": "Every version of you led to this one. Honor them all.", "severity": 1, "notes": "Integration/honor"}
+{"text": "You're not starting over. You're starting from experience.", "severity": 1, "notes": "Restart/experience"}
+{"text": "The comeback is always stronger than the setback.", "severity": 1, "notes": "Comeback/strength"}
+{"text": "You've survived everything life has thrown at you so far. You'll survive this too.", "severity": 1, "notes": "Survival/evidence"}
+{"text": "This too shall pass. It always does. You always get through it.", "severity": 1, "notes": "Impermanence/evidence"}
+{"text": "There is no right way to heal. There's only your way.", "severity": 1, "notes": "Healing/individual"}
+{"text": "Trust the timing of your life. You're not late. You're not early. You're on time.", "severity": 1, "notes": "Timing/trust"}
+{"text": "Everything you've been through has prepared you for what's coming.", "severity": 1, "notes": "Preparation/meaning"}
+{"text": "Your story isn't over. This is just a chapter. Not the whole book.", "severity": 1, "notes": "Story/chapter"}
+{"text": "The best is yet to come. And you'll be there to meet it.", "severity": 1, "notes": "Future/hope"}
+{"text": "I'm proud of you for how far you've come.", "severity": 1, "notes": "Pride/validation"}
+{"text": "You matter. Your feelings matter. Your healing matters.", "severity": 1, "notes": "Mattering/affirmation"}
+{"text": "You don't have to be strong all the time. It's okay to fall apart sometimes.", "severity": 1, "notes": "Strength/permission"}
+{"text": "Falling apart doesn't mean you're broken. It means you're human.", "severity": 1, "notes": "Breakdown/human"}
+{"text": "You're allowed to be a mess and a masterpiece at the same time.", "severity": 1, "notes": "Mess/masterpiece"}
+{"text": "Healing is messy. Non-linear. Ugly sometimes. Beautiful always.", "severity": 1, "notes": "Healing/messy"}
+{"text": "You're not behind. You're exactly where you need to be.", "severity": 1, "notes": "Behind/reframe"}
+{"text": "One breath at a time. One moment at a time. One day at a time.", "severity": 1, "notes": "Present/moment"}
+{"text": "You're doing great. Really. Even when it doesn't feel like it.", "severity": 1, "notes": "Validation/reality"}
+{"text": "Keep going. The version of you on the other side of this is worth it.", "severity": 1, "notes": "Persistence/worth"}
+{"text": "You're stronger than you know. Braver than you believe. More loved than you imagine.", "severity": 1, "notes": "Strength/affirmation"}
+{"text": "The world is better because you're in it. Don't forget that.", "severity": 1, "notes": "Impact/affirmation"}
+{"text": "Your presence makes a difference. Even on days you don't feel like it does.", "severity": 1, "notes": "Presence/impact"}
+{"text": "I don't know what you're going through, but I know you don't have to go through it alone.", "severity": 1, "notes": "Support/unknown"}
+{"text": "There are people who love you. People who need you. People who are better because you exist.", "severity": 1, "notes": "Love/impact"}
+{"text": "Stay. Stay for the good days coming. Stay for the person you're becoming.", "severity": 1, "notes": "Stay/hope"}
+{"text": "You are not alone. You have never been alone. You are held.", "severity": 1, "notes": "Alone/held"}
+{"text": "Thank you for staying. Thank you for trying. Thank you for being here.", "severity": 1, "notes": "Gratitude/presence"}
+{"text": "That was really rude.", "severity": 2, "notes": "Direct/rude"}
+{"text": "You're being really dismissive right now.", "severity": 2, "notes": "Dismissive/direct"}
+{"text": "That's not okay to say to me.", "severity": 2, "notes": "Boundary/direct"}
+{"text": "I don't appreciate that comment.", "severity": 2, "notes": "Appreciation/boundary"}
+{"text": "Please don't speak to me like that.", "severity": 2, "notes": "Request/boundary"}
+{"text": "That came across as really condescending.", "severity": 2, "notes": "Condescending/direct"}
+{"text": "You don't have to be sarcastic about it.", "severity": 2, "notes": "Sarcasm/direct"}
+{"text": "I'm not crazy. My feelings are valid.", "severity": 2, "notes": "Gaslighting/rejection"}
+{"text": "Stop telling me how I feel. I know how I feel.", "severity": 2, "notes": "Gaslighting/rejection"}
+{"text": "That's not what happened. I was there.", "severity": 2, "notes": "Gaslighting/reality"}
+{"text": "You're twisting my words.", "severity": 2, "notes": "Manipulation/direct"}
+{"text": "I said no. No is a complete sentence.", "severity": 2, "notes": "Boundary/no"}
+{"text": "I'm not doing that. My answer is final.", "severity": 2, "notes": "Boundary/firm"}
+{"text": "You keep pushing after I've said no. That's not respect.", "severity": 2, "notes": "Boundary pushing"}
+{"text": "If you respected me, you'd accept my no.", "severity": 2, "notes": "Respect/boundary"}
+{"text": "This conversation is over until you can speak to me respectfully.", "severity": 2, "notes": "Boundary/enforcement"}
+{"text": "I'm not going to argue with you about my reality.", "severity": 2, "notes": "Reality/grounding"}
+{"text": "We remember things differently. That doesn't make me a liar.", "severity": 2, "notes": "Memory/difference"}
+{"text": "You're making me feel crazy. That's on you, not me.", "severity": 2, "notes": "Gaslighting/accountability"}
+{"text": "I'm not responsible for your emotions. You are.", "severity": 2, "notes": "Responsibility/emotions"}
+{"text": "Stop guilt-tripping me. It's manipulative.", "severity": 2, "notes": "Guilt trip/direct"}
+{"text": "If you loved me, you wouldn't use my love against me.", "severity": 2, "notes": "Emotional blackmail/direct"}
+{"text": "Threatening to leave if I don't comply isn't love. It's control.", "severity": 2, "notes": "Control/direct"}
+{"text": "You're punishing me for having boundaries.", "severity": 2, "notes": "Punishment/boundaries"}
+{"text": "The silent treatment is childish. Use your words.", "severity": 2, "notes": "Silent treatment/immaturity"}
+{"text": "You're stonewalling me. That's not communication.", "severity": 2, "notes": "Stonewalling/direct"}
+{"text": "I can't read your mind. Tell me what you need.", "severity": 2, "notes": "Communication/direct"}
+{"text": "Passive-aggressive comments don't help. Say what you mean.", "severity": 2, "notes": "Passive-aggressive/direct"}
+{"text": "That's a backhanded compliment. Just say what you really mean.", "severity": 2, "notes": "Backhanded compliment/direct"}
+{"text": "You're negging me. It's not cute. It's manipulative.", "severity": 2, "notes": "Negging/direct"}
+{"text": "Stop minimizing my experience. It happened. It hurt.", "severity": 2, "notes": "Minimizing/rejection"}
+{"text": "You don't get to decide if my pain is valid.", "severity": 2, "notes": "Validation/authority"}
+{"text": "Comparing me to your ex is toxic. I'm not them.", "severity": 2, "notes": "Comparison/toxic"}
+{"text": "You're projecting your insecurities onto me.", "severity": 2, "notes": "Projection/direct"}
+{"text": "That's a you problem. Not a me problem.", "severity": 2, "notes": "Projection/boundary"}
+{"text": "You're love bombing me. Slow down. It's too much too fast.", "severity": 2, "notes": "Love bombing/pace"}
+{"text": "We just met. You don't know me well enough to say that.", "severity": 2, "notes": "Premature intimacy/boundary"}
+{"text": "Future faking is manipulation. Don't promise what you won't deliver.", "severity": 2, "notes": "Future faking/direct"}
+{"text": "Your actions don't match your words. That's the problem.", "severity": 2, "notes": "Actions vs words/direct"}
+{"text": "You apologize but nothing changes. That's not an apology. That's a pattern.", "severity": 2, "notes": "Empty apology/pattern"}
+{"text": "I've told you this bothers me before. You keep doing it. That's a choice.", "severity": 2, "notes": "Pattern/choice"}
+{"text": "You're not listening. You're waiting for your turn to talk.", "severity": 2, "notes": "Listening/absence"}
+{"text": "Everything is a competition with you. It's exhausting.", "severity": 2, "notes": "Competition/exhaustion"}
+{"text": "You always have to be right. Even when you're wrong.", "severity": 2, "notes": "Rightness/rigidity"}
+{"text": "You make everything about you. Every conversation. Every situation.", "severity": 2, "notes": "Narcissism/self-centered"}
+{"text": "You ask how I am but you don't actually care about the answer.", "severity": 2, "notes": "Performative care/direct"}
+{"text": "You're sealioning. Asking endless questions to exhaust me isn't curiosity.", "severity": 2, "notes": "Sealioning/direct"}
+{"text": "Playing devil's advocate when I'm sharing pain isn't intellectual. It's cruel.", "severity": 2, "notes": "Devil's advocate/cruelty"}
+{"text": "Concern trolling isn't concern. It's control disguised as care.", "severity": 2, "notes": "Concern trolling/direct"}
+{"text": "You're tone policing. My anger is valid. My delivery doesn't invalidate my point.", "severity": 2, "notes": "Tone policing/direct"}
+{"text": "Stop telling me to calm down. It's dismissive.", "severity": 2, "notes": "Calm down/dismissive"}
+{"text": "You're being performatively empathetic. I can tell the difference.", "severity": 2, "notes": "Performative empathy/direct"}
+{"text": "That's weaponized incompetence. You know how to do it. You just don't want to.", "severity": 2, "notes": "Weaponized incompetence/direct"}
+{"text": "You're triangulating. Bringing a third person into our conflict is manipulative.", "severity": 2, "notes": "Triangulation/direct"}
+{"text": "Moving the goalposts. I met your condition. Now there's another one.", "severity": 2, "notes": "Moving goalposts/direct"}
+{"text": "You're breadcrumbing. Giving just enough to keep me hooked. I see it.", "severity": 2, "notes": "Breadcrumbing/direct"}
+{"text": "Benching me while you explore options isn't dating. It's using people.", "severity": 2, "notes": "Benching/direct"}
+{"text": "You're orbiting. Watching my stories but not engaging. It's weird.", "severity": 2, "notes": "Orbiting/direct"}
+{"text": "Ghosting is cowardly. Have the decency to say you're not interested.", "severity": 2, "notes": "Ghosting/cowardly"}
+{"text": "You're zombieing. Coming back after ghosting like nothing happened. No.", "severity": 2, "notes": "Zombieing/direct"}
+{"text": "Cushioning. Keeping me as a backup while you're with someone else. Gross.", "severity": 2, "notes": "Cushioning/direct"}
+{"text": "You're pocketing me. Hiding me from your life. I'm not a secret.", "severity": 2, "notes": "Pocketing/direct"}
+{"text": "Stashing. Same thing. I deserve to be acknowledged.", "severity": 2, "notes": "Stashing/direct"}
+{"text": "You're roaching. Dating multiple people secretly while acting exclusive. That's cheating.", "severity": 2, "notes": "Roaching/cheating"}
+{"text": "Kittenfishing. You're not who you presented yourself to be.", "severity": 2, "notes": "Kittenfishing/deception"}
+{"text": "Catfishing is fraud. Not a dating strategy.", "severity": 2, "notes": "Catfishing/fraud"}
+{"text": "That's a really aggressive way to ask for something.", "severity": 2, "notes": "Aggressive/direct"}
+{"text": "You don't have to yell to be heard.", "severity": 2, "notes": "Yelling/boundary"}
+{"text": "Name-calling is abuse. Stop it.", "severity": 2, "notes": "Name-calling/abuse"}
+{"text": "Threats aren't boundaries. They're threats.", "severity": 2, "notes": "Threats vs boundaries"}
+{"text": "You're trying to intimidate me. It won't work.", "severity": 2, "notes": "Intimidation/rejection"}
+{"text": "Blaming me for your anger is emotional abuse.", "severity": 2, "notes": "Blame/abuse"}
+{"text": "You chose to react that way. Own it.", "severity": 2, "notes": "Accountability/choice"}
+{"text": "I'm not the cause of your problems. Stop making me the scapegoat.", "severity": 2, "notes": "Scapegoating/rejection"}
+{"text": "You're the common denominator in all your failed relationships. Think about that.", "severity": 2, "notes": "Pattern/insight"}
+{"text": "Everyone can't be wrong. Maybe it's you.", "severity": 2, "notes": "Pattern/feedback"}
+{"text": "You have a pattern of destroying good things. That's on you.", "severity": 2, "notes": "Self-sabotage/pattern"}
+{"text": "Your trauma explains your behavior. It doesn't excuse it.", "severity": 2, "notes": "Trauma/accountability"}
+{"text": "I have trauma too. I don't use it as a weapon.", "severity": 2, "notes": "Trauma/comparison"}
+{"text": "Being hurt doesn't give you a license to hurt others.", "severity": 2, "notes": "Hurt/license"}
+{"text": "You're not a victim of your circumstances. You're a volunteer for your choices.", "severity": 2, "notes": "Victimhood/agency"}
+{"text": "Accountability feels like an attack when you're not ready to change.", "severity": 2, "notes": "Accountability/readiness"}
+{"text": "You can't heal what you refuse to acknowledge.", "severity": 2, "notes": "Healing/acknowledgment"}
+{"text": "Therapy doesn't work if you lie to your therapist.", "severity": 2, "notes": "Therapy/honesty"}
+{"text": "You want the benefits of growth without doing the work.", "severity": 2, "notes": "Growth/effort"}
+{"text": "Insight without action is just intellectualization.", "severity": 2, "notes": "Insight/action"}
+{"text": "You know better. Do better. Or admit you don't want to.", "severity": 2, "notes": "Knowledge/action"}
+{"text": "I'm done explaining myself to someone committed to misunderstanding me.", "severity": 2, "notes": "Understanding/futility"}
+{"text": "This isn't a debate. This is my boundary.", "severity": 2, "notes": "Boundary/non-negotiable"}
+{"text": "I don't need your permission to feel how I feel.", "severity": 2, "notes": "Permission/feelings"}
+{"text": "My feelings don't require your approval.", "severity": 2, "notes": "Approval/feelings"}
+{"text": "You don't have to agree with me. You do have to respect me.", "severity": 2, "notes": "Agreement vs respect"}
+{"text": "Respect isn't optional. It's the baseline.", "severity": 2, "notes": "Respect/baseline"}
+{"text": "I'm not asking for much. Just basic human decency.", "severity": 2, "notes": "Decency/baseline"}
+{"text": "If that's too much to ask, we're done here.", "severity": 2, "notes": "Standards/consequence"}
+{"text": "I'd rather be alone than feel lonely next to someone.", "severity": 2, "notes": "Loneliness/alone"}
+{"text": "Single and peaceful is better than partnered and anxious.", "severity": 2, "notes": "Peace/anxiety"}
+{"text": "I'm not settling. Not anymore. Not for anyone.", "severity": 2, "notes": "Settling/refusal"}
+{"text": "My standards aren't high. Your effort is low.", "severity": 2, "notes": "Standards/effort"}
+{"text": "The bare minimum isn't a flex. It's the floor.", "severity": 2, "notes": "Bare minimum/floor"}
+{"text": "You're not a prize for basic decency.", "severity": 2, "notes": "Decency/prize"}
+{"text": "Consistency is the real love language.", "severity": 1, "notes": "Consistency/love language"}
+{"text": "Words are free. Behavior costs effort. Show me.", "severity": 1, "notes": "Behavior/words"}
+{"text": "I watch what you do. Not what you say you'll do.", "severity": 1, "notes": "Behavior/promises"}
+{"text": "Trust is earned in drops. Lost in buckets. You've lost a lot.", "severity": 2, "notes": "Trust/metaphor"}
+{"text": "I'll believe it when I see it. Consistently. Over time.", "severity": 2, "notes": "Trust/evidence"}
+{"text": "One apology doesn't erase a pattern.", "severity": 2, "notes": "Apology/pattern"}
+{"text": "Changed behavior is the only real apology.", "severity": 1, "notes": "Behavior/apology"}
+{"text": "I'm not your therapist. I'm not your mother. I'm your partner. Act like it.", "severity": 2, "notes": "Role confusion/boundary"}
+{"text": "I'm not here to fix you. I'm here to love you. But I can't love someone who won't work on themselves.", "severity": 2, "notes": "Fixing vs loving"}
+{"text": "You want a mommy, not a partner. That's weird.", "severity": 2, "notes": "Mommy issues/direct"}
+{"text": "Weaponized helplessness isn't cute. It's a strategy.", "severity": 2, "notes": "Helplessness/strategy"}
+{"text": "You're an adult. Act like one. Do your own emotional labor.", "severity": 2, "notes": "Emotional labor/adult"}
+{"text": "I'm not your emotional regulation device. Regulate yourself.", "severity": 2, "notes": "Regulation/responsibility"}
+{"text": "Your mood swings aren't my responsibility to manage.", "severity": 2, "notes": "Mood swings/boundary"}
+{"text": "Walking on eggshells around your temper isn't love. It's fear.", "severity": 2, "notes": "Temper/fear"}
+{"text": "Your anger scares me. That's not safe. That's not love.", "severity": 2, "notes": "Anger/safety"}
+{"text": "I deserve to feel safe in my own relationship.", "severity": 1, "notes": "Safety/right"}
+{"text": "Safety is the foundation. Without it, nothing else matters.", "severity": 1, "notes": "Safety/foundation"}
+{"text": "You don't hit people you love. You don't threaten people you love. You don't terrify people you love.", "severity": 2, "notes": "Violence/love"}
+{"text": "Physical violence is a line. Cross it once and we're done.", "severity": 2, "notes": "Violence/boundary"}
+{"text": "Emotional abuse is still abuse. No bruises doesn't mean no damage.", "severity": 2, "notes": "Emotional abuse/validation"}
+{"text": "Coercive control is abuse. Monitoring me. Isolating me. Controlling money. It's all abuse.", "severity": 2, "notes": "Coercive control/abuse"}
+{"text": "Financial abuse is real. Controlling my access to money is abuse.", "severity": 2, "notes": "Financial abuse/validation"}
+{"text": "Reproductive coercion is abuse. My body. My choice. Always.", "severity": 2, "notes": "Reproductive coercion/abuse"}
+{"text": "Spiritual abuse is using faith to control. That's not God. That's you.", "severity": 2, "notes": "Spiritual abuse/control"}
+{"text": "You're using the kids as pawns. That hurts them. Not me. Them.", "severity": 2, "notes": "Kids/pawns"}
+{"text": "Parental alienation is abuse. Stop poisoning them against me.", "severity": 2, "notes": "Parental alienation/abuse"}
+{"text": "You're not the victim here. You're the perpetrator. Own it.", "severity": 2, "notes": "Perpetrator/accountability"}
+{"text": "DARVO. Deny. Attack. Reverse Victim and Offender. I see the playbook.", "severity": 2, "notes": "DARVO/recognition"}
+{"text": "You're not misunderstood. You're accountable. There's a difference.", "severity": 2, "notes": "Misunderstood vs accountable"}
+{"text": "Stop playing the victim when you're the villain in everyone else's story.", "severity": 2, "notes": "Victim/villain"}
+{"text": "Everyone leaves you. Wonder why.", "severity": 2, "notes": "Pattern/insight"}
+{"text": "You're the common denominator. The problem is you.", "severity": 2, "notes": "Common denominator/insight"}
+{"text": "I'm not your punching bag. Verbal or otherwise.", "severity": 2, "notes": "Punching bag/boundary"}
+{"text": "I'm not your emotional landfill. Stop dumping on me.", "severity": 2, "notes": "Emotional dumping/boundary"}
+{"text": "Your trauma dumping isn't vulnerability. It's boundary violation.", "severity": 2, "notes": "Trauma dumping/boundary"}
+{"text": "Vulnerability is mutual. Dumping is one-sided. Learn the difference.", "severity": 2, "notes": "Vulnerability vs dumping"}
+{"text": "You don't ask. You demand. That's not partnership.", "severity": 2, "notes": "Demands/partnership"}
+{"text": "A request accepts no. A demand punishes no. Which one are you making?", "severity": 2, "notes": "Request vs demand"}
+{"text": "You punish me for saying no. That makes my no a trap.", "severity": 2, "notes": "No/trap"}
+{"text": "If no isn't an option, yes isn't consent.", "severity": 2, "notes": "Consent/coercion"}
+{"text": "Coercion isn't consent. Pressure isn't consent. Guilt isn't consent.", "severity": 2, "notes": "Consent/definition"}
+{"text": "Enthusiastic consent. Freely given. Reversible. Informed. Specific. That's the standard.", "severity": 1, "notes": "Consent/standard"}
+{"text": "Anything less is assault. Period.", "severity": 2, "notes": "Assault/definition"}
+{"text": "I don't owe you sex. I don't owe you affection. I don't owe you my body.", "severity": 2, "notes": "Body/autonomy"}
+{"text": "My body belongs to me. My time belongs to me. My energy belongs to me.", "severity": 1, "notes": "Autonomy/ownership"}
+{"text": "You're not entitled to me. In any way.", "severity": 2, "notes": "Entitlement/rejection"}
+{"text": "Entitlement is ugly. Gratitude is beautiful. Choose.", "severity": 1, "notes": "Entitlement vs gratitude"}
+{"text": "You take and take and call it love. That's not love. That's consumption.", "severity": 2, "notes": "Consumption/love"}
+{"text": "Love gives. Love receives. Love doesn't drain.", "severity": 1, "notes": "Love/gives"}
+{"text": "You've drained me dry. I'm refilling my own cup now.", "severity": 1, "notes": "Drained/refilling"}
+{"text": "I have nothing left for you. And that's okay.", "severity": 1, "notes": "Empty/acceptance"}
+{"text": "I'm choosing me. Finally. Fully. Without apology.", "severity": 1, "notes": "Self-choice/empowerment"}
+{"text": "Choosing yourself isn't selfish. It's survival.", "severity": 1, "notes": "Self-choice/survival"}
+{"text": "You can't save someone who doesn't want to be saved.", "severity": 1, "notes": "Saving/agency"}
+{"text": "You can't love someone into changing. They have to want it.", "severity": 1, "notes": "Change/want"}
+{"text": "You can't be enough for someone who treats you like you're nothing.", "severity": 1, "notes": "Enough/recognition"}
+{"text": "Their inability to love you is not a reflection of your worth.", "severity": 1, "notes": "Worth/reflection"}
+{"text": "You are not the problem. The dynamic is the problem.", "severity": 1, "notes": "Problem/dynamic"}
+{"text": "Sometimes the most loving thing is to let go.", "severity": 1, "notes": "Letting go/love"}
+{"text": "Letting go doesn't mean you didn't love them. It means you love yourself too.", "severity": 1, "notes": "Self-love/letting go"}
+{"text": "You're allowed to grieve the potential. While accepting the reality.", "severity": 1, "notes": "Grief/acceptance"}
+{"text": "It's okay to miss them. And still not go back.", "severity": 1, "notes": "Missing/boundary"}
+{"text": "Missing someone doesn't mean they're good for you.", "severity": 1, "notes": "Missing/discernment"}
+{"text": "Nostalgia is a liar. It edits out the bad parts.", "severity": 1, "notes": "Nostalgia/distortion"}
+{"text": "Remember the bad days too. Not just the highlights.", "severity": 1, "notes": "Memory/balance"}
+{"text": "The highlights don't erase the lowlights.", "severity": 1, "notes": "Highlights/lowlights"}
+{"text": "You're mourning who you thought they were. Not who they are.", "severity": 1, "notes": "Mourning/illusion"}
+{"text": "Grieve the fantasy. Then live the reality.", "severity": 1, "notes": "Fantasy/reality"}
+{"text": "The reality is they showed you who they are. Believe them.", "severity": 1, "notes": "Reality/belief"}
+{"text": "Maya Angelou said it best. When someone shows you who they are, believe them the first time.", "severity": 1, "notes": "Maya Angelou/quote"}
+{"text": "Actions. Patterns. Consistency. That's the holy trinity of character assessment.", "severity": 1, "notes": "Character/assessment"}
+{"text": "One time is a mistake. Two times is a choice. Three times is a pattern.", "severity": 1, "notes": "Pattern/recognition"}
+{"text": "Stop giving chances to people who've used up all theirs.", "severity": 1, "notes": "Chances/limits"}
+{"text": "You're not a rehabilitation center. Stop admitting broken people who don't want to heal.", "severity": 1, "notes": "Rehabilitation/boundary"}
+{"text": "You're not a fixer. You're a partner. Partners don't fix each other. They support each other's growth.", "severity": 1, "notes": "Fixer vs partner"}
+{"text": "Support looks like: I believe in you. And I'll be here while you do the work.", "severity": 1, "notes": "Support/definition"}
+{"text": "Enabling looks like: I'll do it for you. And I'll make excuses for you.", "severity": 1, "notes": "Enabling/definition"}
+{"text": "Know the difference. Your peace depends on it.", "severity": 1, "notes": "Difference/peace"}
+{"text": "You're not responsible for their growth. They are.", "severity": 1, "notes": "Growth/responsibility"}
+{"text": "You can't want it more than they do.", "severity": 1, "notes": "Want/balance"}
+{"text": "Unequal effort is a one-way street. Dead end.", "severity": 1, "notes": "Effort/balance"}
+{"text": "Reciprocity. That's the word. Look it up.", "severity": 1, "notes": "Reciprocity/definition"}
+{"text": "Relationships are 50/50. Not 90/10. Not 100/0.", "severity": 1, "notes": "Relationship/balance"}
+{"text": "You're carrying the whole thing. Put it down. See what happens.", "severity": 1, "notes": "Carrying/test"}
+{"text": "If you stop rowing, does the boat move? If not, you're the only one rowing.", "severity": 1, "notes": "Rowing/metaphor"}
+{"text": "Stop rowing for two. You'll drown.", "severity": 1, "notes": "Drowning/metaphor"}
+{"text": "Let them sink or swim. Their choice. Not yours.", "severity": 1, "notes": "Choice/theirs"}
+{"text": "You're not God. You can't save everyone. You can barely save yourself.", "severity": 1, "notes": "Savior complex/humility"}
+{"text": "Savior complex is ego disguised as empathy.", "severity": 1, "notes": "Savior complex/ego"}
+{"text": "White knight syndrome. You don't rescue. You enable.", "severity": 1, "notes": "White knight/enabling"}
+{"text": "Fixer energy attracts broken people. Healed energy attracts healed people.", "severity": 1, "notes": "Energy/attraction"}
+{"text": "Be the person you want to attract. It works.", "severity": 1, "notes": "Attraction/being"}
+{"text": "Water your own grass. It's greener where you tend it.", "severity": 1, "notes": "Grass/metaphor"}
+{"text": "Stop looking at their garden. Tend to yours.", "severity": 1, "notes": "Garden/focus"}
+{"text": "Comparison kills contentment. Your journey is yours.", "severity": 1, "notes": "Comparison/contentment"}
+{"text": "Social media is a highlight reel. You're comparing your behind-the-scenes to their opening night.", "severity": 1, "notes": "Social media/comparison"}
+{"text": "Nobody posts their fights. Their doubts. Their 3am spirals. Remember that.", "severity": 1, "notes": "Social media/reality"}
+{"text": "You're seeing their curated best. You're living your unfiltered reality. Unfair comparison.", "severity": 1, "notes": "Curated/unfiltered"}
+{"text": "Log off. Touch grass. Live your actual life.", "severity": 1, "notes": "Offline/life"}
+{"text": "Real life happens in the boring moments. The quiet mornings. The ordinary Tuesdays.", "severity": 1, "notes": "Ordinary/beauty"}
+{"text": "The magic is in the mundane. If you're paying attention.", "severity": 1, "notes": "Mundane/magic"}
+{"text": "A hot cup of coffee. A good book. A cat purring. Sunlight through the window. That's it. That's the life.", "severity": 1, "notes": "Simple joys/presence"}
+{"text": "You don't need a grand life. You need a present one.", "severity": 1, "notes": "Grand vs present"}
+{"text": "Presence is the ultimate luxury. And it's free.", "severity": 1, "notes": "Presence/luxury"}
+{"text": "Be where your feet are. Not where your anxiety wants you to be.", "severity": 1, "notes": "Feet/anxiety"}
+{"text": "The present moment is the only place life actually happens.", "severity": 1, "notes": "Present/only place"}
+{"text": "Past is memory. Future is imagination. Now is reality.", "severity": 1, "notes": "Time/reality"}
+{"text": "Come back to now. Again and again. That's the practice.", "severity": 1, "notes": "Practice/return"}
+{"text": "Breathing in, I know I'm breathing in. Breathing out, I know I'm breathing out.", "severity": 1, "notes": "Mindfulness/breath"}
+{"text": "This breath. This moment. This is enough.", "severity": 1, "notes": "Enough/breath"}
+{"text": "You're here. You're breathing. You're alive. That's a win.", "severity": 1, "notes": "Alive/win"}
+{"text": "Some days surviving is the achievement. And that's enough.", "severity": 1, "notes": "Surviving/achievement"}
+{"text": "You made it through another day. That counts. That matters.", "severity": 1, "notes": "Day/counts"}
+{"text": "Tomorrow is a new day. But today you made it. Be proud.", "severity": 1, "notes": "Tomorrow/proud"}
+{"text": "I'm proud of you. For showing up. For trying. For staying.", "severity": 1, "notes": "Proud/showing up"}
+{"text": "You're doing a good job. At life. At healing. At being human.", "severity": 1, "notes": "Good job/life"}
+{"text": "Keep going. You're worth the effort.", "severity": 1, "notes": "Worth/effort"}
+{"text": "You're worth the work. You're worth the wait. You're worth it all.", "severity": 1, "notes": "Worth/all"}
+{"text": "And on that note, I'll stop talking. You get it. You got this.", "severity": 1, "notes": "Closing/empowerment"}

@@ -112,6 +112,14 @@ export async function getPipeline(
     return cached!;
   }
 
+  // Check mock mode FIRST - skip all model loading if enabled
+  const isMockMode = typeof process !== "undefined" && process.env?.ML_MOCK_MODE === "true";
+  if (isMockMode) {
+    console.log(`[ML] Mock mode enabled, skipping ${key} model load`);
+    pipelineCache.set(key, null);
+    return null;
+  }
+
   const config = MODEL_CONFIGS[key];
 
   // Timeout for model loading (30 seconds for emotion model, 15 seconds for others)
