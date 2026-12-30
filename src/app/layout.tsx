@@ -5,6 +5,7 @@ import { defaultLocale } from "@/i18n";
 import { Providers } from "@/components/providers/SessionProvider";
 import { SkipLink } from "@/components/ui/SkipLink";
 import { DirProvider } from "@/components/ui/DirProvider";
+import { CookieConsentBanner } from "@/components/ui/CookieConsentBanner";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -34,6 +35,7 @@ export default function RootLayout({
         <Providers locale={defaultLocale}>
           <SkipLink />
           {children}
+          <CookieConsentBanner />
         </Providers>
       </body>
     </html>

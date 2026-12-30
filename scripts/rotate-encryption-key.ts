@@ -13,11 +13,7 @@
 // Run this BEFORE removing the old ENCRYPTION_KEY from the environment.
 
 import { prisma } from "@/lib/db";
-import {
-  decryptSecret,
-  encryptSecret,
-  getEncryptionKey,
-} from "@/lib/totp";
+import { decryptSecret, encryptSecret } from "@/lib/totp";
 
 const OLD_KEY = process.env.OLD_ENCRYPTION_KEY as string;
 const NEW_KEY = process.env.NEW_ENCRYPTION_KEY as string;

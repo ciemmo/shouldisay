@@ -13,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Separator } from "@/components/ui/Separator";
 import { cn } from "@/lib/utils";
 import { useSafeTranslations } from "@/lib/useSafeTranslations";
-import { User, Lock, Shield, Moon, Sun, Monitor, Save, AlertTriangle, X, Eye, EyeOff } from "lucide-react";
+import { User, Lock, Shield, Moon, Sun, Monitor, Save, AlertTriangle, X, Eye, EyeOff, Download } from "lucide-react";
 import { ActiveSessions } from "@/components/dashboard/ActiveSessions";
 import { AvatarUpload } from "@/components/ui/AvatarUpload";
 
@@ -243,6 +243,43 @@ export default function SettingsPage() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Export data state
+  const [showExportModal, setShowExportModal] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleExportData = async () => {
+    setIsExporting(true);
+    setMessage(null);
+
+    try {
+      const response = await fetch("/api/user/export", {
+        headers: { "Content-Type": "application/json" },
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || "Failed to export data");
+      }
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = response.headers.get("Content-Disposition")?.match(/filename="(.+)"/)?.[1] || "shouldisay-data-export.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      setShowExportModal(false);
+      showMessage("success", "Data exported successfully");
+    } catch (error) {
+      showMessage("error", error instanceof Error ? error.message : "Failed to export data");
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const themeOptions = [
     { value: "light", label: "Light", icon: Sun },
@@ -560,17 +597,27 @@ export default function SettingsPage() {
           <CardDescription>{t("settings.dangerZoneDesc")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center justify-between p-4 border border-destructive/20 rounded-lg">
-            <div>
+          <div className="flex flex-col sm:flex-row gap-4 p-4 border border-destructive/20 rounded-lg">
+            <div className="flex-grow">
               <p className="font-medium">{t("settings.deleteAccount")}</p>
               <p className="text-sm text-muted-foreground">
                 {t("settings.deleteAccountDesc")}
               </p>
             </div>
-            <Button variant="destructive" onClick={() => setShowDeleteModal(true)}>
-              <AlertTriangle className="h-4 w-4 mr-2" />
-              {t("settings.deleteAccountButton")}
-            </Button>
+            <div className="flex gap-3 justify-end">
+              <Button
+                variant="outline"
+                onClick={() => setShowExportModal(true)}
+                disabled={isExporting}
+              >
+                <Download className="h-4 w-4 mr-2" />
+                {t("settings.exportData")}
+              </Button>
+              <Button variant="destructive" onClick={() => setShowDeleteModal(true)}>
+                <AlertTriangle className="h-4 w-4 mr-2" />
+                {t("settings.deleteAccountButton")}
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -627,6 +674,51 @@ export default function SettingsPage() {
                 </Button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Export Data Confirmation Modal */}
+      {showExportModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 animate-fade-in">
+          <div className="w-full max-w-md bg-card rounded-xl shadow-xl p-6 animate-fade-in-up">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="h-12 w-12 bg-brand/10 rounded-full flex items-center justify-center">
+                <Download className="h-6 w-6 text-brand" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold">{t("settings.exportDataModal")}</h2>
+                <p className="text-sm text-muted-foreground">
+                  {t("settings.exportDataModalDesc")}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3 text-sm text-muted-foreground mb-6">
+              <p>{t("settings.exportIncludes")}:</p>
+              <ul className="list-disc list-inside space-y-1 ml-4">
+                <li>{t("settings.accountCredentials")}</li>
+                <li>{t("settings.analysisHistory")}</li>
+                <li>{t("settings.subscriptionData")}</li>
+                <li>{t("settings.preferences")}</li>
+                <li>{t("settings.securityEvents")}</li>
+              </ul>
+            </div>
+
+            <div className="flex gap-3 justify-end pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowExportModal(false)}
+                disabled={isExporting}
+              >
+                <X className="h-4 w-4 mr-1" />
+                {t("common.cancel")}
+              </Button>
+              <Button onClick={handleExportData} disabled={isExporting}>
+                {isExporting ? t("settings.exporting") : t("settings.downloadData")}
+              </Button>
+            </div>
           </div>
         </div>
       )}
