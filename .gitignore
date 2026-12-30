@@ -94,6 +94,9 @@ scripts/warmup-*.ts
 scripts/simple-test.mjs
 warmup.mjs
 
+# Backups
+/backups/
+
 # Prisma
 prisma/migrations/
 

@@ -1,0 +1,46 @@
+# .github/dependabot.yml
+# Dependency scanning for ShouldISay
+# Automatically creates PRs for dependency updates to keep the project secure
+
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/New_York"
+    open-pull-requests-limit: 10
+    groups:
+      nextjs-framework:
+        patterns:
+          - "next"
+          - "next-auth"
+          - "next-intl"
+          - "react"
+          - "react-dom"
+          - "tailwindcss"
+      security-libraries:
+        patterns:
+          - "bcryptjs"
+          - "zod"
+          - "zxcvbn"
+          - "@sentry/nextjs"
+          - "ioredis"
+    ignore:
+      # Ignore major version updates automatically — require manual review
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns:
+          - "*"
