@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
       const session = await auth();
       if (session?.user?.id) {
         sessionUserId = session.user.id;
-        const sessionSubscriptionStatus = (session.user as any).subscriptionStatus;
+        const sessionSubscriptionStatus = (session.user as unknown as { subscriptionStatus?: string }).subscriptionStatus;
         subscriptionStatus = sessionSubscriptionStatus || "FREE";
       } else {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

@@ -6,6 +6,25 @@ import { headers } from "next/headers";
 import { getStripe } from "@/lib/stripe";
 import { prisma } from "@/lib/db";
 
+type StripeSession = {
+  metadata?: { userId?: string };
+  subscription?: string;
+  customer?: string;
+};
+
+type StripeSubscription = {
+  id: string;
+  customer: string;
+  status: string;
+  items: { data: Array<{ price: { id: string } }> };
+  current_period_end: number;
+  cancel_at_period_end: boolean;
+};
+
+type StripeInvoice = {
+  customer: string;
+};
+
 export async function POST(request: Request) {
   try {
     const body = await request.text();
@@ -33,20 +52,20 @@ export async function POST(request: Request) {
     // Handle the event
     switch (event.type) {
       case "checkout.session.completed":
-        await handleCheckoutCompleted(event.data.object);
+        await handleCheckoutCompleted(event.data.object as unknown as StripeSession);
         break;
 
       case "customer.subscription.created":
       case "customer.subscription.updated":
-        await handleSubscriptionUpdated(event.data.object);
+        await handleSubscriptionUpdated(event.data.object as unknown as StripeSubscription);
         break;
 
       case "customer.subscription.deleted":
-        await handleSubscriptionDeleted(event.data.object);
+        await handleSubscriptionDeleted(event.data.object as unknown as StripeSubscription);
         break;
 
       case "invoice.payment_failed":
-        await handlePaymentFailed(event.data.object);
+        await handlePaymentFailed(event.data.object as unknown as StripeInvoice);
         break;
 
       default:
@@ -60,7 +79,7 @@ export async function POST(request: Request) {
   }
 }
 
-async function handleCheckoutCompleted(session: any) {
+async function handleCheckoutCompleted(session: StripeSession) {
   const userId = session.metadata?.userId;
   const subscriptionId = session.subscription;
   const customerId = session.customer;
@@ -73,7 +92,7 @@ async function handleCheckoutCompleted(session: any) {
   // Fetch the subscription to get current period end and price
   const subscription = await getStripe().subscriptions.retrieve(subscriptionId);
   const priceId = subscription.items.data[0]?.price.id;
-  const currentPeriodEnd = new Date((subscription as any).current_period_end * 1000);
+  const currentPeriodEnd = new Date((subscription as unknown as StripeSubscription).current_period_end * 1000);
   const status = mapStripeStatus(subscription.status);
 
   await prisma.subscription.upsert({
@@ -105,7 +124,7 @@ async function handleCheckoutCompleted(session: any) {
   });
 }
 
-async function handleSubscriptionUpdated(subscription: any) {
+async function handleSubscriptionUpdated(subscription: StripeSubscription) {
   const customerId = subscription.customer as string;
   const subscriptionId = subscription.id;
   const priceId = subscription.items.data[0]?.price.id;
@@ -134,7 +153,7 @@ async function handleSubscriptionUpdated(subscription: any) {
   });
 }
 
-async function handleSubscriptionDeleted(subscription: any) {
+async function handleSubscriptionDeleted(subscription: StripeSubscription) {
   const customerId = subscription.customer as string;
 
   const userSubscription = await prisma.subscription.findUnique({
@@ -155,7 +174,7 @@ async function handleSubscriptionDeleted(subscription: any) {
   });
 }
 
-async function handlePaymentFailed(invoice: any) {
+async function handlePaymentFailed(invoice: StripeInvoice) {
   const customerId = invoice.customer as string;
 
   const userSubscription = await prisma.subscription.findUnique({

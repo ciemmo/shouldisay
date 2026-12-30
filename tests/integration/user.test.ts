@@ -37,9 +37,9 @@ describe("/api/user integration", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (auth as any).mockResolvedValue(mockSession);
-    (prisma.user.findUnique as any).mockResolvedValue(mockUser);
-    (prisma.user.update as any).mockResolvedValue({
+    vi.mocked(auth).mockResolvedValue(mockSession);
+    vi.mocked(prisma.user.findUnique).mockResolvedValue(mockUser);
+    vi.mocked(prisma.user.update).mockResolvedValue({
       id: "test-user-id",
       name: "Updated Name",
       email: "test@example.com",
@@ -59,7 +59,7 @@ describe("/api/user integration", () => {
     }
 
     it("returns 401 when not authenticated", async () => {
-      (auth as any).mockResolvedValueOnce(null);
+      vi.mocked(auth).mockResolvedValueOnce(null);
 
       const request = createRequest();
       const response = await GET(request);
@@ -70,7 +70,7 @@ describe("/api/user integration", () => {
     });
 
     it("returns 404 when user not found", async () => {
-      (prisma.user.findUnique as any).mockResolvedValueOnce(null);
+      vi.mocked(prisma.user.findUnique).mockResolvedValueOnce(null);
 
       const request = createRequest();
       const response = await GET(request);
@@ -137,7 +137,7 @@ describe("/api/user integration", () => {
   });
 
   describe("PATCH /api/user", () => {
-    function createRequest(body: any) {
+    function createRequest(body: Record<string, unknown>) {
       return new NextRequest("http://localhost:3000/api/user", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -146,7 +146,7 @@ describe("/api/user integration", () => {
     }
 
     it("returns 401 when not authenticated", async () => {
-      (auth as any).mockResolvedValueOnce(null);
+      vi.mocked(auth).mockResolvedValueOnce(null);
 
       const request = createRequest({ name: "New Name" });
       const response = await PATCH(request);
@@ -211,7 +211,7 @@ describe("/api/user integration", () => {
     });
 
     it("returns 500 when database update fails", async () => {
-      (prisma.user.update as any).mockRejectedValueOnce(new Error("DB error"));
+      vi.mocked(prisma.user.update).mockRejectedValueOnce(new Error("DB error"));
 
       const request = createRequest({ name: "New Name" });
       const response = await PATCH(request);

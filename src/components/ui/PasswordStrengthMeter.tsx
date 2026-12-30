@@ -3,17 +3,11 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import zxcvbn from "zxcvbn";
 
 interface PasswordStrengthMeterProps {
   value: string;
-}
-
-declare global {
-  interface Window {
-    __zxcvbnTimer?: ReturnType<typeof setTimeout>;
-  }
 }
 
 interface StrengthResult {
@@ -42,6 +36,7 @@ const STRENGTH_COLORS: Record<string, string> = {
 
 export function PasswordStrengthMeter({ value }: PasswordStrengthMeterProps) {
   const [strength, setStrength] = useState<StrengthResult | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const calculateStrength = (password: string) => {
     if (!password || password.length === 0) {
@@ -55,17 +50,21 @@ export function PasswordStrengthMeter({ value }: PasswordStrengthMeterProps) {
     });
   };
 
-  // Debounce calculation
-  const calculateWithDebounce = (password: string) => {
-    clearTimeout(window.__zxcvbnTimer);
-    window.__zxcvbnTimer = setTimeout(() => calculateStrength(password), 150);
-  };
-
-  if (value && value.length > 0) {
-    calculateWithDebounce(value);
-  } else {
-    setStrength(null);
-  }
+  // Debounced strength calculation.
+  // setState calls are inside the setTimeout callback, not synchronously in the effect body.
+  useEffect(() => {
+    if (timerRef.current !== null) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      if (value && value.length > 0) {
+        calculateStrength(value);
+      } else {
+        setStrength(null);
+      }
+    }, 150);
+    return () => {
+      if (timerRef.current !== null) clearTimeout(timerRef.current);
+    };
+  }, [value]);
 
   if (!strength) return null;
 

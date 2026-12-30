@@ -49,7 +49,7 @@ export async function GET(
       metrics: Record<string, { mean: number; std: number; min: number; max: number }>;
     }> = {};
 
-    for (const variant of (experiment.variants as any[]) || []) {
+    for (const variant of (experiment.variants as unknown as { id: string }[]) || []) {
       const variantResults = results.filter(r => r.variantId === variant.id);
       const variantAssignments = assignments.filter(a => a.variantId === variant.id);
       const uniqueUsers = new Set(variantResults.map(r => r.userId).filter(Boolean));
@@ -89,7 +89,7 @@ export async function GET(
 
     // Simple significance check (two-sample t-test approximation)
     const significance: Record<string, boolean> = {};
-    const variantIds = (experiment.variants as any[]).map((v: any) => v.id);
+    const variantIds = (experiment.variants as unknown as { id: string }[]).map((v) => v.id);
 
     if (variantIds.length === 2) {
       const [control, treatment] = variantIds;

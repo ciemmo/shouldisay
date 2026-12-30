@@ -23,13 +23,6 @@ export function VerifyEmailClient({
   const [isResending, setIsResending] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  // Auto-verify if token is provided
-  useEffect(() => {
-    if (token) {
-      verifyEmail(token);
-    }
-  }, [token]);
-
   const verifyEmail = async (token: string) => {
     setIsVerifying(true);
     setMessage(null);
@@ -55,6 +48,14 @@ export function VerifyEmailClient({
       setIsVerifying(false);
     }
   };
+
+  // Auto-verify if token is provided
+  useEffect(() => {
+    if (token) {
+      const timeoutId = setTimeout(() => verifyEmail(token), 0);
+      return () => clearTimeout(timeoutId);
+    }
+  }, [token]);
 
   const resendVerification = async () => {
     setIsResending(true);
@@ -176,7 +177,7 @@ export function VerifyEmailClient({
                     </Button>
                   </div>
                   <p className="text-xs text-muted-foreground text-center">
-                    We'll send a verification link to your inbox. Check your spam folder if you don't see it.
+                    We&apos;ll send a verification link to your inbox. Check your spam folder if you don&apos;t see it.
                   </p>
                 </>
               ) : (
@@ -205,7 +206,7 @@ export function VerifyEmailClient({
 
                   <div className="border-t pt-4">
                     <p className="text-xs text-muted-foreground text-center">
-                      Didn't receive the email? Check your spam folder or request a new one.
+                      Didn&apos;t receive the email? Check your spam folder or request a new one.
                     </p>
                   </div>
                 </>

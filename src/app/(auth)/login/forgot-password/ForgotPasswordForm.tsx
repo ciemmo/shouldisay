@@ -109,11 +109,11 @@ export function ForgotPasswordForm() {
               <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
                 <CheckCircle className="h-8 w-8 text-green-600 mx-auto mb-2" />
                 <p className="text-green-700">
-                  If an account exists for <strong>{email}</strong>, you'll receive a
+                  If an account exists for <strong>{email}</strong>, you&apos;ll receive a
                   password reset link shortly.
                 </p>
                 <p className="text-sm text-green-600 mt-1">
-                  The link expires in 1 hour. Check your spam folder if you don't see it.
+                  The link expires in 1 hour. Check your spam folder if you don&apos;t see it.
                 </p>
               </div>
               <Button variant="outline" onClick={() => router.push("/login")} className="w-full">

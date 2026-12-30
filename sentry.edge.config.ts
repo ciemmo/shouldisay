@@ -9,14 +9,15 @@ const sentryOptions = {
   enabled: !!SENTRY_DSN,
   // Send default PII (e.g., IP address, user ID, etc.)
   sendDefaultPii: true,
-  beforeSend(event: any, hint: any) {
-    if (event.request) {
-      event.request.headers = event.request.headers || {};
-      delete event.request.headers.cookie;
-      delete event.request.headers.authorization;
+  beforeSend(event: unknown, hint: unknown) {
+    const evt = event as { request?: { headers?: Record<string, string> } };
+    if (evt.request) {
+      evt.request.headers = evt.request.headers || {};
+      delete evt.request.headers.cookie;
+      delete evt.request.headers.authorization;
     }
     return event;
   },
-} as any;
+} as unknown as Parameters<typeof Sentry.init>[0];
 
 export default Sentry.init(sentryOptions);

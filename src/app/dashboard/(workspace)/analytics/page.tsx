@@ -171,25 +171,25 @@ export default function AnalyticsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [period, setPeriod] = useState<Period>("30d");
-  const [visibleComponents, setVisibleComponents] = useState<ComponentKey[]>(DEFAULT_VISIBLE);
-  const [showVisibilityMenu, setShowVisibilityMenu] = useState(false);
-
-  // Load visibility preferences from localStorage on mount
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        if (stored) {
-          const parsed = JSON.parse(stored) as ComponentKey[];
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setVisibleComponents(parsed);
-          }
+  const [visibleComponents, setVisibleComponents] = useState<ComponentKey[]>(() => {
+  if (typeof window !== "undefined") {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored) as ComponentKey[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
         }
-      } catch {
-        // Ignore parse errors, use defaults
       }
+    } catch {
+      // Ignore parse errors, use defaults
     }
-  }, []);
+  }
+  return DEFAULT_VISIBLE;
+});
+const [showVisibilityMenu, setShowVisibilityMenu] = useState(false);
+
+// Save visibility preferences to localStorage
 
   // Save visibility preferences to localStorage
   const updateVisibility = useCallback((key: ComponentKey, visible: boolean) => {
@@ -212,28 +212,28 @@ export default function AnalyticsPage() {
     }
   }, []);
 
-  const fetchAnalytics = async (p: Period) => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const controller = new AbortController();
-      const response = await fetch(`/api/analytics?period=${p}`, { signal: controller.signal });
-      if (!response.ok) throw new Error("Failed to fetch analytics");
-      const data = await response.json();
-      setAnalytics(data);
-    } catch (error: unknown) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) {
-        console.error("Analytics error:", error);
-        setError("Failed to load analytics");
-      }
-    } finally {
-      setIsLoading(false);
-    }
+  const fetchAnalytics = (period: Period) => {
+    const controller = new AbortController();
+    fetch(`/api/analytics?period=${period}`, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Failed to fetch analytics");
+        const data = await response.json();
+        setAnalytics(data);
+      })
+      .catch((error: unknown) => {
+        if (!(error instanceof DOMException && error.name === "AbortError")) {
+          console.error("Analytics error:", error);
+          setError("Failed to load analytics");
+        }
+      })
+      .finally(() => setIsLoading(false));
+    return controller;
   };
 
   useEffect(() => {
     if (!session?.user) return;
-    fetchAnalytics(period);
+    const controller = fetchAnalytics(period);
+    return () => controller.abort();
   }, [session?.user, period]);
 
   const handleExport = async () => {

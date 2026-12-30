@@ -519,7 +519,7 @@ export default function BillingPage() {
             <div>
               <dt className="font-medium mb-1">Can I cancel my subscription anytime?</dt>
               <dd className="text-muted-foreground">
-                Yes, you can cancel anytime from the billing portal. You&apos;ll retain your plan's features until
+                Yes, you can cancel anytime from the billing portal. You&apos;ll retain your plan&apos;s features until
                 the end of your current billing period.
               </dd>
             </div>
@@ -538,7 +538,7 @@ export default function BillingPage() {
               </dd>
             </div>
             <div>
-              <dt className="font-medium mb-1">What's the difference between Pro and Premium?</dt>
+              <dt className="font-medium mb-1">What&apos;s the difference between Pro and Premium?</dt>
               <dd className="text-muted-foreground">
                 Pro includes unlimited analyses, 5,000 chars/request, conversation context, rephrasing suggestions, and analytics.
                 Premium adds 20,000 chars/request, API access, 1-year history retention, and upcoming team/custom features.

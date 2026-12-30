@@ -88,7 +88,7 @@ export default async function middleware(req: NextRequest) {
 
   // Redirect unverified users from protected routes to verify-email
   if (isProtected && isLoggedIn && !isUnverifiedAllowed) {
-    const sessionUser = session as any;
+    const sessionUser = session as unknown as { user?: { emailVerified?: boolean | null | undefined } };
     const emailVerified = sessionUser?.user?.emailVerified;
     if (emailVerified === false || emailVerified === undefined) {
       const callbackUrl = encodeURIComponent(nextUrl.pathname + nextUrl.search);

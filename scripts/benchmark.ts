@@ -193,7 +193,7 @@ async function runBenchmark(): Promise<BenchmarkSummary> {
 
     const startTime = Date.now();
     let result: Awaited<ReturnType<typeof analyzeText>>;
-    let errors: string[] = [];
+    const errors: string[] = [];
 
     try {
       result = await analyzeText({

@@ -1,6 +1,7 @@
 // src/lib/audit.ts
 // Security audit logging utilities
 
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 
 export interface AuditLogInput {
@@ -22,7 +23,7 @@ export async function createAuditLog(input: AuditLogInput): Promise<void> {
         action: input.action,
         ipAddress: input.ipAddress,
         userAgent: input.userAgent,
-        metadata: input.metadata as any, // Prisma Json type requires casting
+        metadata: input.metadata as unknown as Prisma.InputJsonValue,
       },
     });
   } catch (error) {

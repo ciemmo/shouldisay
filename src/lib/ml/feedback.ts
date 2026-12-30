@@ -2,6 +2,7 @@
 // Implicit feedback collection for RLHF-style learning
 // Tracks user interactions as training signals
 
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 
 export type FeedbackType =
@@ -53,7 +54,7 @@ export async function recordFeedback(input: FeedbackEventInput): Promise<void> {
         originalText: input.originalText,
         editedText: input.editedText,
         suggestionId: input.suggestionId,
-        metadata: input.metadata as any,
+        metadata: input.metadata as unknown as Prisma.InputJsonValue,
       },
     });
 
@@ -66,7 +67,7 @@ export async function recordFeedback(input: FeedbackEventInput): Promise<void> {
 /**
  * Get feedback events for a user (for admin dashboard)
  */
-export async function getUserFeedbackEvents(userId: string, limit: number = 100): Promise<any[]> {
+export async function getUserFeedbackEvents(userId: string, limit: number = 100): Promise<unknown[]> {
   return prisma.feedbackEvent.findMany({
     where: { userId },
     orderBy: { createdAt: "desc" },

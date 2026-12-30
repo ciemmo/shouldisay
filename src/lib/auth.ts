@@ -283,7 +283,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (session.user) {
         if (token.id) session.user.id = token.id;
         session.user.subscriptionStatus = token.subscriptionStatus ?? "FREE";
-        session.user.emailVerified = (token.emailVerified ?? false) as any;
       }
       return session;
     },

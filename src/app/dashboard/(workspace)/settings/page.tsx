@@ -5,7 +5,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
-import { useTheme } from "@/components/providers/ThemeProvider";
+import { useTheme, type Theme } from "@/components/providers/ThemeProvider";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
@@ -74,37 +74,35 @@ export default function SettingsPage() {
 
   const email = session?.user?.email ?? "";
 
-  // Fetch user preferences from DB
-  const fetchPreferences = useCallback(async () => {
-    try {
-      setPrefsLoading(true);
-      const response = await fetch("/api/user", {
-        headers: { "Content-Type": "application/json" },
-      });
-
-      if (response.ok) {
-        const data: UserData = await response.json();
-        setPreferences({
-          theme: data.theme || "system",
-          language: data.language || "en",
-          emailNotifications: data.emailNotifications ?? true,
-          analysisDefaults: data.analysisDefaults || {},
-        });
-        // Sync theme to ThemeProvider if different
-        if (data.theme && data.theme !== theme) {
-          setTheme(data.theme as any);
-        }
-      }
-    } catch (error) {
-      console.error("Failed to fetch preferences:", error);
-    } finally {
-      setPrefsLoading(false);
-    }
-  }, [theme, setTheme]);
-
   useEffect(() => {
-    fetchPreferences();
-  }, [fetchPreferences]);
+    let cancelled = false;
+    fetch("/api/user", {
+      headers: { "Content-Type": "application/json" },
+    })
+      .then(async (response) => {
+        if (cancelled) return;
+        if (response.ok) {
+          const data: UserData = await response.json();
+          setPreferences({
+            theme: data.theme || "system",
+            language: data.language || "en",
+            emailNotifications: data.emailNotifications ?? true,
+            analysisDefaults: data.analysisDefaults || {},
+          });
+          if (data.theme && data.theme !== theme) {
+            setTheme(data.theme as Theme);
+          }
+        }
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        console.error("Failed to fetch preferences:", error);
+      })
+      .finally(() => {
+        if (!cancelled) setPrefsLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [theme, setTheme]);
 
   const showMessage = (type: "success" | "error", text: string) => {
     setMessage({ type, text });
@@ -197,7 +195,7 @@ export default function SettingsPage() {
 
       // Sync theme to ThemeProvider
       if (preferences.theme !== theme) {
-        setTheme(preferences.theme as any);
+        setTheme(preferences.theme as Theme);
       }
 
       showMessage("success", "Preferences saved");

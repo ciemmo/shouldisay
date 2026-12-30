@@ -117,7 +117,7 @@ export async function POST(request: NextRequest) {
 
     // Use session's subscription status for tier limits (more current than DB)
     // Fall back to database subscription status
-    const sessionSubscriptionStatus = (session.user as any).subscriptionStatus;
+    const sessionSubscriptionStatus = (session.user as unknown as { subscriptionStatus?: string }).subscriptionStatus;
     const subscriptionStatus = sessionSubscriptionStatus || user.subscription?.status || "FREE";
     const limits = TIER_LIMITS[subscriptionStatus as keyof typeof TIER_LIMITS] || TIER_LIMITS.FREE;
 

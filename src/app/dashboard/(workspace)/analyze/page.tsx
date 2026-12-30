@@ -153,7 +153,7 @@ function AnalyzeContent() {
   useEffect(() => {
     fetch("/api/user")
       .then((res) => res.ok ? res.json() : null)
-      .then((data: any) => {
+      .then((data: { analysisDefaults?: { preferredAudienceMode?: string } }) => {
         const defaults = data?.analysisDefaults;
         const preferredMode = defaults?.preferredAudienceMode as AudienceModeId | undefined;
         if (preferredMode && AUDIENCE_MODES[preferredMode]) {
@@ -175,7 +175,7 @@ function AnalyzeContent() {
     // Try to fetch existing defaults to merge
     fetch("/api/user")
       .then((res) => res.ok ? res.json() : null)
-      .then((data: any) => {
+      .then((data: { analysisDefaults?: { preferredAudienceMode?: string } }) => {
         const existing = data?.analysisDefaults || {};
         const updated = { ...existing, preferredAudienceMode: selectedMode };
         return fetch("/api/user", {
@@ -262,33 +262,6 @@ function AnalyzeContent() {
   };
 
   // Keyboard shortcuts: Cmd+Enter to analyze, Esc to clear, Cmd+Z to undo, Cmd+Y to redo, ? for help
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-        e.preventDefault();
-        submitAnalysis();
-      }
-      if (e.key === "Escape" && !isLoading && !isLoadingHistory) {
-        e.preventDefault();
-        handleClear();
-      }
-      if ((e.metaKey || e.ctrlKey) && e.key === "z" && !isLoading && !isLoadingHistory) {
-        e.preventDefault();
-        handleUndo();
-      }
-      if ((e.metaKey || e.ctrlKey) && e.key === "y" && !isLoading && !isLoadingHistory) {
-        e.preventDefault();
-        handleRedo();
-      }
-      if (e.key === "?" && !isLoading && !isLoadingHistory) {
-        e.preventDefault();
-        setShowShortcuts(prev => !prev);
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [text, isLoading, isLoadingHistory, textHistory, historyIndex]);
-
   const handleClear = () => {
     setText("");
     setResult(null);
@@ -320,6 +293,33 @@ function AnalyzeContent() {
       setWordCount(textHistory[newIndex].trim().split(/\s+/).filter(Boolean).length);
     }
   };
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        submitAnalysis();
+      }
+      if (e.key === "Escape" && !isLoading && !isLoadingHistory) {
+        e.preventDefault();
+        handleClear();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === "z" && !isLoading && !isLoadingHistory) {
+        e.preventDefault();
+        handleUndo();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === "y" && !isLoading && !isLoadingHistory) {
+        e.preventDefault();
+        handleRedo();
+      }
+      if (e.key === "?" && !isLoading && !isLoadingHistory) {
+        e.preventDefault();
+        setShowShortcuts(prev => !prev);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [text, isLoading, isLoadingHistory, textHistory, historyIndex]);
 
   const handleNewAnalysis = () => {
     handleClear();

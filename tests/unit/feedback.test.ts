@@ -33,10 +33,10 @@ import {
 beforeEach(() => {
   vi.clearAllMocks();
   // Setup default mocks
-  (prisma.analysis.update as any).mockResolvedValue({});
-  (prisma.analysis.findMany as any).mockResolvedValue([]);
-  (prisma.feedbackEvent.create as any).mockResolvedValue({});
-  (prisma.feedbackEvent.findMany as any).mockResolvedValue([]);
+  vi.mocked(prisma.analysis.update).mockResolvedValue({});
+  vi.mocked(prisma.analysis.findMany).mockResolvedValue([]);
+  vi.mocked(prisma.feedbackEvent.create).mockResolvedValue({});
+  vi.mocked(prisma.feedbackEvent.findMany).mockResolvedValue([]);
 });
 
 describe("feedback", () => {

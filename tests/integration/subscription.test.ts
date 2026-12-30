@@ -22,8 +22,8 @@ describe("/api/subscription/checkout integration", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (auth as any).mockResolvedValue(mockSession);
-    (getStripe as any).mockReturnValue({
+    vi.mocked(auth).mockResolvedValue(mockSession);
+    vi.mocked(getStripe).mockReturnValue({
       checkout: {
         sessions: {
           create: vi.fn().mockResolvedValue({ id: "cs_test", url: "https://checkout.stripe.com/test" }),
@@ -34,15 +34,15 @@ describe("/api/subscription/checkout integration", () => {
         create: vi.fn().mockResolvedValue({ id: "cus_test" }),
       },
     });
-    (createCheckoutSession as any).mockResolvedValue({ sessionId: "cs_test", url: "https://checkout.stripe.com/test" });
-    (getPriceId as any).mockReturnValue("price_test_123");
+    vi.mocked(createCheckoutSession).mockResolvedValue({ sessionId: "cs_test", url: "https://checkout.stripe.com/test" });
+    vi.mocked(getPriceId).mockReturnValue("price_test_123");
   });
 
   afterEach(() => {
     vi.resetAllMocks();
   });
 
-  function createRequest(body: any) {
+  function createRequest(body: Record<string, unknown>) {
     return new NextRequest("http://localhost:3000/api/subscription/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -52,7 +52,7 @@ describe("/api/subscription/checkout integration", () => {
 
   describe("Authentication", () => {
     it("returns 401 when not authenticated", async () => {
-      (auth as any).mockResolvedValueOnce(null);
+      vi.mocked(auth).mockResolvedValueOnce(null);
 
       const request = createRequest({ plan: "PRO", interval: "monthly" });
       const response = await checkoutPOST(request);
@@ -122,7 +122,7 @@ describe("/api/subscription/checkout integration", () => {
 
   describe("Price configuration", () => {
     it("returns 500 when price not configured", async () => {
-      (getPriceId as any).mockReturnValueOnce(null);
+      vi.mocked(getPriceId).mockReturnValueOnce(null);
 
       const request = createRequest({ plan: "PRO", interval: "monthly" });
       const response = await checkoutPOST(request);
@@ -161,7 +161,7 @@ describe("/api/subscription/checkout integration", () => {
 
   describe("Error handling", () => {
     it("returns 500 when Stripe throws", async () => {
-      (createCheckoutSession as any).mockRejectedValueOnce(new Error("Stripe error"));
+      vi.mocked(createCheckoutSession).mockRejectedValueOnce(new Error("Stripe error"));
 
       const request = createRequest({ plan: "PRO", interval: "monthly" });
       const response = await checkoutPOST(request);
@@ -183,8 +183,8 @@ describe("/api/subscription/portal integration", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (auth as any).mockResolvedValue(mockSession);
-    (createBillingPortalSession as any).mockResolvedValue({ url: "https://billing.stripe.com/test" });
+    vi.mocked(auth).mockResolvedValue(mockSession);
+    vi.mocked(createBillingPortalSession).mockResolvedValue({ url: "https://billing.stripe.com/test" });
   });
 
   afterEach(() => {
@@ -199,7 +199,7 @@ describe("/api/subscription/portal integration", () => {
   }
 
   it("returns 401 when not authenticated", async () => {
-    (auth as any).mockResolvedValueOnce(null);
+    vi.mocked(auth).mockResolvedValueOnce(null);
 
     const request = createRequest();
     const response = await portalPOST(request);
@@ -219,7 +219,7 @@ describe("/api/subscription/portal integration", () => {
   });
 
   it("returns 500 when portal creation fails", async () => {
-    (createBillingPortalSession as any).mockRejectedValueOnce(new Error("No customer"));
+    vi.mocked(createBillingPortalSession).mockRejectedValueOnce(new Error("No customer"));
 
     const request = createRequest();
     const response = await portalPOST(request);
@@ -240,8 +240,8 @@ describe("/api/subscription/webhook integration", () => {
     vi.resetAllMocks();
   });
 
-  function createRequest(body: any, signature: string = "valid_signature") {
-    (headers as any).mockResolvedValueOnce(new Map([["stripe-signature", signature]]));
+  function createRequest(body: Record<string, unknown>, signature: string = "valid_signature") {
+    vi.mocked(headers).mockResolvedValueOnce(new Map([["stripe-signature", signature]]));
     return new NextRequest("http://localhost:3000/api/subscription/webhook", {
       method: "POST",
       headers: {
@@ -253,7 +253,7 @@ describe("/api/subscription/webhook integration", () => {
   }
 
   it("returns 400 when signature missing", async () => {
-    (headers as any).mockResolvedValueOnce(new Map());
+    vi.mocked(headers).mockResolvedValueOnce(new Map());
 
     const request = new NextRequest("http://localhost:3000/api/subscription/webhook", {
       method: "POST",
@@ -280,7 +280,7 @@ describe("/api/subscription/webhook integration", () => {
 
   it("returns 400 for invalid signature", async () => {
     const { getStripe } = await import("@/lib/stripe");
-    (getStripe as any).mockReturnValue({
+    vi.mocked(getStripe).mockReturnValue({
       webhooks: {
         constructEvent: vi.fn().mockImplementation(() => { throw new Error("Invalid signature"); }),
       },
@@ -305,7 +305,7 @@ describe("/api/subscription/webhook integration", () => {
     };
 
     const { getStripe } = await import("@/lib/stripe");
-    (getStripe as any).mockReturnValue({
+    vi.mocked(getStripe).mockReturnValue({
       webhooks: {
         constructEvent: vi.fn().mockReturnValue({
           type: "checkout.session.completed",
@@ -323,8 +323,8 @@ describe("/api/subscription/webhook integration", () => {
       },
     });
 
-    (prisma.subscription.upsert as any).mockResolvedValue({});
-    (prisma.usageStats.upsert as any).mockResolvedValue({});
+    vi.mocked(prisma.subscription.upsert).mockResolvedValue({});
+    vi.mocked(prisma.usageStats.upsert).mockResolvedValue({});
 
     const request = createRequest({}, "valid_sig");
     const response = await webhookPOST(request);
@@ -338,7 +338,7 @@ describe("/api/subscription/webhook integration", () => {
 
   it("handles customer.subscription.updated", async () => {
     const { getStripe } = await import("@/lib/stripe");
-    (getStripe as any).mockReturnValue({
+    vi.mocked(getStripe).mockReturnValue({
       webhooks: {
         constructEvent: vi.fn().mockReturnValue({
           type: "customer.subscription.updated",
@@ -356,8 +356,8 @@ describe("/api/subscription/webhook integration", () => {
       },
     });
 
-    (prisma.subscription.findUnique as any).mockResolvedValue({ userId: "test-user-id" });
-    (prisma.subscription.update as any).mockResolvedValue({});
+    vi.mocked(prisma.subscription.findUnique).mockResolvedValue({ userId: "test-user-id" });
+    vi.mocked(prisma.subscription.update).mockResolvedValue({});
 
     const request = createRequest({}, "valid_sig");
     const response = await webhookPOST(request);
@@ -369,7 +369,7 @@ describe("/api/subscription/webhook integration", () => {
 
   it("handles customer.subscription.deleted", async () => {
     const { getStripe } = await import("@/lib/stripe");
-    (getStripe as any).mockReturnValue({
+    vi.mocked(getStripe).mockReturnValue({
       webhooks: {
         constructEvent: vi.fn().mockReturnValue({
           type: "customer.subscription.deleted",
@@ -383,8 +383,8 @@ describe("/api/subscription/webhook integration", () => {
       },
     });
 
-    (prisma.subscription.findUnique as any).mockResolvedValue({ userId: "test-user-id" });
-    (prisma.subscription.update as any).mockResolvedValue({});
+    vi.mocked(prisma.subscription.findUnique).mockResolvedValue({ userId: "test-user-id" });
+    vi.mocked(prisma.subscription.update).mockResolvedValue({});
 
     const request = createRequest({}, "valid_sig");
     const response = await webhookPOST(request);
@@ -400,7 +400,7 @@ describe("/api/subscription/webhook integration", () => {
 
   it("handles invoice.payment_failed", async () => {
     const { getStripe } = await import("@/lib/stripe");
-    (getStripe as any).mockReturnValue({
+    vi.mocked(getStripe).mockReturnValue({
       webhooks: {
         constructEvent: vi.fn().mockReturnValue({
           type: "invoice.payment_failed",
@@ -409,8 +409,8 @@ describe("/api/subscription/webhook integration", () => {
       },
     });
 
-    (prisma.subscription.findUnique as any).mockResolvedValue({ userId: "test-user-id" });
-    (prisma.subscription.update as any).mockResolvedValue({});
+    vi.mocked(prisma.subscription.findUnique).mockResolvedValue({ userId: "test-user-id" });
+    vi.mocked(prisma.subscription.update).mockResolvedValue({});
 
     const request = createRequest({}, "valid_sig");
     const response = await webhookPOST(request);
@@ -426,7 +426,7 @@ describe("/api/subscription/webhook integration", () => {
 
   it("ignores unhandled event types", async () => {
     const { getStripe } = await import("@/lib/stripe");
-    (getStripe as any).mockReturnValue({
+    vi.mocked(getStripe).mockReturnValue({
       webhooks: {
         constructEvent: vi.fn().mockReturnValue({
           type: "unknown.event.type",

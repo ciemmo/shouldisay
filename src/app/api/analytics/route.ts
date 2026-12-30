@@ -16,6 +16,14 @@ const categoriesSchema = z.array(
 
 type Period = "7d" | "30d" | "90d" | "1y";
 
+type AnalysisRecord = {
+  createdAt: Date;
+  severity: { level: number };
+  verdict: string;
+  categories: { category: string; label: string; score?: number }[];
+  metrics?: Record<string, unknown>;
+};
+
 // Category type classification for radar chart
 const CATEGORY_TYPES: Record<string, "positive" | "negative" | "neutral" | "clarity" | "empathy" | "assertiveness" | "conciseness"> = {
   // Positive/constructive
@@ -108,11 +116,11 @@ function getPreviousPeriodStart(period: Period, now: Date): { start: Date; end: 
   };
 }
 
-function filterByPeriod(analyses: any[], start: Date, end: Date) {
+function filterByPeriod(analyses: AnalysisRecord[], start: Date, end: Date) {
   return analyses.filter(a => isAfter(a.createdAt, start) && a.createdAt <= end);
 }
 
-function calculateStats(analyses: any[]) {
+function calculateStats(analyses: AnalysisRecord[]) {
   const total = analyses.length;
   const avgSeverity = total > 0
     ? analyses.reduce((sum, a) => sum + a.severity.level, 0) / total
@@ -129,7 +137,7 @@ function calculateStats(analyses: any[]) {
 }
 
 // Calculate communication profile radar data
-function calculateRadarData(analyses: any[]) {
+function calculateRadarData(analyses: AnalysisRecord[]) {
   const dimensionScores = {
     positivity: 0,      // positive categories / total
     clarity: 0,         // clarity/conciseness categories
@@ -217,7 +225,7 @@ function getTopImprovementArea(categoryBreakdown: Record<string, number>) {
 }
 
 // Calculate streak (consecutive days with at least one analysis)
-function calculateStreak(analyses: any[], now: Date) {
+function calculateStreak(analyses: AnalysisRecord[], now: Date) {
   if (analyses.length === 0) return { current: 0, longest: 0 };
 
   // Get unique dates with analyses
@@ -260,7 +268,7 @@ function calculateStreak(analyses: any[], now: Date) {
 }
 
 // Progress tracking: severity trend and verdict improvement over time
-function calculateProgress(parsedAnalyses: any[], periodStart: Date, now: Date) {
+function calculateProgress(parsedAnalyses: AnalysisRecord[], periodStart: Date, now: Date) {
   // Split period into 4 equal chunks for progress comparison
   const totalMs = now.getTime() - periodStart.getTime();
   const chunkMs = totalMs / 4;
@@ -365,7 +373,7 @@ export async function GET(request: Request) {
           a.createdAt.toISOString().split("T")[0],
           a.verdict,
           a.severity.level,
-          a.categories.map((c: any) => c.label).join("; "),
+          a.categories.map((c) => c.label).join("; "),
         ]);
       const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
       return new NextResponse(csv, {

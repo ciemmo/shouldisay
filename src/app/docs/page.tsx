@@ -24,8 +24,7 @@ export default function DocsPage() {
     script.src =
       "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.9.0/swagger-ui-bundle.js";
     script.onload = () => {
-      // @ts-ignore - SwaggerUI is loaded globally by the CDN script
-      const ui = (window as any).SwaggerUIBundle;
+      const ui = (window as unknown as { SwaggerUIBundle?: (options: Record<string, unknown>) => void }).SwaggerUIBundle;
       if (ui) {
         ui({
           dom_node: container,
@@ -36,12 +35,12 @@ export default function DocsPage() {
           displayRequestDuration: true,
           filter: true,
           tryItOutEnabled: true,
-          requestInterceptor: (req: any) => {
+          requestInterceptor: (req: unknown) => {
             // Add auth token if available from localStorage or cookies
             // The browser will send session cookies automatically
             return req;
           },
-          responseInterceptor: (res: any) => {
+          responseInterceptor: (res: unknown) => {
             return res;
           },
         });
@@ -63,7 +62,7 @@ export default function DocsPage() {
             ShouldISay API Documentation
           </h1>
           <p className="text-slate-400">
-            Interactive API reference for tone analysis. Use the "Try it out" buttons
+            Interactive API reference for tone analysis. Use the &quot;Try it out&quot; buttons
             to test endpoints directly from your browser.
           </p>
         </div>
@@ -76,7 +75,7 @@ export default function DocsPage() {
           <p>
             Authentication:{" "}
             <span className="text-slate-300">
-              Session cookies are sent automatically. For API keys, use the "Authorize"
+              Session cookies are sent automatically. For API keys, use the &quot;Authorize&quot;
               button with `Bearer sk_live_...` or set the `X-API-Key` header.
             </span>
           </p>

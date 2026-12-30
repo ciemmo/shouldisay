@@ -34,15 +34,15 @@ describe("/api/feedback integration", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (auth as any).mockResolvedValue(mockSession);
-    (recordFeedback as any).mockResolvedValue(undefined);
+    vi.mocked(auth).mockResolvedValue(mockSession);
+    vi.mocked(recordFeedback).mockResolvedValue(undefined);
   });
 
   afterEach(() => {
     vi.resetAllMocks();
   });
 
-  function createRequest(body: any) {
+  function createRequest(body: Record<string, unknown>) {
     return new NextRequest("http://localhost:3000/api/feedback", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -52,7 +52,7 @@ describe("/api/feedback integration", () => {
 
   describe("Authentication", () => {
     it("returns 401 when not authenticated", async () => {
-      (auth as any).mockResolvedValueOnce(null);
+      vi.mocked(auth).mockResolvedValueOnce(null);
 
       const request = createRequest({ analysisId: "123", type: "EDIT" });
       const response = await POST(request);
@@ -63,7 +63,7 @@ describe("/api/feedback integration", () => {
     });
 
     it("returns 401 when user has no ID", async () => {
-      (auth as any).mockResolvedValueOnce({ user: { email: "test@test.com" } });
+      vi.mocked(auth).mockResolvedValueOnce({ user: { email: "test@test.com" } });
 
       const request = createRequest({ analysisId: "123", type: "EDIT" });
       const response = await POST(request);
@@ -155,7 +155,7 @@ describe("/api/feedback integration", () => {
 
   describe("Error handling", () => {
     it("returns 500 when recordFeedback throws", async () => {
-      (recordFeedback as any).mockRejectedValueOnce(new Error("DB error"));
+      vi.mocked(recordFeedback).mockRejectedValueOnce(new Error("DB error"));
 
       const request = createRequest({ analysisId: "123", type: "EDIT" });
       const response = await POST(request);

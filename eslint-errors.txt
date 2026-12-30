@@ -1,0 +1,826 @@
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\.github\modernize\.runtime\agent-hooks\guardModernizeDelegation.mjs
+    1:8   warning  'crypto' is defined but never used               @typescript-eslint/no-unused-vars
+  214:10  warning  'serializedToolInput' is defined but never used  @typescript-eslint/no-unused-vars
+  225:44  warning  'toolInput' is defined but never used            @typescript-eslint/no-unused-vars
+  426:43  warning  'payload' is defined but never used              @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\check-session.ts
+  1:10  warning  'auth' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\scripts\benchmark.ts
+    6:10  warning  'getPipeline' is defined but never used            @typescript-eslint/no-unused-vars
+  196:9   error    'errors' is never reassigned. Use 'const' instead  prefer-const
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\scripts\warmup-models.ts
+   6:3  warning  'TextClassificationPipeline' is defined but never used  @typescript-eslint/no-unused-vars
+   7:3  warning  'FeatureExtractionPipeline' is defined but never used   @typescript-eslint/no-unused-vars
+  94:9  warning  'testText' is assigned a value but never used           @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\sentry.client.config.ts
+  13:30  warning  'hint' is defined but never used          @typescript-eslint/no-unused-vars
+  23:6   error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\sentry.edge.config.ts
+  12:30  warning  'hint' is defined but never used          @typescript-eslint/no-unused-vars
+  21:6   error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\sentry.server.config.ts
+  13:30  warning  'hint' is defined but never used          @typescript-eslint/no-unused-vars
+  23:6   error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\(auth)\login\forgot-password\ForgotPasswordForm.tsx
+  112:73  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  116:80  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\(auth)\register\page.tsx
+  11:10  warning  'PasswordStrengthMeter' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\(auth)\reset-password\ResetPasswordForm.tsx
+  30:7  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\(auth)\reset-password\ResetPasswordForm.tsx:30:7
+  28 |   useEffect(() => {
+  29 |     if (!token) {
+> 30 |       setMessage({ type: "error", text: "Invalid reset link. Please request a new one." });
+     |       ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  31 |       setTokenValid(false);
+  32 |       return;
+  33 |     }  react-hooks/set-state-in-effect
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\admin\ab-tests\[id]\page.tsx
+   14:3   warning  'BarChart3' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  @typescript-eslint/no-unused-vars
+   21:3   warning  'CheckCircle2' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               @typescript-eslint/no-unused-vars
+  111:5   error    Error: Cannot access variable before it is declared
+
+`fetchResults` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\admin\ab-tests\[id]\page.tsx:111:5
+  109 |       return;
+  110 |     }
+> 111 |     fetchResults();
+      |     ^^^^^^^^^^^^ `fetchResults` accessed before it is declared
+  112 |   }, [session, isAdminUser, router, experimentId]);
+  113 |
+  114 |   const fetchResults = useCallback(async () => {
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\admin\ab-tests\[id]\page.tsx:114:3
+  112 |   }, [session, isAdminUser, router, experimentId]);
+  113 |
+> 114 |   const fetchResults = useCallback(async () => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 115 |     setLoading(true);
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 116 |     setError(null);
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 137 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 138 |   }, [experimentId]);
+      | ^^^^^^^^^^^^^^^^^^^^^^ `fetchResults` is declared here
+  139 |
+  140 |   const formatDate = (dateString: string | null) => {
+  141 |     if (!dateString) return "—";  react-hooks/immutability
+  112:6   warning  React Hook useEffect has a missing dependency: 'fetchResults'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        react-hooks/exhaustive-deps
+  114:36  error    Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. This value was memoized in source but not in compilation output.
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\admin\ab-tests\[id]\page.tsx:114:36
+  112 |   }, [session, isAdminUser, router, experimentId]);
+  113 |
+> 114 |   const fetchResults = useCallback(async () => {
+      |                                    ^^^^^^^^^^^^^
+> 115 |     setLoading(true);
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 116 |     setError(null);
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 137 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 138 |   }, [experimentId]);
+      | ^^^^ Could not preserve existing memoization
+  139 |
+  140 |   const formatDate = (dateString: string | null) => {
+  141 |     if (!dateString) return "—";                                                                                                                                                                                                                                                                                                               react-hooks/preserve-manual-memoization
+  140:9   warning  'formatDate' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        @typescript-eslint/no-unused-vars
+  150:9   warning  'formatPercent' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     @typescript-eslint/no-unused-vars
+  326:25  warning  'colorClass' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        @typescript-eslint/no-unused-vars
+  368:21  warning  'colorClass' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        @typescript-eslint/no-unused-vars
+  407:35  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        react/no-unescaped-entities
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\admin\ab-tests\page.tsx
+   12:52  warning  'CardDescription' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-unused-vars
+   66:11  warning  'AdminABTestsPageProps' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-unused-vars
+  106:5   error    Error: Cannot access variable before it is declared
+
+`fetchExperiments` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\admin\ab-tests\page.tsx:106:5
+  104 |       return;
+  105 |     }
+> 106 |     fetchExperiments();
+      |     ^^^^^^^^^^^^^^^^ `fetchExperiments` accessed before it is declared
+  107 |   }, [session, isAdminUser, router]);
+  108 |
+  109 |   const fetchExperiments = useCallback(async () => {
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\admin\ab-tests\page.tsx:109:3
+  107 |   }, [session, isAdminUser, router]);
+  108 |
+> 109 |   const fetchExperiments = useCallback(async () => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 110 |     setLoading(true);
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 111 |     setError(null);
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 128 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 129 |   }, []);
+      | ^^^^^^^^^^ `fetchExperiments` is declared here
+  130 |
+  131 |   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  132 |     setNewExperiment(prev => ({ ...prev, name: e.target.value }));  react-hooks/immutability
+  107:6   warning  React Hook useEffect has a missing dependency: 'fetchExperiments'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           react-hooks/exhaustive-deps
+  109:40  error    Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. This value was memoized in source but not in compilation output.
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\admin\ab-tests\page.tsx:109:40
+  107 |   }, [session, isAdminUser, router]);
+  108 |
+> 109 |   const fetchExperiments = useCallback(async () => {
+      |                                        ^^^^^^^^^^^^^
+> 110 |     setLoading(true);
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 111 |     setError(null);
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 128 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 129 |   }, []);
+      | ^^^^ Could not preserve existing memoization
+  130 |
+  131 |   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  132 |     setNewExperiment(prev => ({ ...prev, name: e.target.value }));                                                                                                                                                                                                                                                                                                        react-hooks/preserve-manual-memoization
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\admin\audit-logs\page.tsx
+   13:10  warning  'Separator' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-unused-vars
+   91:11  warning  'AdminAuditLogsPageProps' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     @typescript-eslint/no-unused-vars
+  123:5   error    Error: Cannot access variable before it is declared
+
+`fetchLogs` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\admin\audit-logs\page.tsx:123:5
+  121 |       return;
+  122 |     }
+> 123 |     fetchLogs();
+      |     ^^^^^^^^^ `fetchLogs` accessed before it is declared
+  124 |   }, [session, isAdminUser, router]);
+  125 |
+  126 |   const fetchLogs = useCallback(async () => {
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\admin\audit-logs\page.tsx:126:3
+  124 |   }, [session, isAdminUser, router]);
+  125 |
+> 126 |   const fetchLogs = useCallback(async () => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 127 |     setLoading(true);
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 128 |     setError(null);
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 153 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 154 |   }, [filters, pagination]);
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `fetchLogs` is declared here
+  155 |
+  156 |   const handleFilterChange = (key: string, value: string) => {
+  157 |     setFilters(prev => ({ ...prev, [key]: value }));  react-hooks/immutability
+  124:6   warning  React Hook useEffect has a missing dependency: 'fetchLogs'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            react-hooks/exhaustive-deps
+  126:33  error    Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. This value was memoized in source but not in compilation output.
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\admin\audit-logs\page.tsx:126:33
+  124 |   }, [session, isAdminUser, router]);
+  125 |
+> 126 |   const fetchLogs = useCallback(async () => {
+      |                                 ^^^^^^^^^^^^^
+> 127 |     setLoading(true);
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 128 |     setError(null);
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 153 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^
+> 154 |   }, [filters, pagination]);
+      | ^^^^ Could not preserve existing memoization
+  155 |
+  156 |   const handleFilterChange = (key: string, value: string) => {
+  157 |     setFilters(prev => ({ ...prev, [key]: value }));                                                                                                                                                                                                                                                                                   react-hooks/preserve-manual-memoization
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\admin\metrics\page.tsx
+  189:7  error  Parsing error: JSX element 'header' has no corresponding closing tag
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\api\ab-tests\[id]\results\route.ts
+  52:51  error    Unexpected any. Specify a different type                 @typescript-eslint/no-explicit-any
+  54:13  warning  'variantAssignments' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  92:48  error    Unexpected any. Specify a different type                 @typescript-eslint/no-explicit-any
+  92:63  error    Unexpected any. Specify a different type                 @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\api\admin\subscription\route.ts
+  74:12  warning  'error' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\api\analytics\route.ts
+    7:77   warning  'endOfWeek' is defined but never used           @typescript-eslint/no-unused-vars
+    7:126  warning  'differenceInDays' is defined but never used    @typescript-eslint/no-unused-vars
+  111:35   error    Unexpected any. Specify a different type        @typescript-eslint/no-explicit-any
+  115:35   error    Unexpected any. Specify a different type        @typescript-eslint/no-explicit-any
+  132:39   error    Unexpected any. Specify a different type        @typescript-eslint/no-explicit-any
+  148:7    warning  'totalCats' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  220:36   error    Unexpected any. Specify a different type        @typescript-eslint/no-explicit-any
+  263:44   error    Unexpected any. Specify a different type        @typescript-eslint/no-explicit-any
+  368:32   error    Unexpected any. Specify a different type        @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\api\analyze\batch\route.ts
+  76:60  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\api\analyze\route.ts
+    7:28  warning  'ExplainabilityResult' is defined but never used  @typescript-eslint/no-unused-vars
+  120:56  error    Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\api\api-keys\route.ts
+  19:27  warning  'request' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\api\auth\2fa\route.ts
+   14:3   warning  'verifyBackupCode' is defined but never used            @typescript-eslint/no-unused-vars
+   22:7   warning  'setup2FASchema' is assigned a value but never used     @typescript-eslint/no-unused-vars
+   35:7   warning  'backupCodeSchema' is assigned a value but never used   @typescript-eslint/no-unused-vars
+  121:11  warning  'hashedBackupCodes' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  260:20  error    A `require()` style import is forbidden                 @typescript-eslint/no-require-imports
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\api\auth\verify-email\route.ts
+  9:7  warning  'verifyEmailSchema' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\api\health\route.ts
+   5:27  warning  'healthChecker' is defined but never used  @typescript-eslint/no-unused-vars
+   7:10  warning  'getPipeline' is defined but never used    @typescript-eslint/no-unused-vars
+  68:21  warning  '_' is assigned a value but never used     @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\api\sessions\route.ts
+   9:10  warning  'getDeviceFingerprint' is defined but never used          @typescript-eslint/no-unused-vars
+  50:11  warning  'currentSessionToken' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\api\subscription\checkout\route.ts
+  6:10  warning  'prisma' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\api\subscription\webhook\route.ts
+   63:49  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   76:54  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  108:56  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  137:56  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  158:45  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\api\user\audiences\route.ts
+  40:27  warning  'request' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\dashboard\(workspace)\analytics\page.tsx
+   16:3   warning  'Clock' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+   18:3   warning  'ExternalLink' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-unused-vars
+  185:13  error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\dashboard\(workspace)\analytics\page.tsx:185:13
+  183 |           const parsed = JSON.parse(stored) as ComponentKey[];
+  184 |           if (Array.isArray(parsed) && parsed.length > 0) {
+> 185 |             setVisibleComponents(parsed);
+      |             ^^^^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  186 |           }
+  187 |         }
+  188 |       } catch {  react-hooks/set-state-in-effect
+  236:5   error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\dashboard\(workspace)\analytics\page.tsx:236:5
+  234 |   useEffect(() => {
+  235 |     if (!session?.user) return;
+> 236 |     fetchAnalytics(period);
+      |     ^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  237 |   }, [session?.user, period]);
+  238 |
+  239 |   const handleExport = async () => {                                                                        react-hooks/set-state-in-effect
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\dashboard\(workspace)\analyze\page.tsx
+   16:109  warning  'Users' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+   16:116  warning  'UserPlus' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+   16:126  warning  'Settings' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+   16:155  warning  'AlertCircle' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+   16:168  warning  'TrendingDown' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-unused-vars
+   16:182  warning  'Minus' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+   16:214  warning  'Copy' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+   16:238  warning  'ExternalLink' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-unused-vars
+   25:8    warning  'AudienceModeConfig' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-unused-vars
+  156:20   error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-explicit-any
+  174:11   warning  'defaults' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              @typescript-eslint/no-unused-vars
+  178:20   error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-explicit-any
+  188:6    warning  React Hook useEffect has a missing dependency: 'userPreferredMode'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       react-hooks/exhaustive-deps
+  273:9    error    Error: Cannot access variable before it is declared
+
+`handleClear` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\dashboard\(workspace)\analyze\page.tsx:273:9
+  271 |       if (e.key === "Escape" && !isLoading && !isLoadingHistory) {
+  272 |         e.preventDefault();
+> 273 |         handleClear();
+      |         ^^^^^^^^^^^ `handleClear` accessed before it is declared
+  274 |       }
+  275 |       if ((e.metaKey || e.ctrlKey) && e.key === "z" && !isLoading && !isLoadingHistory) {
+  276 |         e.preventDefault();
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\dashboard\(workspace)\analyze\page.tsx:292:3
+  290 |   }, [text, isLoading, isLoadingHistory, textHistory, historyIndex]);
+  291 |
+> 292 |   const handleClear = () => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 293 |     setText("");
+      | ^^^^^^^^^^^^^^^^
+> 294 |     setResult(null);
+      …
+      | ^^^^^^^^^^^^^^^^
+> 301 |     router.push("/dashboard/analyze");
+      | ^^^^^^^^^^^^^^^^
+> 302 |   };
+      | ^^^^^ `handleClear` is declared here
+  303 |
+  304 |   const handleUndo = () => {
+  305 |     if (historyIndex > 0) {                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 react-hooks/immutability
+  277:9    error    Error: Cannot access variable before it is declared
+
+`handleUndo` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\dashboard\(workspace)\analyze\page.tsx:277:9
+  275 |       if ((e.metaKey || e.ctrlKey) && e.key === "z" && !isLoading && !isLoadingHistory) {
+  276 |         e.preventDefault();
+> 277 |         handleUndo();
+      |         ^^^^^^^^^^ `handleUndo` accessed before it is declared
+  278 |       }
+  279 |       if ((e.metaKey || e.ctrlKey) && e.key === "y" && !isLoading && !isLoadingHistory) {
+  280 |         e.preventDefault();
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\dashboard\(workspace)\analyze\page.tsx:304:3
+  302 |   };
+  303 |
+> 304 |   const handleUndo = () => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 305 |     if (historyIndex > 0) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 306 |       const newIndex = historyIndex - 1;
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 307 |       setHistoryIndex(newIndex);
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 308 |       setText(textHistory[newIndex]);
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 309 |       setCharCount(textHistory[newIndex].length);
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 310 |       setWordCount(textHistory[newIndex].trim().split(/\s+/).filter(Boolean).length);
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 311 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 312 |   };
+      | ^^^^^ `handleUndo` is declared here
+  313 |
+  314 |   const handleRedo = () => {
+  315 |     if (historyIndex < textHistory.length - 1) {                                                                                                                       react-hooks/immutability
+  281:9    error    Error: Cannot access variable before it is declared
+
+`handleRedo` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\dashboard\(workspace)\analyze\page.tsx:281:9
+  279 |       if ((e.metaKey || e.ctrlKey) && e.key === "y" && !isLoading && !isLoadingHistory) {
+  280 |         e.preventDefault();
+> 281 |         handleRedo();
+      |         ^^^^^^^^^^ `handleRedo` accessed before it is declared
+  282 |       }
+  283 |       if (e.key === "?" && !isLoading && !isLoadingHistory) {
+  284 |         e.preventDefault();
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\dashboard\(workspace)\analyze\page.tsx:314:3
+  312 |   };
+  313 |
+> 314 |   const handleRedo = () => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 315 |     if (historyIndex < textHistory.length - 1) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 316 |       const newIndex = historyIndex + 1;
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 317 |       setHistoryIndex(newIndex);
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 318 |       setText(textHistory[newIndex]);
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 319 |       setCharCount(textHistory[newIndex].length);
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 320 |       setWordCount(textHistory[newIndex].trim().split(/\s+/).filter(Boolean).length);
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 321 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 322 |   };
+      | ^^^^^ `handleRedo` is declared here
+  323 |
+  324 |   const handleNewAnalysis = () => {
+  325 |     handleClear();  react-hooks/immutability
+  290:6    warning  React Hook useEffect has missing dependencies: 'handleClear', 'handleRedo', 'handleUndo', and 'submitAnalysis'. Either include them or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         react-hooks/exhaustive-deps
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\dashboard\(workspace)\billing\page.tsx
+  214:9   warning  'planFeatures' is assigned a value but never used                @typescript-eslint/no-unused-vars
+  216:9   warning  'planPricing' is assigned a value but never used                 @typescript-eslint/no-unused-vars
+  233:9   warning  'currentPrice' is assigned a value but never used                @typescript-eslint/no-unused-vars
+  371:19  warning  'limits' is assigned a value but never used                      @typescript-eslint/no-unused-vars
+  522:98  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  541:52  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\dashboard\(workspace)\settings\page.tsx
+   95:34  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               @typescript-eslint/no-explicit-any
+  106:5   error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\dashboard\(workspace)\settings\page.tsx:106:5
+  104 |
+  105 |   useEffect(() => {
+> 106 |     fetchPreferences();
+      |     ^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  107 |   }, [fetchPreferences]);
+  108 |
+  109 |   const showMessage = (type: "success" | "error", text: string) => {  react-hooks/set-state-in-effect
+  200:39  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               @typescript-eslint/no-explicit-any
+  236:24  warning  Do not use `window.location.href` to navigate to internal Next.js pages. Use `redirect()` in the render phase, or `useRouter().push()` in Client Components' event handlers instead. See: https://nextjs.org/docs/messages/no-location-assign-relative-destination                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     @next/next/no-location-assign-relative-destination
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\docs\page.tsx
+  27:7   error  Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free  @typescript-eslint/ban-ts-comment
+  28:29  error  Unexpected any. Specify a different type                                                                             @typescript-eslint/no-explicit-any
+  39:37  error  Unexpected any. Specify a different type                                                                             @typescript-eslint/no-explicit-any
+  44:38  error  Unexpected any. Specify a different type                                                                             @typescript-eslint/no-explicit-any
+  66:66  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                      react/no-unescaped-entities
+  66:77  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                      react/no-unescaped-entities
+  79:77  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                      react/no-unescaped-entities
+  79:87  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                      react/no-unescaped-entities
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\verify-email\VerifyEmailClient.tsx
+   21:17   warning  'setToken' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+   29:7    error    Error: Cannot access variable before it is declared
+
+`verifyEmail` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\verify-email\VerifyEmailClient.tsx:29:7
+  27 |   useEffect(() => {
+  28 |     if (token) {
+> 29 |       verifyEmail(token);
+     |       ^^^^^^^^^^^ `verifyEmail` accessed before it is declared
+  30 |     }
+  31 |   }, [token]);
+  32 |
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\app\verify-email\VerifyEmailClient.tsx:33:3
+  31 |   }, [token]);
+  32 |
+> 33 |   const verifyEmail = async (token: string) => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 34 |     setIsVerifying(true);
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^
+> 35 |     setMessage(null);
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^
+> 56 |     }
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^
+> 57 |   };
+     | ^^^^^ `verifyEmail` is declared here
+  58 |
+  59 |   const resendVerification = async () => {
+  60 |     setIsResending(true);  react-hooks/immutability
+   31:6    warning  React Hook useEffect has a missing dependency: 'verifyEmail'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          react-hooks/exhaustive-deps
+   52:14   warning  'error' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+   83:14   warning  'error' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+  107:14   warning  'error' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+  179:23   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         react/no-unescaped-entities
+  179:100  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         react/no-unescaped-entities
+  208:27   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         react/no-unescaped-entities
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\components\analysis\ConversationTimeline.tsx
+  196:23  error  React Hook "React.useMemo" is called conditionally. React Hooks must be called in the exact same order in every component render                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               react-hooks/rules-of-hooks
+  200:27  error  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\components\analysis\ConversationTimeline.tsx:200:27
+  198 |       id: `history-${idx}`,
+  199 |       text,
+> 200 |       timestamp: new Date(Date.now() - (messages.length - idx) * 60000), // Approximate timestamps
+      |                           ^^^^^^^^^^ Cannot call impure function
+  201 |       isCurrent: false,
+  202 |     }));
+  203 |  react-hooks/purity
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\components\analysis\ExplainabilityPanel.tsx
+  10:66  warning  'Info' is defined but never used                                 @typescript-eslint/no-unused-vars
+  62:7   warning  'severityLabels' is assigned a value but never used              @typescript-eslint/no-unused-vars
+  88:48  error    `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+  88:57  error    `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\components\analysis\FeedbackButtons.tsx
+  8:47  warning  'HelpCircle' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\components\analytics\AnalyticsCharts.tsx
+   9:3  warning  'LineChart' is defined but never used                 @typescript-eslint/no-unused-vars
+  35:3  warning  'Award' is defined but never used                     @typescript-eslint/no-unused-vars
+  80:7  warning  'SEVERITY_COLORS' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\components\billing\AdminTierSwitcher.tsx
+  21:7  warning  'TIER_DESCRIPTIONS' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-unused-vars
+  40:5  error    Error: Cannot access variable before it is declared
+
+`checkAdminStatus` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\components\billing\AdminTierSwitcher.tsx:40:5
+  38 |
+  39 |   useEffect(() => {
+> 40 |     checkAdminStatus();
+     |     ^^^^^^^^^^^^^^^^ `checkAdminStatus` accessed before it is declared
+  41 |   }, []);
+  42 |
+  43 |   const checkAdminStatus = async () => {
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\components\billing\AdminTierSwitcher.tsx:43:3
+  41 |   }, []);
+  42 |
+> 43 |   const checkAdminStatus = async () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 44 |     try {
+     | ^^^^^^^^^
+> 45 |       const response = await fetch("/api/admin/subscription");
+     …
+     | ^^^^^^^^^
+> 54 |     }
+     | ^^^^^^^^^
+> 55 |   };
+     | ^^^^^ `checkAdminStatus` is declared here
+  56 |
+  57 |   const switchTier = async (tier: SubscriptionTier) => {
+  58 |     if (tier === currentTier) return;  react-hooks/immutability
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\components\dashboard\ActiveSessions.tsx
+  27:3   warning  'LogOut' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-unused-vars
+  47:11  warning  'DeviceInfo' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            @typescript-eslint/no-unused-vars
+  60:17  warning  'session' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      @typescript-eslint/no-unused-vars
+  92:5   error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\components\dashboard\ActiveSessions.tsx:92:5
+  90 |
+  91 |   useEffect(() => {
+> 92 |     fetchSessions();
+     |     ^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  93 |   }, [fetchSessions]);
+  94 |
+  95 |   const showMessage = (type: "success" | "error", text: string) => {  react-hooks/set-state-in-effect
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\components\ui\AvatarUpload.tsx
+    7:10  warning  'Button' is defined but never used                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+    8:10  warning  'Input' is defined but never used                                                                                                                                                                                                                                                        @typescript-eslint/no-unused-vars
+   10:10  warning  'cn' is defined but never used                                                                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+   95:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  110:13  warning  Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images                                                                                                                                                                              jsx-a11y/alt-text
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\components\ui\PasswordStrengthMeter.tsx
+  61:5  error  Error: This value cannot be modified
+
+Modifying a variable defined outside a component or hook is not allowed. Consider using an effect.
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\components\ui\PasswordStrengthMeter.tsx:61:5
+  59 |   const calculateWithDebounce = (password: string) => {
+  60 |     clearTimeout(window.__zxcvbnTimer);
+> 61 |     window.__zxcvbnTimer = setTimeout(() => calculateStrength(password), 150);
+     |     ^^^^^^ value cannot be modified
+  62 |   };
+  63 |
+  64 |   if (value && value.length > 0) {  react-hooks/immutability
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\components\ui\SkipLink.tsx
+  3:8  warning  'Link' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\lib\api-key.ts
+   56:9   warning  'keyHash' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  116:32  warning  'name' is defined but never used              @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\lib\audit.ts
+  25:37  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\lib\auth.ts
+   15:10  warning  'getOrCreateDevice' is defined but never used  @typescript-eslint/no-unused-vars
+  286:72  error    Unexpected any. Specify a different type       @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\lib\ml\calibration.ts
+  149:7  warning  'nll' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\lib\ml\classifiers\context.ts
+  47:10  warning  'meanPool' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\lib\ml\classifiers\crossEncoder.ts
+  248:5   warning  'skipWarmup' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  334:11  warning  'cacheKey' is assigned a value but never used    @typescript-eslint/no-unused-vars
+  346:34  warning  '_' is defined but never used                    @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\lib\ml\explainability.ts
+   35:48  warning  'confidence' is assigned a value but never used  @typescript-eslint/no-unused-vars
+   54:3   warning  'categories' is defined but never used           @typescript-eslint/no-unused-vars
+   55:3   warning  'severity' is defined but never used             @typescript-eslint/no-unused-vars
+  238:3   warning  'categories' is defined but never used           @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\lib\ml\feedback.ts
+  56:37  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  69:91  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\lib\ml\health.ts
+  243:54  warning  '_input' is defined but never used  @typescript-eslint/no-unused-vars
+  410:41  warning  '_' is defined but never used       @typescript-eslint/no-unused-vars
+  411:45  warning  '_' is defined but never used       @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\lib\ml\init.ts
+  28:33  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  29:37  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  30:45  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\lib\ml\pipeline.ts
+    11:52  warning  'probabilityToSeverity' is defined but never used    @typescript-eslint/no-unused-vars
+    14:53  warning  'getQuantizationInfo' is defined but never used      @typescript-eslint/no-unused-vars
+    17:29  warning  'CircuitState' is defined but never used             @typescript-eslint/no-unused-vars
+    17:43  warning  'initializeAnalysisQueue' is defined but never used  @typescript-eslint/no-unused-vars
+    17:68  warning  'getAnalysisQueue' is defined but never used         @typescript-eslint/no-unused-vars
+    17:86  warning  'healthChecker' is defined but never used            @typescript-eslint/no-unused-vars
+   143:11  warning  'hasFriendly' is assigned a value but never used     @typescript-eslint/no-unused-vars
+  1115:10  warning  'calculateSeverity' is defined but never used        @typescript-eslint/no-unused-vars
+  1293:9   warning  'topCategory' is assigned a value but never used     @typescript-eslint/no-unused-vars
+  1495:16  warning  'analyzeContext' is defined but never used           @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\lib\ml\rules\dynamicFeedback.ts
+   35:9  warning  'lowerText' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  174:3  warning  'verdict' is defined but never used             @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\lib\ml\rules\heuristics.ts
+    4:71  warning  'PatternRule' is defined but never used         @typescript-eslint/no-unused-vars
+  413:9   warning  'lowerText' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\lib\redis.ts
+   56:12  warning  'err' is defined but never used  @typescript-eslint/no-unused-vars
+   75:12  warning  'err' is defined but never used  @typescript-eslint/no-unused-vars
+   85:12  warning  'err' is defined but never used  @typescript-eslint/no-unused-vars
+   99:12  warning  'err' is defined but never used  @typescript-eslint/no-unused-vars
+  110:12  warning  'err' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\lib\totp.ts
+  110:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  178:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  190:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\src\proxy.ts
+  91:36  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\test-emotion-only.mjs
+  26:11  warning  'tokenizer' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  32:11  warning  'model' is assigned a value but never used      @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\test-emotion.mjs
+  7:7  warning  '__dirname' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\tests\e2e\auth-setup.ts
+  1:18  warning  'base' is defined but never used    @typescript-eslint/no-unused-vars
+  1:24  warning  'expect' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\tests\e2e\billing.spec.ts
+  13:16  warning  'loginUser' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\tests\e2e\global-setup.ts
+  43:12  warning  'error' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\tests\integration\analyze.test.ts
+   72:14  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   73:32  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   74:21  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   75:32  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   76:34  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   77:31  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   88:32  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   98:16  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  109:34  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  183:16  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  187:34  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  226:16  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  230:34  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  310:16  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  314:34  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  372:23  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  383:34  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\tests\integration\feedback.test.ts
+   37:14  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   38:24  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   45:32  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   55:16  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   66:16  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  158:26  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\tests\integration\subscription.test.ts
+   25:14  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+   26:19  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+   37:31  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+   38:20  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+   45:32  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+   55:16  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  125:22  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  164:33  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  186:14  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  187:36  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  202:14  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  222:36  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  243:32  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  244:17  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  256:17  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  283:19  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  308:19  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  326:36  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  327:34  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  341:19  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  359:40  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  360:36  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  364:11  warning  'data' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  372:19  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  386:40  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  387:36  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  391:11  warning  'data' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  403:19  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  412:40  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  413:36  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+  417:11  warning  'data' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  429:19  error    Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\tests\integration\user.test.ts
+   40:14  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   41:32  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   42:28  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   62:16  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   73:34  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  140:34  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  149:16  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  214:30  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\tests\unit\audience.test.ts
+  11:8  warning  'AudienceProfile' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\tests\unit\calibration.test.ts
+  255:13  warning  'predictions' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\tests\unit\feedback.test.ts
+  30:8   warning  'UserPreferenceSignal' is defined but never used  @typescript-eslint/no-unused-vars
+  36:30  error    Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
+  37:32  error    Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
+  38:35  error    Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
+  39:37  error    Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\tests\unit\heuristics.test.ts
+  9:8  warning  'HeuristicResult' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\tests\unit\patterns.test.ts
+  13:8  warning  'PatternRule' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\eogun\Coding\My Code\projects\shouldisay\warmup.mjs
+  90:9  warning  'testText' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 273 problems (138 errors, 135 warnings)
+  1 error and 0 warnings potentially fixable with the `--fix` option.
+

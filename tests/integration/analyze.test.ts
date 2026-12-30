@@ -69,12 +69,12 @@ describe("/api/analyze integration", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (auth as any).mockResolvedValue(mockSession);
-    (prisma.user.findUnique as any).mockResolvedValue(mockUser);
-    (analyzeText as any).mockResolvedValue(mockAnalysisResult);
-    (prisma.analysis.create as any).mockResolvedValue({ id: "analysis-123", ...mockAnalysisResult });
-    (prisma.usageStats.upsert as any).mockResolvedValue({});
-    (getAllPresetAudiences as any).mockReturnValue([
+    vi.mocked(auth).mockResolvedValue(mockSession);
+    vi.mocked(prisma.user.findUnique).mockResolvedValue(mockUser);
+    vi.mocked(analyzeText).mockResolvedValue(mockAnalysisResult);
+    vi.mocked(prisma.analysis.create).mockResolvedValue({ id: "analysis-123", ...mockAnalysisResult });
+    vi.mocked(prisma.usageStats.upsert).mockResolvedValue({});
+    vi.mocked(getAllPresetAudiences).mockReturnValue([
       { id: "friend", name: "Friend", type: "preset", description: "", traits: {} },
       { id: "coworker", name: "Coworker", type: "preset", description: "", traits: {} },
       { id: "boss", name: "Boss", type: "preset", description: "", traits: {} },
@@ -85,7 +85,7 @@ describe("/api/analyze integration", () => {
     vi.resetAllMocks();
   });
 
-  function createRequest(body: any) {
+  function createRequest(body: Record<string, unknown>) {
     return new NextRequest("http://localhost:3000/api/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -95,7 +95,7 @@ describe("/api/analyze integration", () => {
 
   describe("Authentication", () => {
     it("returns 401 when not authenticated", async () => {
-      (auth as any).mockResolvedValueOnce(null);
+      vi.mocked(auth).mockResolvedValueOnce(null);
 
       const request = createRequest({ text: "Hello world" });
       const response = await POST(request);
@@ -106,7 +106,7 @@ describe("/api/analyze integration", () => {
     });
 
     it("returns 404 when user not found", async () => {
-      (prisma.user.findUnique as any).mockResolvedValueOnce(null);
+      vi.mocked(prisma.user.findUnique).mockResolvedValueOnce(null);
 
       const request = createRequest({ text: "Hello world" });
       const response = await POST(request);
@@ -180,11 +180,11 @@ describe("/api/analyze integration", () => {
 
     it("allows Pro tier 10000 chars", async () => {
       // Mock session with Pro subscriptionStatus
-      (auth as any).mockResolvedValueOnce({
+      vi.mocked(auth).mockResolvedValueOnce({
         ...mockSession,
         user: { ...mockSession.user, subscriptionStatus: "ACTIVE" },
       });
-      (prisma.user.findUnique as any).mockResolvedValueOnce({
+      vi.mocked(prisma.user.findUnique).mockResolvedValueOnce({
         ...mockUser,
         subscription: { status: "ACTIVE", currentPeriodEnd: new Date().toISOString(), cancelAtPeriodEnd: false },
       });
@@ -223,11 +223,11 @@ describe("/api/analyze integration", () => {
 
     it("allows custom audience for Pro tier", async () => {
       // Mock session with Pro subscriptionStatus
-      (auth as any).mockResolvedValueOnce({
+      vi.mocked(auth).mockResolvedValueOnce({
         ...mockSession,
         user: { ...mockSession.user, subscriptionStatus: "ACTIVE" },
       });
-      (prisma.user.findUnique as any).mockResolvedValueOnce({
+      vi.mocked(prisma.user.findUnique).mockResolvedValueOnce({
         ...mockUser,
         subscription: { status: "ACTIVE", currentPeriodEnd: new Date().toISOString(), cancelAtPeriodEnd: false },
       });
@@ -307,11 +307,11 @@ describe("/api/analyze integration", () => {
 
     it("includes conversation history in analysis when Pro tier", async () => {
       // Mock session with Pro subscriptionStatus
-      (auth as any).mockResolvedValueOnce({
+      vi.mocked(auth).mockResolvedValueOnce({
         ...mockSession,
         user: { ...mockSession.user, subscriptionStatus: "ACTIVE" },
       });
-      (prisma.user.findUnique as any).mockResolvedValueOnce({
+      vi.mocked(prisma.user.findUnique).mockResolvedValueOnce({
         ...mockUser,
         subscription: { status: "ACTIVE", currentPeriodEnd: new Date().toISOString(), cancelAtPeriodEnd: false },
       });
@@ -369,7 +369,7 @@ describe("/api/analyze integration", () => {
 
   describe("Error handling", () => {
     it("returns 500 when analyzeText throws", async () => {
-      (analyzeText as any).mockRejectedValueOnce(new Error("Model error"));
+      vi.mocked(analyzeText).mockRejectedValueOnce(new Error("Model error"));
 
       const request = createRequest({ text: "Hello world" });
       const response = await POST(request);
@@ -380,7 +380,7 @@ describe("/api/analyze integration", () => {
     });
 
     it("returns 500 when database save fails", async () => {
-      (prisma.analysis.create as any).mockRejectedValueOnce(new Error("DB error"));
+      vi.mocked(prisma.analysis.create).mockRejectedValueOnce(new Error("DB error"));
 
       const request = createRequest({ text: "Hello world" });
       const response = await POST(request);

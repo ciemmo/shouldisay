@@ -3,7 +3,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
@@ -21,24 +21,14 @@ export function ResetPasswordForm() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [message, setMessage] = useState<{ type: "success" | "error" | "loading"; text: string } | null>(null);
-  const [tokenValid, setTokenValid] = useState<boolean | null>(null);
+  const [message, setMessage] = useState<{ type: "success" | "error" | "loading"; text: string } | null>(() => {
+    if (!token) return { type: "error", text: "Invalid reset link. Please request a new one." };
+    if (!/^[a-f0-9]{64}$/.test(token)) return { type: "error", text: "Invalid reset link format. Please request a new one." };
+    return null;
+  });
 
-  // Validate token on mount
-  useEffect(() => {
-    if (!token) {
-      setMessage({ type: "error", text: "Invalid reset link. Please request a new one." });
-      setTokenValid(false);
-      return;
-    }
-    // Token format validation (64 char hex)
-    if (!/^[a-f0-9]{64}$/.test(token)) {
-      setMessage({ type: "error", text: "Invalid reset link format. Please request a new one." });
-      setTokenValid(false);
-      return;
-    }
-    setTokenValid(true);
-  }, [token]);
+  // Compute token validity during render (avoids setState-in-effect)
+  const tokenValid = token ? /^[a-f0-9]{64}$/.test(token) : false;
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();

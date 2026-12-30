@@ -37,22 +37,23 @@ export function AdminTierSwitcher({ currentTier }: { currentTier: SubscriptionTi
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    checkAdminStatus();
+    let cancelled = false;
+    fetch("/api/admin/subscription")
+      .then(async (response) => {
+        if (cancelled) return;
+        if (response.ok) {
+          const data = await response.json();
+          if (!cancelled) setIsAdmin(data.isAdmin === true);
+        }
+      })
+      .catch(() => {
+        // Not admin or error
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    return () => { cancelled = true; };
   }, []);
-
-  const checkAdminStatus = async () => {
-    try {
-      const response = await fetch("/api/admin/subscription");
-      if (response.ok) {
-        const data = await response.json();
-        setIsAdmin(data.isAdmin === true);
-      }
-    } catch {
-      // Not admin or error
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const switchTier = async (tier: SubscriptionTier) => {
     if (tier === currentTier) return;

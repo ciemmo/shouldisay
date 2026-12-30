@@ -2,7 +2,7 @@
 // Initialize A/B testing experiments on app startup
 // Seeds default experiments if none exist in the database
 
-import { abTestManager, initializeDefaultExperiments } from "./abTesting";
+import { abTestManager, Experiment, ExperimentVariant, initializeDefaultExperiments } from "./abTesting";
 import { prisma } from "@/lib/db";
 
 let initialized = false;
@@ -25,9 +25,9 @@ export async function initializeExperiments(): Promise<void> {
         abTestManager.createExperiment({
           name: exp.name,
           description: exp.description,
-          status: exp.status as any,
-          variants: exp.variants as any[],
-          targetMetric: exp.targetMetric as any,
+          status: exp.status as Experiment["status"],
+          variants: exp.variants as unknown as ExperimentVariant[],
+          targetMetric: exp.targetMetric as Experiment["targetMetric"],
           minimumSampleSize: exp.minimumSampleSize,
           confidenceLevel: exp.confidenceLevel,
         });

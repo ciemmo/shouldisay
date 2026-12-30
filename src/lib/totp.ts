@@ -2,7 +2,7 @@
 // TOTP (Time-based One-Time Password) utilities for 2FA
 // RFC 6238 compliant implementation using Web Crypto API
 
-import { createCipheriv, createDecipheriv, randomBytes, createHash } from "crypto";
+import { createCipheriv, createDecipheriv, randomBytes, createHash, createHmac as cryptoCreateHmac, pbkdf2Sync } from "crypto";
 
 /**
  * Generate a random base32 secret for TOTP
@@ -107,8 +107,7 @@ export function generateTOTP(
  * Create HMAC using Node.js crypto (for server-side)
  */
 function createHmac(algorithm: string, key: Buffer) {
-  const crypto = require("crypto");
-  return crypto.createHmac(algorithm.toLowerCase().replace("-", ""), key);
+  return cryptoCreateHmac(algorithm.toLowerCase().replace("-", ""), key);
 }
 
 /**
@@ -175,10 +174,9 @@ export function generateBackupCodes(count = 10, length = 8): string[] {
  * Hash backup codes for storage (using bcrypt would be better but this works)
  */
 export async function hashBackupCodes(codes: string[]): Promise<string[]> {
-  const crypto = require("crypto");
   return codes.map(code => {
     const salt = randomBytes(16);
-    const hash = crypto.pbkdf2Sync(code, salt, 100000, 32, "sha256");
+    const hash = pbkdf2Sync(code, salt, 100000, 32, "sha256");
     return salt.toString("hex") + ":" + hash.toString("hex");
   });
 }
@@ -187,14 +185,12 @@ export async function hashBackupCodes(codes: string[]): Promise<string[]> {
  * Verify a backup code against hashed codes
  */
 export async function verifyBackupCode(code: string, hashedCodes: string[]): Promise<{ valid: boolean; remainingCodes: string[] }> {
-  const crypto = require("crypto");
-
   for (let i = 0; i < hashedCodes.length; i++) {
     const [saltHex, hashHex] = hashedCodes[i].split(":");
     const salt = Buffer.from(saltHex, "hex");
     const hash = Buffer.from(hashHex, "hex");
 
-    const computedHash = crypto.pbkdf2Sync(code, salt, 100000, 32, "sha256");
+    const computedHash = pbkdf2Sync(code, salt, 100000, 32, "sha256");
     if (timingSafeEqualBuffer(computedHash, hash)) {
       // Remove used code
       const remaining = [...hashedCodes];

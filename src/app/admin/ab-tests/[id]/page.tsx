@@ -3,7 +3,7 @@
 
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter, usePathname } from "next/navigation";
 import { Button } from "@/components/ui/Button";
@@ -103,15 +103,7 @@ export default function AdminABTestResultsPage() {
     ? process.env.ADMIN_EMAILS?.split(",").map(e => e.trim().toLowerCase()).includes(session.user.email.toLowerCase())
     : false;
 
-  useEffect(() => {
-    if (!session?.user?.email || !isAdminUser) {
-      router.push("/dashboard/analyze");
-      return;
-    }
-    fetchResults();
-  }, [session, isAdminUser, router, experimentId]);
-
-  const fetchResults = useCallback(async () => {
+  async function fetchResults() {
     setLoading(true);
     setError(null);
 
@@ -135,7 +127,38 @@ export default function AdminABTestResultsPage() {
     } finally {
       setLoading(false);
     }
-  }, [experimentId]);
+  }
+
+  useEffect(() => {
+    if (!session?.user?.email || !isAdminUser) {
+      router.push("/dashboard/analyze");
+      return;
+    }
+    let cancelled = false;
+    fetch(`/api/ab-tests/${experimentId}/results`, {
+      headers: { "Content-Type": "application/json" },
+    })
+      .then(async (response) => {
+        if (cancelled) return;
+        if (!response.ok) {
+          if (response.status === 404) {
+            setError("Experiment not found");
+            return;
+          }
+          throw new Error("Failed to fetch experiment results");
+        }
+        const result = await response.json();
+        if (!cancelled) setData(result);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err instanceof Error ? err.message : "Failed to fetch experiment results");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [session, isAdminUser, router, experimentId]);
 
   const formatDate = (dateString: string | null) => {
     if (!dateString) return "—";
@@ -404,7 +427,7 @@ export default function AdminABTestResultsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Statistical Significance</CardTitle>
-            <CardDescription>Welch's t-test approximation comparing variants.</CardDescription>
+            <CardDescription>Welch&apos;s t-test approximation comparing variants.</CardDescription>
           </CardHeader>
           <CardContent>
             {Object.keys(significance).map(metric => (

@@ -3,7 +3,7 @@
 
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
@@ -98,15 +98,7 @@ export default function AdminABTestsPage() {
     ? process.env.ADMIN_EMAILS?.split(",").map(e => e.trim().toLowerCase()).includes(session.user.email.toLowerCase())
     : false;
 
-  useEffect(() => {
-    if (!session?.user?.email || !isAdminUser) {
-      router.push("/dashboard/analyze");
-      return;
-    }
-    fetchExperiments();
-  }, [session, isAdminUser, router]);
-
-  const fetchExperiments = useCallback(async () => {
+  async function fetchExperiments() {
     setLoading(true);
     setError(null);
 
@@ -126,7 +118,32 @@ export default function AdminABTestsPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }
+
+  useEffect(() => {
+    if (!session?.user?.email || !isAdminUser) {
+      router.push("/dashboard/analyze");
+      return;
+    }
+    let cancelled = false;
+    fetch("/api/ab-tests", {
+      headers: { "Content-Type": "application/json" },
+    })
+      .then(async (response) => {
+        if (cancelled) return;
+        if (!response.ok) throw new Error("Failed to fetch experiments");
+        const data = await response.json();
+        if (!cancelled) setExperiments(data.experiments || []);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err instanceof Error ? err.message : "Failed to fetch experiments");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [session, isAdminUser, router]);
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setNewExperiment(prev => ({ ...prev, name: e.target.value }));

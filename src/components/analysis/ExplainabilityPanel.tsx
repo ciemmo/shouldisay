@@ -85,7 +85,7 @@ export function ExplainabilityPanel({ explanation, verdict, severity, confidence
         <CardContent className="text-center py-4">
           <Brain className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" />
           <p className="text-muted-foreground text-sm">
-            Detailed explanation available for "Detailed" analysis mode.
+            Detailed explanation available for &quot;Detailed&quot; analysis mode.
             <br />
             <span className="text-xs">Upgrade to Pro for explainability insights.</span>
           </p>

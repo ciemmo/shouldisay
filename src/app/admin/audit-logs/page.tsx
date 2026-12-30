@@ -3,7 +3,7 @@
 
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
@@ -115,15 +115,7 @@ export default function AdminAuditLogsPage() {
     ? process.env.ADMIN_EMAILS?.split(",").map(e => e.trim().toLowerCase()).includes(session.user.email.toLowerCase())
     : false;
 
-  useEffect(() => {
-    if (!session?.user?.email || !isAdminUser) {
-      router.push("/dashboard/analyze");
-      return;
-    }
-    fetchLogs();
-  }, [session, isAdminUser, router]);
-
-  const fetchLogs = useCallback(async () => {
+  async function fetchLogs() {
     setLoading(true);
     setError(null);
 
@@ -151,7 +143,42 @@ export default function AdminAuditLogsPage() {
     } finally {
       setLoading(false);
     }
-  }, [filters, pagination]);
+  }
+
+  useEffect(() => {
+    if (!session?.user?.email || !isAdminUser) {
+      router.push("/dashboard/analyze");
+      return;
+    }
+    let cancelled = false;
+    const params = new URLSearchParams();
+    if (filters.userId) params.set("userId", filters.userId);
+    if (filters.action) params.set("action", filters.action);
+    if (filters.startDate) params.set("startDate", filters.startDate);
+    if (filters.endDate) params.set("endDate", filters.endDate);
+    params.set("limit", String(pagination.limit));
+    params.set("offset", String(pagination.offset));
+
+    fetch(`/api/admin/audit-logs?${params}`, {
+      headers: { "Content-Type": "application/json" },
+    })
+      .then(async (response) => {
+        if (cancelled) return;
+        if (!response.ok) {
+          throw new Error("Failed to fetch audit logs");
+        }
+        const data = await response.json();
+        if (!cancelled) setLogs(data.logs || []);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err instanceof Error ? err.message : "Failed to fetch audit logs");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [session, isAdminUser, router]);
 
   const handleFilterChange = (key: string, value: string) => {
     setFilters(prev => ({ ...prev, [key]: value }));

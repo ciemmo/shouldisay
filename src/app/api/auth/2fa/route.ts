@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { z } from "zod";
+import bcrypt from "bcryptjs";
 import {
   generateTOTPSecret,
   generateOTPAuthURI,
@@ -257,7 +258,6 @@ export async function DELETE(request: NextRequest) {
     }
 
     // Verify password (reuse existing auth logic)
-    const bcrypt = require("bcryptjs");
     const passwordValid = await bcrypt.compare(password, user.passwordHash || "");
     if (!passwordValid) {
       await createAuditLog({

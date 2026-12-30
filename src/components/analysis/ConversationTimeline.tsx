@@ -131,6 +131,27 @@ export function ConversationTimeline({
   const [expandedId, setExpandedId] = React.useState<string | null>(null);
   const [showMetrics, setShowMetrics] = React.useState(false);
 
+  // Build full message list: history + current message
+  const allMessages = React.useMemo((): TimelineItem[] => {
+    const now = new Date().getTime();
+    const historyMessages: TimelineItem[] = messages.map((text, idx) => ({
+      id: `history-${idx}`,
+      text,
+      timestamp: new Date(now - (messages.length - idx) * 60000), // Approximate timestamps
+      isCurrent: false,
+    }));
+
+    const currentMsg: TimelineItem = {
+      id: "current",
+      text: currentMessage,
+      timestamp: new Date(),
+      isCurrent: true,
+      analysis: currentAnalysis,
+    };
+
+    return [...historyMessages, currentMsg];
+  }, [messages, currentMessage, currentAnalysis]);
+
   // Only render for Pro users - Free tier users don't get conversation context analysis
   if (!isPro) {
     return null;
@@ -191,26 +212,6 @@ export function ConversationTimeline({
   const toggleExpand = (id: string) => {
     setExpandedId((prev) => (prev === id ? null : id));
   };
-
-  // Build full message list: history + current message
-  const allMessages = React.useMemo((): TimelineItem[] => {
-    const historyMessages: TimelineItem[] = messages.map((text, idx) => ({
-      id: `history-${idx}`,
-      text,
-      timestamp: new Date(Date.now() - (messages.length - idx) * 60000), // Approximate timestamps
-      isCurrent: false,
-    }));
-
-    const currentMsg: TimelineItem = {
-      id: "current",
-      text: currentMessage,
-      timestamp: new Date(),
-      isCurrent: true,
-      analysis: currentAnalysis,
-    };
-
-    return [...historyMessages, currentMsg];
-  }, [messages, currentMessage, currentAnalysis]);
 
   if (allMessages.length === 0) {
     return (

@@ -66,31 +66,35 @@ export function ActiveSessions() {
   const [revokeAllLoading, setRevokeAllLoading] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  const fetchSessions = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const response = await fetch("/api/sessions", {
-        headers: { "Content-Type": "application/json" },
+  const fetchSessions = () => {
+    const controller = new AbortController();
+    fetch("/api/sessions", {
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error("Failed to fetch sessions");
+        }
+        const data = await response.json();
+        setSessions(data.sessions || []);
+      })
+      .catch((err) => {
+        if (!(err instanceof DOMException && err.name === "AbortError")) {
+          setError(err instanceof Error ? err.message : "Failed to fetch sessions");
+          console.error("Error fetching sessions:", err);
+        }
+      })
+      .finally(() => {
+        setLoading(false);
       });
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch sessions");
-      }
-
-      const data = await response.json();
-      setSessions(data.sessions || []);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch sessions");
-      console.error("Error fetching sessions:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    return controller;
+  };
 
   useEffect(() => {
-    fetchSessions();
-  }, [fetchSessions]);
+    const controller = fetchSessions();
+    return () => controller.abort();
+  }, []);
 
   const showMessage = (type: "success" | "error", text: string) => {
     setMessage({ type, text });
